@@ -205,7 +205,7 @@
             HSC ICT ১ম অধ্যায় — বহুনির্বাচনি পরীক্ষা
           </h2>
           <p class="text-indigo-100 text-sm mt-1">
-            মোট প্রশ্ন: <strong id="dash-total-q">০</strong> টি • পূর্ণমান: <strong id="dash-total-marks">০</strong> • সময়: <strong id="dash-duration">২০</strong> মিনিট • পাশ নম্বর: <strong id="dash-pass-mark">৮</strong>
+            মোট প্রশ্ন: <strong id="dash-total-q">০</strong> টি • পূর্ণমান: <strong id="dash-total-marks">০</strong> • সময়: <strong id="dash-duration">২০</strong> মিনিট • পাশ নম্বর: <strong id="dash-pass-mark">১০</strong>
           </p>
         </div>
 
@@ -573,11 +573,16 @@
         <!-- Exam Schedule & Settings Bar -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
           <h3 class="text-base font-bold text-slate-900">বর্তমান পরীক্ষার সময় ও নিয়ন্ত্রণ সেটিংস</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">পরীক্ষার সময় (মিনিট)</label>
               <input type="number" id="admin-exam-duration" min="1" max="180"
                 class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">পাশ মার্ক (নম্বর)</label>
+              <input type="number" id="admin-exam-pass-mark" min="0" max="500"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-emerald-700" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">শুরুর সময় (ঐচ্ছিক)</label>
@@ -625,13 +630,13 @@
               </span>
             </div>
 
-            <!-- Smart Bulk Paste & Auto-Placement Box -->
+            <!-- Smart Bulk Paste & Auto-Placement Box (Supports Both Text & JSON Array) -->
             <div class="bg-indigo-50/60 border border-indigo-200 rounded-xl p-4 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h4 class="text-sm font-bold text-indigo-950">🤖 স্মার্ট বাল্ক প্রশ্ন অটো-বসানো (একসাথে সব প্রশ্ন পেস্ট করুন)</h4>
+                  <h4 class="text-sm font-bold text-indigo-950">🤖 স্মার্ট বাল্ক প্রশ্ন অটো-বসানো (JSON তালিকা বা টেক্সট পেস্ট করুন)</h4>
                   <p class="text-[11px] text-indigo-700">
-                    প্রশ্ন, ৪টি অপশন (ক/খ/গ/ঘ বা A/B/C/D), সঠিক উত্তর ও ব্যাখ্যা একসাথে লিখে দিলে সিস্টেম স্বয়ংক্রিয়ভাবে প্রশ্ন, অপশন, সঠিক উত্তর ও ব্যাখ্যা আলাদা করে সেটে বসিয়ে দেবে।
+                    সরাসরি <strong>JSON তালিকা ([{...}, {...}])</strong> পেস্ট করলে একসাথে সব প্রশ্ন নির্ভুলভাবে সেটে বসে যাবে; অথবা সাধারণ টেক্সট ফরম্যাটেও প্রশ্ন দিতে পারবেন।
                   </p>
                 </div>
                 <button type="button" id="btn-fill-bulk-sample" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-300 text-indigo-700 text-[11px] font-bold hover:bg-indigo-100">
@@ -639,21 +644,15 @@
                 </button>
               </div>
 
-              <textarea id="bulk-questions-input" rows="6" placeholder="১. নিচের কোনটি মৌলিক গেট?
+              <textarea id="bulk-questions-input" rows="6" placeholder='সরাসরি JSON অ্যারে [...] পেস্ট করতে পারেন অথবা নিচের টেক্সট ফরম্যাট দিন:
+
+১. নিচের কোনটি মৌলিক গেট?
 ক) AND গেট
 খ) NAND গেট
 গ) XOR গেট
 ঘ) XNOR গেট
 সঠিক উত্তর: ক
-ব্যাখ্যা: AND, OR ও NOT হলো মৌলিক গেট।
-
-২. ডেটা ট্রান্সমিশনের সবচেয়ে দ্রুত মাধ্যম কোনটি?
-ক) টুইস্টেড পেয়ার
-খ) কো-এক্সিয়াল ক্যাবল
-গ) অপটিক্যাল ফাইবার
-ঘ) ইনফ্রারেড
-সঠিক উত্তর: গ
-ব্যাখ্যা: অপটিক্যাল ফাইবারে আলোর গতিতে ডেটা স্থানান্তরিত হয়।"
+ব্যাখ্যা: AND, OR ও NOT হলো মৌলিক গেট।'
                 class="w-full px-3.5 py-2.5 rounded-xl border border-indigo-300 bg-white text-xs sm:text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
 
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -901,7 +900,6 @@
       const lang = navigator.language || "bn";
       const screenRes = `${window.screen.width}x${window.screen.height}`;
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Dhaka";
-      // Simulated IP/Network trace tag for browser environment (real public IP comes when connected to backend/edge)
       const ipTraceTag = `NET-${btoa(`${screenRes}|${tz}|${lang}`).replace(/[^A-Z0-9]/gi, "").slice(0, 8).toUpperCase()}`;
       return {
         deviceId: devId,
@@ -917,15 +915,16 @@
     const defaultData = {
       activeSetId: "set-ch1-2026",
       authorName: "মো. রিমন মিয়া (ICT শিক্ষক)",
-      studentArchivePermission: "approved_only", // "approved_only" | "all_logged_in"
+      studentArchivePermission: "approved_only",
       meritListPublished: false,
-      deviceAlerts: [], // { id, mobile, studentName, attemptedDevice, boundDevice, time, resolved }
+      deviceAlerts: [],
       examSettings: {
         durationMinutes: 20,
+        passMark: 10,
         startTime: "",
         endTime: ""
       },
-      students: [], // { id, name, mobile, password, approved, blocked, boundDeviceId, boundDeviceSummary, expiresAt, planLabel, registeredAt }
+      students: [],
       results: [],
       questionSets: [
         {
@@ -1031,6 +1030,11 @@
         if (!Array.isArray(parsed.deviceAlerts)) {
           parsed.deviceAlerts = [];
         }
+        if (!parsed.examSettings) {
+          parsed.examSettings = structuredClone(defaultData.examSettings);
+        } else if (typeof parsed.examSettings.passMark !== "number" || Number.isNaN(parsed.examSettings.passMark)) {
+          parsed.examSettings.passMark = 10;
+        }
         return parsed;
       } catch (e) {
         return structuredClone(defaultData);
@@ -1054,12 +1058,10 @@
     let isAdminLoggedIn = false;
     let selectedAdminSetId = state.activeSetId || (state.questionSets[0] && state.questionSets[0].id) || null;
 
-    // Active Exam Runtime State
     let examSession = null;
     let examTimerInterval = null;
     let dashCountdownInterval = null;
 
-    // Bangla digits helper
     const bnDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
     const optLabels = ["ক", "খ", "গ", "ঘ"];
     function toBn(num) {
@@ -1095,7 +1097,6 @@
       }
     }
 
-    // ==================== VIEW SWITCHER ====================
     function showView(viewId) {
       ["view-auth", "view-dashboard", "view-exam", "view-disqualified", "view-result", "view-admin"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", id !== viewId);
@@ -1137,7 +1138,11 @@
       return state.questionSets.find(s => s.id === state.activeSetId) || state.questionSets[0] || null;
     }
 
-    // ==================== STUDENT ACCESS & VALIDITY CHECKER ====================
+    function getConfiguredPassMark() {
+      const val = Number(state.examSettings?.passMark);
+      return Number.isFinite(val) && val >= 0 ? val : 10;
+    }
+
     function getStudentAccessStatus(student) {
       if (!student) {
         return { allowed: false, code: "not_logged_in", message: "লগইন করুন।", validityLabel: "---" };
@@ -1184,7 +1189,6 @@
       };
     }
 
-    // ==================== AUTH (REGISTRATION & SINGLE-DEVICE LOGIN) ====================
     const tabLogin = document.getElementById("tab-btn-login");
     const tabRegister = document.getElementById("tab-btn-register");
     const formLogin = document.getElementById("form-student-login");
@@ -1286,7 +1290,6 @@
         found.boundDeviceSummary = devSig.summary;
         saveState();
       } else if (found.boundDeviceId !== devSig.deviceId) {
-        // Log multi-device attempt alert for Admin Panel
         state.deviceAlerts.unshift({
           id: "ALT-" + Date.now(),
           studentId: found.id,
@@ -1320,7 +1323,6 @@
       showView("view-auth");
     });
 
-    // ==================== DASHBOARD, MERIT LIST & SCHEDULE ====================
     function isExamWindowOpen() {
       const now = Date.now();
       const startTs = state.examSettings.startTime ? new Date(state.examSettings.startTime).getTime() : null;
@@ -1337,7 +1339,6 @@
 
     function buildMeritListData() {
       const validResults = state.results.filter(r => !r.disqualified);
-      // Keep highest score per student so merit sheet shows clean rank
       const bestByStudent = new Map();
       for (const r of validResults) {
         const key = r.studentId || r.studentMobile;
@@ -1415,9 +1416,8 @@
       const access = getStudentAccessStatus(currentStudent);
       const set = getActiveSet();
       const qCount = set ? set.questions.length : 0;
-      const passMark = Math.ceil(qCount * 0.4);
+      const passMark = getConfiguredPassMark();
 
-      // Top access banner
       const banner = document.getElementById("dash-access-banner");
       if (access.allowed) {
         banner.className = "rounded-2xl p-4 border bg-emerald-50 border-emerald-200 text-emerald-950 flex flex-wrap items-center justify-between gap-3";
@@ -1566,7 +1566,6 @@
       `).join("");
     }
 
-    // ==================== LOCKED-ANSWER EXAM ENGINE ====================
     document.getElementById("btn-launch-exam").addEventListener("click", () => {
       if (!currentStudent) return;
       currentStudent = state.students.find(s => s.id === currentStudent.id) || currentStudent;
@@ -1876,7 +1875,7 @@
     function renderResultScreen(res) {
       currentRenderedResult = res;
       const total = res.total || 1;
-      const passMark = Math.ceil(total * 0.4);
+      const passMark = getConfiguredPassMark();
       const passed = res.score >= passMark;
       const pct = Math.round((res.score / total) * 100);
       const correctPct = Math.round((res.correct / total) * 100);
@@ -2060,7 +2059,6 @@
       showView("view-dashboard");
     });
 
-    // ==================== TEACHER / ADMIN PANEL ====================
     document.getElementById("btn-open-admin").addEventListener("click", () => {
       if (examSession && examSession.active) {
         showToast("পরীক্ষা চলাকালীন শিক্ষক প্যানেলে যাওয়া যাবে না।", "warn");
@@ -2151,7 +2149,10 @@
                     isBlocked
                       ? "bg-emerald-600 text-white hover:bg-emerald-700"
                       : "bg-rose-600 text-white hover:bg-rose-700"
-                  }">${isBlocked ? "আনব্লক করুন" : "ব্লক করুন"}</button>`
+                  }">${isBlocked ? "আনব্লক করুন" : "ব্লক করুন"}</button>
+                   <button type="button" onclick="removeStudentRecord('${stu.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200 hover:bg-rose-700 text-slate-800 hover:text-white transition">
+                     Remove
+                   </button>`
                 : ""
               }
             </div>
@@ -2180,6 +2181,7 @@
 
     function renderAdminPanel() {
       document.getElementById("admin-exam-duration").value = state.examSettings.durationMinutes || 20;
+      document.getElementById("admin-exam-pass-mark").value = getConfiguredPassMark();
       document.getElementById("admin-exam-start").value = state.examSettings.startTime || "";
       document.getElementById("admin-exam-end").value = state.examSettings.endTime || "";
 
@@ -2195,12 +2197,14 @@
 
     document.getElementById("btn-save-schedule").addEventListener("click", () => {
       const dur = parseInt(document.getElementById("admin-exam-duration").value, 10) || 20;
+      const rawPass = parseInt(document.getElementById("admin-exam-pass-mark").value, 10);
       state.examSettings.durationMinutes = Math.max(1, dur);
+      state.examSettings.passMark = Number.isFinite(rawPass) && rawPass >= 0 ? rawPass : 10;
       state.examSettings.startTime = document.getElementById("admin-exam-start").value;
       state.examSettings.endTime = document.getElementById("admin-exam-end").value;
       saveState();
       updateHeader();
-      showToast("পরীক্ষার সময় ও সেটিংস সংরক্ষণ করা হয়েছে।", "success");
+      showToast(`পরীক্ষার সময় ও পাশ মার্ক (${toBn(state.examSettings.passMark)}) সংরক্ষণ করা হয়েছে।`, "success");
     });
 
     document.getElementById("btn-save-author-settings").addEventListener("click", () => {
@@ -2212,7 +2216,6 @@
       showToast("অথর নাম ও আর্কাইভ অনুমতি সেভ করা হয়েছে!", "success");
     });
 
-    // Archive Sets Search & List
     document.getElementById("archive-search-input").addEventListener("input", renderArchiveSets);
 
     function renderArchiveSets() {
@@ -2345,7 +2348,7 @@
       showToast("নতুন প্রশ্ন সেট আর্কাইভে যুক্ত হয়েছে!", "success");
     });
 
-    // ==================== SMART BULK QUESTION PARSER ====================
+    // ==================== ENHANCED SMART BULK QUESTION PARSER (JSON ARRAY + TEXT 1-25+) ====================
     const sampleBulkText = `১. নিচের কোনটি মৌলিক গেট?
 ক) AND গেট
 খ) NAND গেট
@@ -2367,21 +2370,62 @@
       document.getElementById("bulk-parse-preview-msg").textContent = "২টি নমুনা প্রশ্ন বক্সে বসানো হয়েছে।";
     });
 
+    function normalizeBnToEnDigits(str) {
+      const map = { "০": "0", "১": "1", "২": "2", "৩": "3", "৪": "4", "৫": "5", "৬": "6", "৭": "7", "৮": "8", "৯": "9" };
+      return String(str).replace(/[০-৯]/g, d => map[d]);
+    }
+
+    function parseJsonQuestionsArray(rawText, defaultChapter) {
+      const trimmed = rawText.trim();
+      if (!trimmed.startsWith("[")) return null;
+      const parsed = JSON.parse(trimmed);
+      if (!Array.isArray(parsed)) return null;
+
+      return parsed
+        .filter(item => item && typeof item.text === "string" && item.text.trim() && Array.isArray(item.options) && item.options.length >= 2)
+        .map((item, idx) => {
+          const opts = item.options.slice(0, 4).map(o => String(o));
+          while (opts.length < 4) opts.push("অপশন");
+          const corrNum = Number(item.correct);
+          const safeCorrect = Number.isInteger(corrNum) && corrNum >= 0 && corrNum <= 3 ? corrNum : 0;
+          return {
+            id: `q-json-${Date.now()}-${idx}`,
+            topic: item.topic ? String(item.topic).trim() : (defaultChapter || "ICT"),
+            text: String(item.text).trim(),
+            options: opts,
+            correct: safeCorrect,
+            explanation: item.explanation ? String(item.explanation).trim() : ""
+          };
+        });
+    }
+
     function parseBulkQuestionsText(rawText, defaultChapter) {
+      const trimmed = rawText.trim();
+      if (trimmed.startsWith("[")) {
+        return parseJsonQuestionsArray(trimmed, defaultChapter) || [];
+      }
+
       const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const blocks = [];
       let currentBlock = null;
 
-      const questionStartRegex = /^(\d+[\.\)\s]|প্রশ্ন\s*\d*[:\.\-\s])/i;
+      const questionStartRegex = /^(?:প্রশ্ন\s*)?[\d০-৯]+[\.\)\:\-]\s*(.+)$/;
       const optionRegex = /^([কখগঘabcdABCD])[\)\.\:\-\s]+(.+)$/;
-      const correctRegex = /^(সঠিক\s*উত্তর|উত্তর|correct\s*answer|ans)[:\-\s]+(.+)$/i;
-      const explanationRegex = /^(ব্যাখ্যা|explanation|note)[:\-\s]+(.+)$/i;
+      const correctRegex = /^(?:সঠিক\s*উত্তর|উত্তর|correct\s*answer|ans)[:\-\s]+(.+)$/i;
+      const explanationRegex = /^(?:ব্যাখ্যা|explanation|note)[:\-\s]+(.+)$/i;
 
       for (const line of lines) {
-        if (questionStartRegex.test(line) && (!currentBlock || currentBlock.options.length >= 2 || currentBlock.explanation)) {
-          if (currentBlock) blocks.push(currentBlock);
+        const qMatch = line.match(questionStartRegex);
+        const isOptionLine = optionRegex.test(line);
+        const isCorrectLine = correctRegex.test(line);
+        const isExpLine = explanationRegex.test(line);
+
+        if (qMatch && !isOptionLine && !isCorrectLine && !isExpLine) {
+          if (currentBlock && (currentBlock.text || currentBlock.options.length > 0)) {
+            blocks.push(currentBlock);
+          }
           currentBlock = {
-            text: line.replace(/^(\d+[\.\)\s]+|প্রশ্ন\s*\d*[:\.\-\s]*)/i, "").trim(),
+            text: qMatch[1].trim(),
             options: [],
             correct: 0,
             explanation: ""
@@ -2397,7 +2441,7 @@
 
         const corrMatch = line.match(correctRegex);
         if (corrMatch && currentBlock) {
-          const val = corrMatch[2].trim().toLowerCase();
+          const val = normalizeBnToEnDigits(corrMatch[1].trim()).toLowerCase();
           if (val.startsWith("ক") || val.startsWith("a") || val === "1") currentBlock.correct = 0;
           else if (val.startsWith("খ") || val.startsWith("b") || val === "2") currentBlock.correct = 1;
           else if (val.startsWith("গ") || val.startsWith("c") || val === "3") currentBlock.correct = 2;
@@ -2411,7 +2455,7 @@
 
         const expMatch = line.match(explanationRegex);
         if (expMatch && currentBlock) {
-          currentBlock.explanation = expMatch[2].trim();
+          currentBlock.explanation = expMatch[1].trim();
           continue;
         }
 
@@ -2426,7 +2470,9 @@
         }
       }
 
-      if (currentBlock) blocks.push(currentBlock);
+      if (currentBlock && (currentBlock.text || currentBlock.options.length > 0)) {
+        blocks.push(currentBlock);
+      }
 
       return blocks
         .filter(b => b.text && b.options.length >= 2)
@@ -2448,13 +2494,21 @@
       if (!set) return;
       const raw = document.getElementById("bulk-questions-input").value;
       if (!raw.trim()) {
-        showToast("অনুগ্রহ করে প্রশ্নগুলোর লিস্ট পেস্ট করুন।", "warn");
+        showToast("অনুগ্রহ করে প্রশ্নগুলোর JSON তালিকা বা টেক্সট পেস্ট করুন।", "warn");
         return;
       }
 
-      const parsedQuestions = parseBulkQuestionsText(raw, set.chapter);
+      let parsedQuestions = [];
+      try {
+        parsedQuestions = parseBulkQuestionsText(raw, set.chapter);
+      } catch (err) {
+        document.getElementById("bulk-parse-preview-msg").textContent = "JSON ফরম্যাটে বানান/কমা/ব্র্যাকেটের ভুল রয়েছে। সঠিক JSON অ্যারে দিন।";
+        showToast("JSON ফরম্যাটে ত্রুটি আছে!", "error");
+        return;
+      }
+
       if (parsedQuestions.length === 0) {
-        document.getElementById("bulk-parse-preview-msg").textContent = "সঠিক ফরম্যাটে প্রশ্ন শনাক্ত করা যায়নি। প্রশ্ন ও অপশন (ক, খ, গ, ঘ) লিখুন।";
+        document.getElementById("bulk-parse-preview-msg").textContent = "সঠিক ফরম্যাটে প্রশ্ন শনাক্ত করা যায়নি। JSON তালিকা বা প্রশ্ন ও অপশন দিন।";
         showToast("প্রশ্ন শনাক্ত করা যায়নি!", "error");
         return;
       }
@@ -2581,7 +2635,6 @@
       showToast("প্রশ্নটি ডিলিট করা হয়েছে।", "info");
     }
 
-    // ==================== STUDENT APPROVAL, DEVICE BLOCK & DURATION / RENEWAL MANAGER ====================
     function renderStudentsApprovalManager() {
       const stuEl = document.getElementById("admin-registered-students-list");
       document.getElementById("registered-student-count").textContent = toBn(state.students.length);
@@ -2619,6 +2672,9 @@
                     : "bg-rose-600 text-white hover:bg-rose-700"
                 }">
                   ${s.blocked ? "আনব্লক করুন" : "ব্লক করুন"}
+                </button>
+                <button type="button" onclick="removeStudentRecord('${s.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 hover:bg-rose-700 text-slate-800 hover:text-white transition">
+                  Remove
                 </button>
               </div>
             </div>
@@ -2669,6 +2725,25 @@
       showToast(`${s.name} ${s.blocked ? "ব্লক করা হয়েছে" : "আনব্লক করা হয়েছে"}।`, s.blocked ? "error" : "success");
     }
 
+    function removeStudentRecord(studentId) {
+      const stu = state.students.find(item => item.id === studentId);
+      if (!stu) return;
+
+      const ok = confirm(`আপনি কি নিশ্চিতভাবে "${stu.name} (${stu.mobile})"-কে তালিকা থেকে Remove করতে চান?`);
+      if (!ok) return;
+
+      state.students = state.students.filter(item => item.id !== studentId);
+      state.deviceAlerts = (state.deviceAlerts || []).filter(al => al.studentId !== studentId && al.mobile !== stu.mobile);
+      if (currentStudent && currentStudent.id === studentId) {
+        currentStudent = null;
+      }
+      saveState();
+      renderStudentsApprovalManager();
+      renderDeviceAlertsInAdmin();
+      updateHeader();
+      showToast(`${stu.name} (${stu.mobile}) তালিকা থেকে রিমুভ করা হয়েছে।`, "info");
+    }
+
     function grantStudentDuration(studentId) {
       const s = state.students.find(item => item.id === studentId);
       if (!s) return;
@@ -2696,7 +2771,6 @@
       showToast(`${s.name}-এর অ্যাকাউন্ট অনুমোদিত ও মেয়াদ (${s.planLabel}) সেট করা হয়েছে!`, "success");
     }
 
-    // ==================== MERIT LIST PUBLISHER & RESULTS IN ADMIN ====================
     document.getElementById("btn-toggle-merit-publish").addEventListener("click", () => {
       state.meritListPublished = !state.meritListPublished;
       saveState();
@@ -2742,7 +2816,6 @@
       `).join("");
     }
 
-    // ==================== INITIALIZE APP ====================
     updateHeader();
     showView("view-auth");
   </script>
