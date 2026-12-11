@@ -74,7 +74,7 @@
           </h1>
           <p class="text-xs text-slate-500 flex items-center gap-1.5">
             <span id="db-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span id="db-status-text">পার্মানেন্ট আর্কাইভ ও স্টোরেজ সক্রিয়</span>
+            <span id="db-status-text">লাইভ ক্লাউড ও লোকাল সিঙ্ক সক্রিয়</span>
           </p>
         </div>
       </div>
@@ -147,7 +147,7 @@
         <form id="form-student-register" class="hidden p-6 sm:p-7 space-y-4">
           <div class="text-center mb-2">
             <h2 class="text-xl font-bold text-slate-900">শিক্ষার্থী রেজিস্ট্রেশন</h2>
-            <p class="text-xs text-slate-500 mt-1">রেজিস্ট্রেশনের পর লগইন করা যাবে; পরীক্ষা দিতে শিক্ষক/অ্যাডমিন অনুমোদন প্রয়োজন</p>
+            <p class="text-xs text-slate-500 mt-1">রেজিস্ট্রেশন করলে সাথে সাথে শিক্ষক প্যানেলে চলে যাবে; শিক্ষক অনুমোদন দিলে পরীক্ষা দিতে পারবেন</p>
           </div>
 
           <div>
@@ -187,10 +187,8 @@
 
     <!-- ==================== VIEW 2: STUDENT DASHBOARD & EXAM LOBBY ==================== -->
     <section id="view-dashboard" class="hidden max-w-5xl mx-auto space-y-6">
-      <!-- Approval / Renewal Status Banner -->
       <div id="dash-access-banner" class="rounded-2xl p-4 border flex flex-wrap items-center justify-between gap-3"></div>
 
-      <!-- Active Exam Card -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="bg-gradient-to-r from-indigo-600 to-blue-600 px-6 py-6 text-white">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -210,7 +208,6 @@
         </div>
 
         <div class="p-6 space-y-5">
-          <!-- Warning / Approval Alert Box when student clicks Start without approval/valid plan -->
           <div id="dash-approval-warning" class="hidden bg-rose-50 border-2 border-rose-300 rounded-xl p-4 sm:p-5 text-rose-950 space-y-1.5">
             <p class="font-bold text-base text-rose-800 flex items-center gap-2">
               <span>⚠️ পরীক্ষা শুরু করা যাচ্ছে না!</span>
@@ -221,7 +218,6 @@
             </p>
           </div>
 
-          <!-- Schedule Countdown Notice -->
           <div id="dash-wait-box" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 text-center">
             <p class="text-amber-900 font-bold text-base">পরীক্ষা নির্ধারিত সময়ের আগে শুরু হবে না!</p>
             <p class="text-xs text-amber-700 mt-1">শুরুর সময়: <span id="dash-start-text" class="font-bold"></span> | শেষ সময়: <span id="dash-end-text" class="font-bold"></span></p>
@@ -230,7 +226,6 @@
             </div>
           </div>
 
-          <!-- Strict Exam Rules -->
           <div class="bg-rose-50 border border-rose-200 rounded-xl p-4 sm:p-5">
             <h3 class="text-rose-800 font-bold text-base flex items-center gap-2 mb-2.5">
               <svg class="w-5 h-5 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -261,7 +256,7 @@
         </div>
       </div>
 
-      <!-- Merit List Sheet Section (Shown When Published by Admin) -->
+      <!-- Merit List Sheet Section -->
       <div id="student-merit-sheet-card" class="bg-white rounded-2xl shadow-sm border border-indigo-200 p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
@@ -273,7 +268,7 @@
         <div id="student-merit-sheet-body"></div>
       </div>
 
-      <!-- Student Question Archive Browser (All Sets & Questions Set by Admin) -->
+      <!-- Student Question Archive Browser -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
@@ -285,7 +280,7 @@
         <div id="student-question-archive-list" class="space-y-4"></div>
       </div>
 
-      <!-- Past Results History of Logged-in Student -->
+      <!-- Past Results History -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
         <h3 class="text-lg font-bold text-slate-900 mb-3">আপনার পূর্ববর্তী পরীক্ষার ফলাফলসমূহ</h3>
         <div id="student-past-results" class="space-y-2.5 text-sm text-slate-500">
@@ -296,7 +291,6 @@
 
     <!-- ==================== VIEW 3: ACTIVE LOCKED-ANSWER EXAM INTERFACE ==================== -->
     <section id="view-exam" class="hidden space-y-4 exam-locked-select">
-      <!-- Top Status & Timer -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4">
         <div>
           <p id="exam-student-name" class="font-bold text-slate-900 text-base">শিক্ষার্থী</p>
@@ -318,9 +312,7 @@
         </div>
       </div>
 
-      <!-- Question Area & Palette -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <!-- Main Question Card -->
         <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 flex flex-col justify-between min-h-[400px]">
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
@@ -341,11 +333,9 @@
               প্রশ্ন লোড হচ্ছে...
             </h3>
 
-            <!-- Locked Options Container (No Clear Option Button!) -->
             <div id="q-options-list" class="space-y-3"></div>
           </div>
 
-          <!-- Bottom Navigation (Only Previous & Next — NO Clear Response Button) -->
           <div class="pt-6 mt-6 border-t border-slate-100 flex items-center justify-between gap-3">
             <button type="button" id="btn-prev-q" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 font-semibold text-sm transition flex items-center gap-1.5">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -365,7 +355,6 @@
           </div>
         </div>
 
-        <!-- Question Palette -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
           <div>
             <h4 class="font-bold text-slate-800 text-base mb-3">প্রশ্ন তালিকা (Question Palette)</h4>
@@ -420,7 +409,6 @@
 
     <!-- ==================== VIEW 5: RESULT & PDF DOWNLOAD SCREEN ==================== -->
     <section id="view-result" class="hidden max-w-4xl mx-auto space-y-6">
-      <!-- Printable Result Report Card -->
       <div id="printable-result-area" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-shadow-none">
         <div class="bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-6 text-white flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -444,7 +432,6 @@
         </div>
 
         <div class="p-6 space-y-6">
-          <!-- Score & Percentage Cards -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
             <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center">
               <p class="text-xs text-slate-500 font-medium">মোট উত্তর দিয়েছে</p>
@@ -471,7 +458,6 @@
             </div>
           </div>
 
-          <!-- Visual Bar -->
           <div class="space-y-1.5">
             <div class="flex justify-between text-xs font-semibold">
               <span class="text-emerald-700">সঠিক: <span id="bar-lbl-correct">০%</span></span>
@@ -487,14 +473,12 @@
         </div>
       </div>
 
-      <!-- Detailed Q&A Review -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 print-shadow-none">
         <h3 class="text-lg font-bold text-slate-900 mb-4 pb-3 border-b border-slate-100">
           বিস্তারিত উত্তরপত্র পর্যালোচনা (সঠিক উত্তর ও ব্যাখ্যাসহ)
         </h3>
         <div id="res-review-container" class="space-y-4"></div>
 
-        <!-- PDF Download Primary + Alternative Methods -->
         <div class="mt-8 pt-6 border-t border-slate-200 space-y-4 no-print">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <button type="button" id="btn-download-pdf" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-base shadow-md transition flex items-center justify-center gap-2">
@@ -509,10 +493,9 @@
             </button>
           </div>
 
-          <!-- Alternative PDF / Report Download Options if direct print/PDF doesn't trigger -->
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div class="text-xs text-slate-600">
-              <strong class="text-slate-800">বিকল্প ডাউনলোড পদ্ধতি:</strong> মূল বাটনে PDF সেভ না হলে নিচের বিকল্প অপশন ব্যবহার করুন (নতুন প্রিন্ট উইন্ডো বা HTML/রিপোর্ট ফাইল সেভ করে PDF-এ রূপান্তর করুন)।
+              <strong class="text-slate-800">বিকল্প ডাউনলোড পদ্ধতি:</strong> মূল বাটনে PDF সেভ না হলে নিচের বিকল্প অপশন ব্যবহার করুন।
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" id="btn-alt-print-popup" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
@@ -534,8 +517,26 @@
           <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">অ্যাডমিন, আর্কাইভ ও অনুমোদন কন্ট্রোল</span>
           <h2 class="text-2xl font-bold text-slate-900">শিক্ষক কন্ট্রোল প্যানেল</h2>
         </div>
-        <button type="button" id="btn-admin-exit" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition">
-          পোর্টাল ভিউতে ফিরুন
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-manual-cloud-sync" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs sm:text-sm transition">
+            🔄 এখনই সিঙ্ক করুন
+          </button>
+          <button type="button" id="btn-admin-exit" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition">
+            পোর্টাল ভিউতে ফিরুন
+          </button>
+        </div>
+      </div>
+
+      <!-- Cloud Sync Channel Info Banner -->
+      <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+        <div>
+          <p class="font-bold text-indigo-950">🌐 ক্রস-ডিভাইস অটো-সিঙ্ক চালু আছে</p>
+          <p class="text-indigo-800 text-xs mt-0.5">
+            শিক্ষার্থী যেকোনো মোবাইল/ব্রাউজার থেকে রেজিস্ট্রেশন করলে স্বয়ংক্রিয়ভাবে এখানে যুক্ত হবে। চ্যানেল কোড: <strong id="sync-room-code-display" class="font-mono bg-white px-2 py-0.5 rounded border border-indigo-200"></strong>
+          </p>
+        </div>
+        <button type="button" id="btn-change-sync-room" class="px-3 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-800 font-bold text-xs hover:bg-indigo-100">
+          চ্যানেল কোড পরিবর্তন
         </button>
       </div>
 
@@ -603,7 +604,6 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <!-- Left: Question Sets Archive List -->
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
             <div class="flex items-center justify-between">
               <h3 class="text-base font-bold text-slate-900">প্রশ্ন আর্কাইভ সেটসমূহ</h3>
@@ -618,7 +618,6 @@
             <div id="archive-sets-list" class="space-y-3 max-h-[560px] overflow-y-auto pr-1"></div>
           </div>
 
-          <!-- Right: Selected Set Editor (Single Add/Edit + Smart Bulk Auto-Import + Question List) -->
           <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
               <div>
@@ -630,7 +629,6 @@
               </span>
             </div>
 
-            <!-- Smart Bulk Paste & Auto-Placement Box (Supports Both Text & JSON Array) -->
             <div class="bg-indigo-50/60 border border-indigo-200 rounded-xl p-4 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -663,7 +661,6 @@
               </div>
             </div>
 
-            <!-- Single Add / Edit Question Form -->
             <form id="form-question-item" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
               <div class="flex items-center justify-between">
                 <h4 id="q-form-heading" class="text-sm font-bold text-slate-800">একক MCQ প্রশ্ন যুক্ত করুন</h4>
@@ -733,7 +730,6 @@
               </div>
             </form>
 
-            <!-- Questions List in Selected Set -->
             <div id="set-questions-list" class="space-y-3 max-h-[450px] overflow-y-auto pr-1"></div>
           </div>
         </div>
@@ -741,7 +737,6 @@
 
       <!-- TAB 2: STUDENT APPROVAL, DURATION / RENEWAL & AUTHOR SETTINGS -->
       <div id="admin-tab-students" class="hidden space-y-6">
-        <!-- Author Name & Archive Permission Settings -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
           <h3 class="text-base font-bold text-slate-900">অথর / শিক্ষক তথ্য ও শিক্ষার্থী আর্কাইভ অনুমতি</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -765,7 +760,6 @@
           </div>
         </div>
 
-        <!-- Registered Students Approval, Device Lock & Validity / Renewal Manager -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
           <div class="flex items-center justify-between">
             <h3 class="text-base font-bold text-slate-900">
@@ -778,7 +772,6 @@
 
       <!-- TAB 3: EXAM RESULTS & MERIT LIST PUBLISHER -->
       <div id="admin-tab-results" class="hidden space-y-6">
-        <!-- Publish Merit List Toggle Card -->
         <div class="bg-white rounded-2xl shadow-sm border border-indigo-200 p-5 flex flex-wrap items-center justify-between gap-4">
           <div>
             <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">মেরিট লিস্ট প্রকাশ নিয়ন্ত্রণ</span>
@@ -795,13 +788,11 @@
           </div>
         </div>
 
-        <!-- Live Merit Sheet Preview in Admin -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
           <h3 class="text-base font-bold text-slate-900">মেরিট লিস্ট প্রিভিউ (প্রাপ্ত নম্বর অনুযায়ী ক্রম)</h3>
           <div id="admin-merit-list-preview"></div>
         </div>
 
-        <!-- All Individual Submissions -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
           <h3 class="text-base font-bold text-slate-900 mb-4">সকল শিক্ষার্থীর পরীক্ষার ফলাফল লগ</h3>
           <div id="admin-results-list" class="space-y-3 text-sm"></div>
@@ -812,7 +803,6 @@
   </main>
 
   <!-- ==================== MODALS ==================== -->
-  <!-- Submit Exam Confirmation Modal -->
   <div id="modal-submit-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
       <h3 class="text-lg font-bold text-slate-900">পরীক্ষা সাবমিট করতে চান?</h3>
@@ -828,7 +818,6 @@
     </div>
   </div>
 
-  <!-- Create New Archive Question Set Modal -->
   <div id="modal-new-set" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
       <h3 class="text-lg font-bold text-slate-900">নতুন প্রশ্ন সেট তৈরি করুন</h3>
@@ -862,7 +851,6 @@
     </div>
   </div>
 
-  <!-- Teacher Login Modal (Password hidden from UI; search for TEACHER_ADMIN_PASSWORD in script) -->
   <div id="modal-admin-auth" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 space-y-4">
       <h3 class="text-lg font-bold text-slate-900">শিক্ষক প্যানেল অ্যাক্সেস</h3>
@@ -884,8 +872,24 @@
   </div>
 
   <script>
-    // ==================== শিক্ষক / অ্যাডমিন পাসওয়ার্ড (সার্চ করুন: TEACHER_ADMIN_PASSWORD) ====================
+    // ==================== শিক্ষক / অ্যাডমিন পাসওয়ার্ড ====================
     const TEACHER_ADMIN_PASSWORD = "admin123";
+
+    // ==================== CROSS-DEVICE CLOUD SYNC CONFIG ====================
+    const SYNC_ROOM_STORAGE_KEY = "hsc_ict_cloud_sync_room_v1";
+    const DEFAULT_SYNC_ROOM = "hsc-ict-rimon-portal-2026";
+
+    function getSyncRoom() {
+      const saved = localStorage.getItem(SYNC_ROOM_STORAGE_KEY);
+      if (saved && saved.trim()) return saved.trim();
+      localStorage.setItem(SYNC_ROOM_STORAGE_KEY, DEFAULT_SYNC_ROOM);
+      return DEFAULT_SYNC_ROOM;
+    }
+
+    function getCloudEndpoint() {
+      const room = encodeURIComponent(getSyncRoom());
+      return `https://kvdb.io/api/v1/buckets/hsc_ict_exam_hub/keys/${room}`;
+    }
 
     // ==================== DEVICE / IP FINGERPRINT TRACKER ====================
     const DEVICE_ID_KEY = "hsc_ict_bound_device_id_v1";
@@ -911,8 +915,10 @@
     // ==================== PERMANENT DATA STORE & SEED ====================
     const STORAGE_KEY = "hsc_ict_portal_permanent_v3";
     const BACKUP_KEY = "hsc_ict_portal_permanent_backup_v3";
+    const broadcastChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("hsc_ict_portal_sync_channel") : null;
 
     const defaultData = {
+      updatedAt: Date.now(),
       activeSetId: "set-ch1-2026",
       authorName: "মো. রিমন মিয়া (ICT শিক্ষক)",
       studentArchivePermission: "approved_only",
@@ -948,59 +954,79 @@
               options: ["ক্রায়োসার্জারি", "আর্টিফিশিয়াল ইন্টেলিজেন্স", "ন্যানোটেকনোলজি", "বায়োইনফরমেটিক্স"],
               correct: 1,
               explanation: "Artificial Intelligence (AI) মানুষের বুদ্ধিমত্তা ও সিদ্ধান্ত নেওয়ার ক্ষমতা অনুকরণ করে।"
-            },
-            {
-              id: "q3",
-              topic: "১ম অধ্যায় • বায়োমেট্রিক্স",
-              text: "নিচের কোনটি আচরণগত বায়োমেট্রিক্স বৈশিষ্ট্য?",
-              options: ["আঙুলের ছাপ", "আইরিস স্ক্যান", "কণ্ঠস্বর ও টাইপিং গতি", "ডিএনএ প্রোফাইল"],
-              correct: 2,
-              explanation: "টাইপিং গতি ও স্বাক্ষর বা কণ্ঠস্বরের ধরণ আচরণগত বৈশিষ্ট্যের অন্তর্ভুক্ত।"
-            },
-            {
-              id: "q4",
-              topic: "১ম অধ্যায় • ন্যানোটেকনোলজি",
-              text: "ন্যানোমিটার স্কেলে কত মিটারে ১ ন্যানোমিটার হয়?",
-              options: ["10^-6 মিটার", "10^-9 মিটার", "10^-12 মিটার", "10^-3 মিটার"],
-              correct: 1,
-              explanation: "১ ন্যানোমিটার = 10^-9 মিটার।"
-            },
-            {
-              id: "q5",
-              topic: "১ম অধ্যায় • রোবটিক্স",
-              text: "শিল্পকারখানায় ঝুঁকিপূর্ণ কাজে কোনটি সবচেয়ে কার্যকর?",
-              options: ["রোবট", "ক্লাউড কম্পিউটিং", "ই-কমার্স", "জিপিএস"],
-              correct: 0,
-              explanation: "উচ্চ তাপ বা রাসায়নিক পরিবেশে রোবট নিরাপদ ও নির্ভুলভাবে কাজ করতে পারে।"
-            }
-          ]
-        },
-        {
-          id: "set-ch3-2025",
-          title: "HSC ICT ৩য় অধ্যায় — সংখ্যা পদ্ধতি ও লজিক গেট",
-          chapter: "৩য় অধ্যায়",
-          year: "2025",
-          questions: [
-            {
-              id: "q301",
-              topic: "৩য় অধ্যায় • সংখ্যা পদ্ধতি",
-              text: "হেক্সাডেসিম্যাল সংখ্যা পদ্ধতির ভিত্তি কত?",
-              options: ["২", "৮", "১০", "১৬"],
-              correct: 3,
-              explanation: "হেক্সাডেসিমালে ০-৯ ও A-F মোট ১৬টি চিহ্ন থাকায় ভিত্তি ১৬।"
-            },
-            {
-              id: "q302",
-              topic: "৩য় অধ্যায় • লজিক গেট",
-              text: "কোন গেটকে সার্বজনীন গেট বলা হয়?",
-              options: ["AND ও OR", "NAND ও NOR", "XOR ও XNOR", "NOT ও AND"],
-              correct: 1,
-              explanation: "NAND ও NOR গেট দিয়ে যেকোনো মৌলিক বা যৌগিক গেট বাস্তবায়ন করা যায়।"
             }
           ]
         }
       ]
     };
+
+    function mergeRemoteState(remoteData) {
+      if (!remoteData || typeof remoteData !== "object") return false;
+      const remoteTs = Number(remoteData.updatedAt) || 0;
+      const localTs = Number(state.updatedAt) || 0;
+      if (remoteTs <= localTs) return false;
+
+      state = {
+        ...structuredClone(defaultData),
+        ...remoteData,
+        updatedAt: remoteTs,
+        examSettings: {
+          ...structuredClone(defaultData.examSettings),
+          ...(remoteData.examSettings || {})
+        },
+        students: Array.isArray(remoteData.students) ? remoteData.students : state.students,
+        results: Array.isArray(remoteData.results) ? remoteData.results : state.results,
+        deviceAlerts: Array.isArray(remoteData.deviceAlerts) ? remoteData.deviceAlerts : state.deviceAlerts,
+        questionSets: Array.isArray(remoteData.questionSets) && remoteData.questionSets.length > 0
+          ? remoteData.questionSets
+          : state.questionSets
+      };
+
+      const serialized = JSON.stringify(state);
+      localStorage.setItem(STORAGE_KEY, serialized);
+      localStorage.setItem(BACKUP_KEY, serialized);
+
+      if (currentStudent) {
+        const updatedMe = state.students.find(s => s.id === currentStudent.id || s.mobile === currentStudent.mobile);
+        if (updatedMe) currentStudent = updatedMe;
+      }
+
+      updateHeader();
+      if (!document.getElementById("view-admin").classList.contains("hidden")) {
+        renderAdminPanel();
+      } else if (!document.getElementById("view-dashboard").classList.contains("hidden")) {
+        renderDashboard();
+      }
+      return true;
+    }
+
+    async function pushStateToCloud() {
+      try {
+        await fetch(getCloudEndpoint(), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
+        });
+      } catch (e) {
+        // Offline or network blocked; localStorage remains active
+      }
+    }
+
+    async function pullStateFromCloud(showNotice = false) {
+      try {
+        const res = await fetch(getCloudEndpoint(), { cache: "no-store" });
+        if (!res.ok) return;
+        const text = await res.text();
+        if (!text) return;
+        const remote = JSON.parse(text);
+        const changed = mergeRemoteState(remote);
+        if (showNotice) {
+          showToast(changed ? "নতুন ডেটা ক্লাউড থেকে সিঙ্ক হয়েছে!" : "সর্বশেষ ডেটা আপডেট আছে।", "info");
+        }
+      } catch (e) {
+        if (showNotice) showToast("লোকাল স্টোরেজ আপডেট করা হয়েছে।", "info");
+      }
+    }
 
     function loadState() {
       try {
@@ -1030,10 +1056,19 @@
         if (!Array.isArray(parsed.deviceAlerts)) {
           parsed.deviceAlerts = [];
         }
+        if (!Array.isArray(parsed.students)) {
+          parsed.students = [];
+        }
+        if (!Array.isArray(parsed.results)) {
+          parsed.results = [];
+        }
         if (!parsed.examSettings) {
           parsed.examSettings = structuredClone(defaultData.examSettings);
         } else if (typeof parsed.examSettings.passMark !== "number" || Number.isNaN(parsed.examSettings.passMark)) {
           parsed.examSettings.passMark = 10;
+        }
+        if (!parsed.updatedAt) {
+          parsed.updatedAt = Date.now();
         }
         return parsed;
       } catch (e) {
@@ -1045,14 +1080,42 @@
       if (!Array.isArray(state.questionSets) || state.questionSets.length === 0) {
         state.questionSets = structuredClone(defaultData.questionSets);
       }
+      state.updatedAt = Date.now();
       const serialized = JSON.stringify(state);
       localStorage.setItem(STORAGE_KEY, serialized);
       localStorage.setItem(BACKUP_KEY, serialized);
       updateAdminAlertBadge();
+
+      if (broadcastChannel) {
+        broadcastChannel.postMessage({ type: "STATE_UPDATED", payload: state });
+      }
+      pushStateToCloud();
     }
 
     let state = loadState();
     saveState();
+
+    if (broadcastChannel) {
+      broadcastChannel.onmessage = (event) => {
+        if (event.data && event.data.type === "STATE_UPDATED") {
+          mergeRemoteState(event.data.payload);
+        }
+      };
+    }
+
+    window.addEventListener("storage", (e) => {
+      if ((e.key === STORAGE_KEY || e.key === BACKUP_KEY) && e.newValue) {
+        try {
+          mergeRemoteState(JSON.parse(e.newValue));
+        } catch (_) {}
+      }
+    });
+
+    setInterval(() => {
+      if (!examSession || !examSession.active) {
+        pullStateFromCloud(false);
+      }
+    }, 5000);
 
     let currentStudent = null;
     let isAdminLoggedIn = false;
@@ -1208,8 +1271,10 @@
       formLogin.classList.add("hidden");
     });
 
-    formRegister.addEventListener("submit", (e) => {
+    formRegister.addEventListener("submit", async (e) => {
       e.preventDefault();
+      await pullStateFromCloud(false);
+
       const errEl = document.getElementById("reg-error-msg");
       const okEl = document.getElementById("reg-success-msg");
       errEl.classList.add("hidden");
@@ -1251,10 +1316,10 @@
       state.students.push(studentRecord);
       saveState();
 
-      okEl.textContent = `রেজিস্ট্রেশন সম্পন্ন হয়েছে! প্রিয় ${name}, আপনার অ্যাকাউন্টটি এই ডিভাইস/মোবাইলের সাথে যুক্ত হয়েছে। লগইন করে অ্যাডমিনের অনুমোদন নিন।`;
+      okEl.textContent = `রেজিস্ট্রেশন সম্পন্ন হয়েছে! প্রিয় ${name}, আপনার আবেদন স্বয়ংক্রিয়ভাবে শিক্ষক প্যানেলে পাঠানো হয়েছে। শিক্ষক অনুমোদন দিলে পরীক্ষা দিতে পারবেন।`;
       okEl.classList.remove("hidden");
       formRegister.reset();
-      showToast("রেজিস্ট্রেশন সম্পন্ন হয়েছে! এখন লগইন করতে পারেন।", "success");
+      showToast("রেজিস্ট্রেশন সম্পন্ন হয়েছে এবং শিক্ষক প্যানেলে চলে গেছে!", "success");
 
       setTimeout(() => {
         document.getElementById("login-identifier").value = mobile;
@@ -1262,8 +1327,10 @@
       }, 1400);
     });
 
-    formLogin.addEventListener("submit", (e) => {
+    formLogin.addEventListener("submit", async (e) => {
       e.preventDefault();
+      await pullStateFromCloud(false);
+
       const errEl = document.getElementById("login-error-msg");
       errEl.classList.add("hidden");
 
@@ -1566,8 +1633,9 @@
       `).join("");
     }
 
-    document.getElementById("btn-launch-exam").addEventListener("click", () => {
+    document.getElementById("btn-launch-exam").addEventListener("click", async () => {
       if (!currentStudent) return;
+      await pullStateFromCloud(false);
       currentStudent = state.students.find(s => s.id === currentStudent.id) || currentStudent;
 
       const access = getStudentAccessStatus(currentStudent);
@@ -2065,8 +2133,10 @@
         return;
       }
       if (isAdminLoggedIn) {
-        renderAdminPanel();
-        showView("view-admin");
+        pullStateFromCloud(false).then(() => {
+          renderAdminPanel();
+          showView("view-admin");
+        });
       } else {
         document.getElementById("admin-pass-error").classList.add("hidden");
         document.getElementById("form-admin-pass").reset();
@@ -2078,19 +2148,38 @@
       document.getElementById("modal-admin-auth").classList.add("hidden");
     });
 
-    document.getElementById("form-admin-pass").addEventListener("submit", (e) => {
+    document.getElementById("form-admin-pass").addEventListener("submit", async (e) => {
       e.preventDefault();
       const pass = document.getElementById("admin-pass-input").value;
       if (pass === TEACHER_ADMIN_PASSWORD) {
         isAdminLoggedIn = true;
         document.getElementById("modal-admin-auth").classList.add("hidden");
+        await pullStateFromCloud(false);
         renderAdminPanel();
         showView("view-admin");
-        showToast("শিক্ষক প্যানেলে স্বাগতম!", "success");
+        showToast("শিক্ষক প্যানেলে স্বাগতম! সব রেজিস্ট্রেশন সিঙ্ক করা হয়েছে।", "success");
       } else {
         const err = document.getElementById("admin-pass-error");
         err.textContent = "পাসওয়ার্ড ভুল হয়েছে!";
         err.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("btn-manual-cloud-sync").addEventListener("click", async () => {
+      await pushStateToCloud();
+      await pullStateFromCloud(true);
+      renderAdminPanel();
+    });
+
+    document.getElementById("btn-change-sync-room").addEventListener("click", () => {
+      const currentRoom = getSyncRoom();
+      const nextRoom = prompt("নতুন সিঙ্ক চ্যানেল কোড লিখুন (শিক্ষক ও শিক্ষার্থীদের একই কোড থাকতে হবে):", currentRoom);
+      if (nextRoom && nextRoom.trim()) {
+        localStorage.setItem(SYNC_ROOM_STORAGE_KEY, nextRoom.trim());
+        document.getElementById("sync-room-code-display").textContent = nextRoom.trim();
+        state.updatedAt = Date.now();
+        pushStateToCloud();
+        pullStateFromCloud(true);
       }
     });
 
@@ -2180,6 +2269,7 @@
     });
 
     function renderAdminPanel() {
+      document.getElementById("sync-room-code-display").textContent = getSyncRoom();
       document.getElementById("admin-exam-duration").value = state.examSettings.durationMinutes || 20;
       document.getElementById("admin-exam-pass-mark").value = getConfiguredPassMark();
       document.getElementById("admin-exam-start").value = state.examSettings.startTime || "";
@@ -2348,7 +2438,6 @@
       showToast("নতুন প্রশ্ন সেট আর্কাইভে যুক্ত হয়েছে!", "success");
     });
 
-    // ==================== ENHANCED SMART BULK QUESTION PARSER (JSON ARRAY + TEXT 1-25+) ====================
     const sampleBulkText = `১. নিচের কোনটি মৌলিক গেট?
 ক) AND গেট
 খ) NAND গেট
@@ -2818,6 +2907,7 @@
 
     updateHeader();
     showView("view-auth");
+    pullStateFromCloud(false);
   </script>
 </body>
 </html>
