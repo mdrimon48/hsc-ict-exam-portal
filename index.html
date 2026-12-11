@@ -74,7 +74,7 @@
           </h1>
           <p class="text-xs text-slate-500 flex items-center gap-1.5">
             <span id="db-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span id="db-status-text">লাইভ ক্লাউড ও লোকাল সিঙ্ক সক্রিয়</span>
+            <span id="db-status-text">লাইভ সিঙ্ক সক্রিয়</span>
           </p>
         </div>
       </div>
@@ -527,19 +527,6 @@
         </div>
       </div>
 
-      <!-- Cloud Sync Channel Info Banner -->
-      <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
-        <div>
-          <p class="font-bold text-indigo-950">🌐 ক্রস-ডিভাইস অটো-সিঙ্ক চালু আছে</p>
-          <p class="text-indigo-800 text-xs mt-0.5">
-            শিক্ষার্থী যেকোনো মোবাইল/ব্রাউজার থেকে রেজিস্ট্রেশন করলে স্বয়ংক্রিয়ভাবে এখানে যুক্ত হবে। চ্যানেল কোড: <strong id="sync-room-code-display" class="font-mono bg-white px-2 py-0.5 rounded border border-indigo-200"></strong>
-          </p>
-        </div>
-        <button type="button" id="btn-change-sync-room" class="px-3 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-800 font-bold text-xs hover:bg-indigo-100">
-          চ্যানেল কোড পরিবর্তন
-        </button>
-      </div>
-
       <!-- Multi-Device / IP Attempt Alert Notifications Box in Admin -->
       <div id="admin-device-alerts-panel" class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -562,7 +549,7 @@
           প্রশ্ন আর্কাইভ ও বাল্ক অটো-পার্সার
         </button>
         <button type="button" data-admin-tab="students" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
-          শিক্ষার্থী অনুমোদন, মেয়াদ ও অথর সেটিংস
+          রেজিস্ট্রেশনকৃত শিক্ষার্থী তালিকা, ডিভাইস লক, অনুমোদন ও মেয়াদ/রিনিউ (১)
         </button>
         <button type="button" data-admin-tab="results" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
           পরীক্ষার ফলাফল ও মেরিট লিস্ট
@@ -763,7 +750,7 @@
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
           <div class="flex items-center justify-between">
             <h3 class="text-base font-bold text-slate-900">
-              রেজিস্ট্রেশনকৃত শিক্ষার্থী তালিকা, ডিভাইস লক, অনুমোদন ও মেয়াদ/রিনিউ (<span id="registered-student-count">0</span>)
+              রেজিস্ট্রেশনকৃত শিক্ষার্থী তালিকা, ডিভাইস লক, অনুমোদন ও মেয়াদ/রিনিউ (১) (<span id="registered-student-count">0</span>)
             </h3>
           </div>
           <div id="admin-registered-students-list" class="space-y-3 text-sm"></div>
@@ -875,21 +862,9 @@
     // ==================== শিক্ষক / অ্যাডমিন পাসওয়ার্ড ====================
     const TEACHER_ADMIN_PASSWORD = "admin123";
 
-    // ==================== CROSS-DEVICE CLOUD SYNC CONFIG ====================
-    const SYNC_ROOM_STORAGE_KEY = "hsc_ict_cloud_sync_room_v1";
-    const DEFAULT_SYNC_ROOM = "hsc-ict-rimon-portal-2026";
-
-    function getSyncRoom() {
-      const saved = localStorage.getItem(SYNC_ROOM_STORAGE_KEY);
-      if (saved && saved.trim()) return saved.trim();
-      localStorage.setItem(SYNC_ROOM_STORAGE_KEY, DEFAULT_SYNC_ROOM);
-      return DEFAULT_SYNC_ROOM;
-    }
-
-    function getCloudEndpoint() {
-      const room = encodeURIComponent(getSyncRoom());
-      return `https://kvdb.io/api/v1/buckets/hsc_ict_exam_hub/keys/${room}`;
-    }
+    // ==================== CROSS-DEVICE AUTO SYNC ====================
+    const SYNC_ROOM = "hsc-ict-rimon-portal-2026";
+    const CLOUD_ENDPOINT = `https://kvdb.io/api/v1/buckets/hsc_ict_exam_hub/keys/${encodeURIComponent(SYNC_ROOM)}`;
 
     // ==================== DEVICE / IP FINGERPRINT TRACKER ====================
     const DEVICE_ID_KEY = "hsc_ict_bound_device_id_v1";
@@ -1002,26 +977,24 @@
 
     async function pushStateToCloud() {
       try {
-        await fetch(getCloudEndpoint(), {
+        await fetch(CLOUD_ENDPOINT, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(state)
         });
-      } catch (e) {
-        // Offline or network blocked; localStorage remains active
-      }
+      } catch (e) {}
     }
 
     async function pullStateFromCloud(showNotice = false) {
       try {
-        const res = await fetch(getCloudEndpoint(), { cache: "no-store" });
+        const res = await fetch(CLOUD_ENDPOINT, { cache: "no-store" });
         if (!res.ok) return;
         const text = await res.text();
         if (!text) return;
         const remote = JSON.parse(text);
         const changed = mergeRemoteState(remote);
         if (showNotice) {
-          showToast(changed ? "নতুন ডেটা ক্লাউড থেকে সিঙ্ক হয়েছে!" : "সর্বশেষ ডেটা আপডেট আছে।", "info");
+          showToast(changed ? "নতুন ডেটা অটো-সিঙ্ক হয়েছে!" : "সর্বশেষ ডেটা আপডেট আছে।", "info");
         }
       } catch (e) {
         if (showNotice) showToast("লোকাল স্টোরেজ আপডেট করা হয়েছে।", "info");
@@ -2171,18 +2144,6 @@
       renderAdminPanel();
     });
 
-    document.getElementById("btn-change-sync-room").addEventListener("click", () => {
-      const currentRoom = getSyncRoom();
-      const nextRoom = prompt("নতুন সিঙ্ক চ্যানেল কোড লিখুন (শিক্ষক ও শিক্ষার্থীদের একই কোড থাকতে হবে):", currentRoom);
-      if (nextRoom && nextRoom.trim()) {
-        localStorage.setItem(SYNC_ROOM_STORAGE_KEY, nextRoom.trim());
-        document.getElementById("sync-room-code-display").textContent = nextRoom.trim();
-        state.updatedAt = Date.now();
-        pushStateToCloud();
-        pullStateFromCloud(true);
-      }
-    });
-
     document.getElementById("btn-admin-exit").addEventListener("click", () => {
       updateHeader();
       if (currentStudent) {
@@ -2269,7 +2230,6 @@
     });
 
     function renderAdminPanel() {
-      document.getElementById("sync-room-code-display").textContent = getSyncRoom();
       document.getElementById("admin-exam-duration").value = state.examSettings.durationMinutes || 20;
       document.getElementById("admin-exam-pass-mark").value = getConfiguredPassMark();
       document.getElementById("admin-exam-start").value = state.examSettings.startTime || "";
