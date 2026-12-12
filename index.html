@@ -113,6 +113,11 @@
         </button>
       </div>
     </div>
+
+    <!-- ==================== DYNAMIC TOP MENU BAR ==================== -->
+    <nav id="dynamic-top-menu-bar" class="bg-slate-100/90 border-t border-slate-200/80">
+      <div id="dynamic-top-menu-items" class="max-w-6xl mx-auto px-4 py-2 flex items-center gap-2 overflow-x-auto"></div>
+    </nav>
   </header>
 
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
@@ -292,26 +297,28 @@
         </div>
       </div>
 
+      <!-- ==================== STUDENT MERIT LIST CARDS BY EXAM ==================== -->
       <div id="student-merit-sheet-card" class="bg-white rounded-2xl shadow-sm border border-indigo-200 p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
             <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">অফিসিয়াল মেধা তালিকা</span>
-            <h3 class="text-lg font-bold text-slate-900">পরীক্ষার মেরিট লিস্ট রেজাল্ট শিট</h3>
+            <h3 class="text-lg font-bold text-slate-900">পরীক্ষা অনুযায়ী মেরিট লিস্ট কার্ডসমূহ</h3>
           </div>
           <span id="merit-publish-status-pill" class="px-3 py-1 rounded-full text-xs font-bold"></span>
         </div>
-        <div id="student-merit-sheet-body"></div>
+        <div id="student-merit-sheet-body" class="space-y-4"></div>
       </div>
 
+      <!-- ==================== QUESTION ARCHIVE BOXES (DIRECT EXAM LAUNCH ON CLICK) ==================== -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
-            <h3 class="text-lg font-bold text-slate-900">অ্যাডমিন সেটকৃত প্রশ্ন আর্কাইভ তালিকা</h3>
-            <p class="text-xs text-slate-500">শিক্ষক/অ্যাডমিন প্যানেলে যে প্রশ্ন সেটগুলো যুক্ত আছে, সেগুলোর অধ্যায় ও প্রশ্ন তালিকা নিচে দেখা যাচ্ছে</p>
+            <h3 class="text-lg font-bold text-slate-900">প্রশ্ন আর্কাইভ বক্সসমূহ</h3>
+            <p class="text-xs text-slate-500">যেকোনো প্রশ্ন সেট বক্সে ক্লিক করলে শিক্ষক প্যানেলে না গিয়ে সরাসরি সেই সেটের পরীক্ষা শুরু হবে</p>
           </div>
           <span id="dash-archive-access-pill" class="px-3 py-1 rounded-full text-xs font-bold"></span>
         </div>
-        <div id="student-question-archive-list" class="space-y-4"></div>
+        <div id="student-question-archive-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
 
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
@@ -603,6 +610,9 @@
         <button type="button" data-admin-tab="results" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
           পরীক্ষার ফলাফল ও মেরিট লিস্ট
         </button>
+        <button type="button" data-admin-tab="menus" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+          মেনু ও কাস্টম অধ্যায়/পেজ কন্ট্রোল
+        </button>
       </div>
 
       <div id="admin-tab-archive" class="space-y-6">
@@ -806,32 +816,142 @@
         </div>
       </div>
 
+      <!-- ==================== ADMIN TAB: RESULTS & EXAM-WISE MERIT CARDS ==================== -->
       <div id="admin-tab-results" class="hidden space-y-6">
-        <div class="bg-white rounded-2xl shadow-sm border border-indigo-200 p-5 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">মেরিট লিস্ট প্রকাশ নিয়ন্ত্রণ</span>
-            <h3 class="text-base font-bold text-slate-900 mt-0.5">পরীক্ষা শেষে শিক্ষার্থীদের রেজাল্ট শিট / মেরিট লিস্ট প্রকাশ</h3>
-            <p class="text-xs text-slate-500 mt-0.5">
-              অন করলে শিক্ষার্থীরা তাদের ড্যাশবোর্ডে ১ম, ২য়, ৩য় ক্রমিক অনুযায়ী সম্পূর্ণ মেরিট লিস্ট রেজাল্ট শিট দেখতে পাবে।
-            </p>
+        <div class="bg-white rounded-2xl shadow-sm border border-indigo-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">মেরিট লিস্ট প্রকাশ ও নম্বর গোপনীয়তা নিয়ন্ত্রণ</span>
+              <h3 class="text-base font-bold text-slate-900 mt-0.5">মেরিট লিস্ট প্রকাশ, নম্বর অন/অফ বা আংশিক হিডেন</h3>
+              <p class="text-xs text-slate-500 mt-0.5">
+                গোপনীয়তা বজায় রাখতে নম্বর সম্পূর্ণ বন্ধ করতে পারেন, আংশিক লুকাতে পারেন (যেমন: <span class="font-mono">১৫/**</span>) এবং প্রতিটি পরীক্ষার মেরিট কার্ড আলাদাভাবে PDF ডাউনলোড বা ডিলিট করতে পারেন।
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span id="admin-merit-status-label" class="px-3 py-1 rounded-full text-xs font-bold"></span>
+              <button type="button" id="btn-toggle-merit-publish" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition">
+                মেরিট লিস্ট প্রকাশ/বন্ধ করুন
+              </button>
+            </div>
           </div>
-          <div class="flex items-center gap-3">
-            <span id="admin-merit-status-label" class="px-3 py-1 rounded-full text-xs font-bold"></span>
-            <button type="button" id="btn-toggle-merit-publish" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition">
-              মেরিট লিস্ট প্রকাশ/বন্ধ করুন
-            </button>
+
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-xl">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold text-slate-700">নম্বর প্রদর্শন মোড:</span>
+              <button type="button" id="btn-merit-score-full" onclick="setMeritScoreMode('full')" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition">
+                নম্বর অন (সম্পূর্ণ দৃশ্যমান)
+              </button>
+              <button type="button" id="btn-merit-score-partial" onclick="setMeritScoreMode('partial')" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition">
+                নম্বর আংশিক হিডেন / ইনভিজিবল
+              </button>
+              <button type="button" id="btn-merit-score-off" onclick="setMeritScoreMode('off')" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition">
+                নম্বর অফ (সম্পূর্ণ গোপন)
+              </button>
+            </div>
+            <span id="merit-score-mode-badge" class="text-xs font-bold text-indigo-700"></span>
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
-          <h3 class="text-base font-bold text-slate-900">মেরিট লিস্ট প্রিভিউ (প্রাপ্ত নম্বর অনুযায়ী ক্রম)</h3>
-          <div id="admin-merit-list-preview"></div>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <h3 class="text-base font-bold text-slate-900">পরীক্ষা অনুযায়ী মেরিট লিস্ট কার্ডসমূহ (PDF ডাউনলোড ও ডিলিট)</h3>
+          <div id="admin-merit-list-preview" class="space-y-4"></div>
         </div>
 
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
           <h3 class="text-base font-bold text-slate-900 mb-4">সকল শিক্ষার্থীর পরীক্ষার ফলাফল লগ</h3>
           <div id="admin-results-list" class="space-y-3 text-sm"></div>
         </div>
+      </div>
+
+      <!-- ==================== ADMIN TAB: MENU & WORD-STYLE CHAPTER CONTROL PANEL ==================== -->
+      <div id="admin-tab-menus" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">ডাইনামিক মেনু ও অধ্যায় কন্ট্রোল</span>
+            <h3 class="text-base font-bold text-slate-900 mt-0.5">উপরের মেনুতে নতুন অধ্যায় / পেজ যোগ করুন ও কন্ট্রোল করুন</h3>
+            <p class="text-xs text-slate-500">এখানে যে মেনু/অধ্যায় যোগ করবেন (যেমন: প্রথম অধ্যায়), তা উপরের মেনু বারে দেখাবে এবং নিচের কন্ট্রোল প্যানেলে ঐ অধ্যায়ের তথ্য নিয়ে MS Word-এর মতো সাজাতে পারবেন।</p>
+          </div>
+
+          <form id="form-add-custom-page" class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">মেনু / অধ্যায়ের নাম *</label>
+              <input type="text" id="custom-page-title" required placeholder="যেমন: প্রথম অধ্যায় / ৩য় অধ্যায় / সাজেশন"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">স্লাগ / আইডি (ঐচ্ছিক)</label>
+              <input type="text" id="custom-page-slug" placeholder="যেমন: chapter-1"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-700 mb-1">অধ্যায়ের ভূমিকা / সংক্ষিপ্ত সারসংক্ষেপ (ঐচ্ছিক)</label>
+              <textarea id="custom-page-content" rows="2" placeholder="এই অধ্যায়ের সংক্ষিপ্ত ভূমিকা বা সারসংক্ষেপ..."
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm"></textarea>
+            </div>
+            <div class="sm:col-span-2 flex justify-end">
+              <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">
+                + মেনু ও অধ্যায় যুক্ত করুন
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+          <h3 class="text-base font-bold text-slate-900">সক্রিয় ও কাস্টম মেনু তালিকা</h3>
+          <div id="admin-menu-items-manager" class="space-y-3 text-sm"></div>
+        </div>
+
+        <!-- WORD-LIKE CHAPTER DATA CONTROL PANEL -->
+        <div id="word-chapter-control-card" class="bg-white rounded-2xl shadow-sm border-2 border-indigo-200 p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">MS Word স্টাইল অধ্যায় কন্ট্রোল প্যানেল</span>
+              <h3 id="word-panel-chapter-heading" class="text-xl font-bold text-slate-900 mt-0.5">প্রথম অধ্যায় — কন্টেন্ট ফরম্যাটিং কন্ট্রোল</h3>
+              <p class="text-xs text-slate-500 mt-0.5">
+                নির্বাচিত অধ্যায়ের প্রতিটি তথ্য/ব্লক ধরে সাইজ (বড়/মাঝারি/ছোট), অবস্থান (বামে/মাঝখানে/ডানে), সিরিয়াল, বোল্ড/ইটালিক/আন্ডারলাইন, রঙ ও স্পেস পরিবর্তন করুন।
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="word-chapter-select" class="px-3.5 py-2 rounded-xl border border-indigo-300 bg-indigo-50/60 text-sm font-bold text-indigo-950">
+              </select>
+              <button type="button" id="btn-word-add-block" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold">
+                + নতুন তথ্য/ব্লক যোগ
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-slate-700">অধ্যায়ের ভূমিকা / সূচনা লেখা (লাইভ আপডেট)</label>
+              <button type="button" id="btn-save-chapter-intro" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
+                ভূমিকা সেভ করুন
+              </button>
+            </div>
+            <textarea id="word-chapter-intro-input" rows="2" placeholder="অধ্যায়ের ভূমিকা লিখুন..."
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm"></textarea>
+          </div>
+
+          <div id="word-chapter-blocks-editor" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 7: CUSTOM BOOK CHAPTER / PAGE VIEW ==================== -->
+    <section id="view-custom-page" class="hidden max-w-4xl mx-auto space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">অধ্যায় পাঠ্যবই / কাস্টম পেজ</span>
+            <h2 id="custom-page-view-title" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">পেজের শিরোনাম</h2>
+          </div>
+          <button type="button" id="btn-back-from-custom-page" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold">
+            মূল পাতা / ড্যাশবোর্ডে ফিরুন
+          </button>
+        </div>
+
+        <div id="custom-page-view-intro" class="hidden text-sm sm:text-base text-slate-700 leading-relaxed whitespace-pre-line bg-indigo-50/40 p-4 rounded-xl border border-indigo-100"></div>
+
+        <div id="custom-page-book-sections" class="space-y-4"></div>
       </div>
     </section>
 
@@ -1061,10 +1181,12 @@
         updatedAt: state.updatedAt || Date.now(),
         activeSetId: state.activeSetId || "",
         meritListPublished: !!state.meritListPublished,
+        meritScoreMode: state.meritScoreMode || "full",
         examSettings: state.examSettings || {},
         students: state.students || [],
         results: state.results || [],
-        questionSets: state.questionSets || []
+        questionSets: state.questionSets || [],
+        menuPages: state.menuPages || []
       });
 
       const params = new URLSearchParams({
@@ -1100,11 +1222,13 @@
         authorName: state.authorName || "",
         studentArchivePermission: state.studentArchivePermission || "approved_only",
         meritListPublished: !!state.meritListPublished,
+        meritScoreMode: state.meritScoreMode || "full",
         deviceAlerts: state.deviceAlerts || [],
         examSettings: state.examSettings || {},
         students: state.students || [],
         results: state.results || [],
-        questionSets: state.questionSets || []
+        questionSets: state.questionSets || [],
+        menuPages: state.menuPages || []
       };
 
       await postToGoogleSheet(payload);
@@ -1133,11 +1257,13 @@
         authorName: state.authorName || "",
         studentArchivePermission: state.studentArchivePermission || "approved_only",
         meritListPublished: !!state.meritListPublished,
+        meritScoreMode: state.meritScoreMode || "full",
         deviceAlerts: state.deviceAlerts || [],
         examSettings: state.examSettings || {},
         students: state.students || [],
         results: state.results || [],
-        questionSets: state.questionSets || []
+        questionSets: state.questionSets || [],
+        menuPages: state.menuPages || []
       });
     }
 
@@ -1161,13 +1287,59 @@
     const BACKUP_KEY = "hsc_ict_portal_permanent_backup_v3";
     const broadcastChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("hsc_ict_portal_sync_channel") : null;
 
+    const defaultMenuPages = [
+      { id: "home", slug: "home", title: "হোম / ড্যাশবোর্ড", type: "builtin", visible: true, content: "", blocks: [] },
+      { id: "archive", slug: "archive", title: "প্রশ্ন আর্কাইভ", type: "builtin", visible: true, content: "", blocks: [] },
+      { id: "merit", slug: "merit", title: "মেরিট লিস্ট", type: "builtin", visible: true, content: "", blocks: [] },
+      {
+        id: "menu-ch1",
+        slug: "chapter-1",
+        title: "প্রথম অধ্যায়",
+        type: "custom",
+        visible: true,
+        content: "তথ্য ও যোগাযোগ প্রযুক্তি — প্রথম অধ্যায়: বিশ্বগ্রাম ও ভবিষ্যৎ প্রযুক্তি।",
+        blocks: [
+          {
+            id: "blk-ch1-1",
+            serial: "১.১",
+            heading: "বিশ্বগ্রামের ধারণা (Global Village)",
+            body: "তথ্য ও যোগাযোগ প্রযুক্তির কল্যাণে সারা পৃথিবী আজ একটি একক গ্রামে পরিণত হয়েছে, যেখানে মানুষ সহজেই তথ্য আদান-প্রদান ও যোগাযোগ করতে পারে।",
+            color: "indigo",
+            weight: "bold",
+            size: "lg",
+            align: "left",
+            italic: false,
+            underline: false,
+            spaceTop: 4,
+            spaceBottom: 12
+          },
+          {
+            id: "blk-ch1-2",
+            serial: "১.২",
+            heading: "ভার্চুয়াল রিয়েলিটি ও কৃত্রিম বুদ্ধিমত্তা",
+            body: "কম্পিউটার প্রযুক্তির মাধ্যমে সৃষ্ট কৃত্রিম পরিবেশকে ভার্চুয়াল রিয়েলিটি বলে এবং মানুষের মতো চিন্তা ও সিদ্ধান্ত নেওয়ার সক্ষমতাকে কৃত্রিম বুদ্ধিমত্তা (AI) বলে।",
+            color: "emerald",
+            weight: "semibold",
+            size: "md",
+            align: "left",
+            italic: false,
+            underline: false,
+            spaceTop: 6,
+            spaceBottom: 12
+          }
+        ]
+      }
+    ];
+
     const defaultData = {
       updatedAt: Date.now(),
       activeSetId: "set-ch1-2026",
       authorName: "মো. রিমন মিয়া (ICT শিক্ষক)",
       studentArchivePermission: "approved_only",
       meritListPublished: false,
+      meritScoreMode: "full",
       deviceAlerts: [],
+      menuPages: structuredClone(defaultMenuPages),
       examSettings: {
         durationMinutes: 20,
         passMark: 10,
@@ -1179,30 +1351,47 @@
       questionSets: [
         {
           id: "set-ch1-2026",
-          title: "HSC ICT ১ম অধ্যায় — বিশ্ব ও বাংলাদেশ প্রেক্ষিত",
+          title: "বিশ্বগ্রামের ধারণা (Global Village) ও সংশ্লিষ্ট প্রধান উপাদানসমূহ (যোগাযোগ, কর্মসংস্থান, শিক্ষা, চিকিৎসা ও গবেষণা)",
           chapter: "১ম অধ্যায়",
           year: "2026",
           questions: [
             {
               id: "q1",
-              topic: "১ম অধ্যায় • ভার্চুয়াল রিয়েলিটি",
-              text: "ভার্চুয়াল রিয়েলিটিতে কোনটি ব্যবহৃত হয় না?",
-              options: ["HMD", "ডেটা গ্লাভস", "বডি স্যুট", "বায়োমেট্রিক্স"],
-              correct: 3,
-              explanation: "HMD, ডেটা গ্লাভস ও বডি স্যুট VR-এ ব্যবহৃত হয়; বায়োমেট্রিক্স ব্যক্তি শনাক্তকরণে ব্যবহৃত হয়।"
-            },
-            {
-              id: "q2",
-              topic: "১ম অধ্যায় • আর্টিফিশিয়াল ইন্টেলিজেন্স",
-              text: "কোন প্রযুক্তিটি মানুষের চিন্তাশক্তি ও সিদ্ধান্ত গ্রহণের ক্ষমতা অনুকরণ করে?",
-              options: ["ক্রায়োসার্জারি", "আর্টিফিশিয়াল ইন্টেলিজেন্স", "ন্যানোটেকনোলজি", "বায়োইনফরমেটিক্স"],
+              topic: "১ম অধ্যায় • বিশ্বগ্রাম",
+              text: "'ছায়া সুনিবিড় শান্তির নীড়'—বইয়ের পাঠ্যাংশে কথাটি কী বোঝাতে ব্যবহৃত হয়েছে?",
+              options: ["আধুনিক শহর", "স্বপ্নের গ্রাম", "ইন্টারনেট নেটওয়ার্ক", "ডিজিটাল লাইব্রেরি"],
               correct: 1,
-              explanation: "Artificial Intelligence (AI) মানুষের বুদ্ধিমত্তা ও সিদ্ধান্ত নেওয়ার ক্ষমতা অনুকরণ করে।"
+              explanation: "বিশ্বগ্রাম ধারণায় পৃথিবীকে এমন একটি ক্ষুদ্র পরিসর বা স্বপ্নের গ্রামের সাথে তুলনা করা হয়েছে।"
             }
           ]
         }
       ]
     };
+
+    function normalizeMenuPagesArray(pages) {
+      if (!Array.isArray(pages) || pages.length === 0) {
+        return structuredClone(defaultMenuPages);
+      }
+      return pages.map(m => ({
+        ...m,
+        visible: m.visible !== false,
+        content: m.content || "",
+        blocks: Array.isArray(m.blocks) ? m.blocks.map((b, idx) => ({
+          id: b.id || `blk-${Date.now()}-${idx}`,
+          serial: b.serial !== undefined ? String(b.serial) : toBn(idx + 1),
+          heading: b.heading || "",
+          body: b.body || "",
+          color: b.color || "indigo",
+          weight: b.weight || "bold",
+          size: b.size || "md",
+          align: b.align || "left",
+          italic: !!b.italic,
+          underline: !!b.underline,
+          spaceTop: Number.isFinite(Number(b.spaceTop)) ? Number(b.spaceTop) : 4,
+          spaceBottom: Number.isFinite(Number(b.spaceBottom)) ? Number(b.spaceBottom) : 12
+        })) : []
+      }));
+    }
 
     function normalizeStudentSerials() {
       state.students.forEach((s, idx) => {
@@ -1220,9 +1409,11 @@
           authorName: state.authorName,
           studentArchivePermission: state.studentArchivePermission,
           meritListPublished: state.meritListPublished,
+          meritScoreMode: state.meritScoreMode,
           examSettings: state.examSettings,
           questionSets: state.questionSets,
-          deviceAlerts: state.deviceAlerts
+          deviceAlerts: state.deviceAlerts,
+          menuPages: state.menuPages
         }
       });
 
@@ -1265,8 +1456,12 @@
         if (m.authorName) state.authorName = m.authorName;
         if (m.studentArchivePermission) state.studentArchivePermission = m.studentArchivePermission;
         if (typeof m.meritListPublished === "boolean") state.meritListPublished = m.meritListPublished;
+        if (m.meritScoreMode) state.meritScoreMode = m.meritScoreMode;
         if (m.examSettings && typeof m.examSettings === "object") state.examSettings = m.examSettings;
         if (Array.isArray(m.deviceAlerts)) state.deviceAlerts = m.deviceAlerts;
+        if (Array.isArray(m.menuPages) && m.menuPages.length > 0) {
+          state.menuPages = normalizeMenuPagesArray(m.menuPages);
+        }
       }
 
       const nextSignature = JSON.stringify({
@@ -1277,9 +1472,11 @@
           authorName: state.authorName,
           studentArchivePermission: state.studentArchivePermission,
           meritListPublished: state.meritListPublished,
+          meritScoreMode: state.meritScoreMode,
           examSettings: state.examSettings,
           questionSets: state.questionSets,
-          deviceAlerts: state.deviceAlerts
+          deviceAlerts: state.deviceAlerts,
+          menuPages: state.menuPages
         }
       });
 
@@ -1296,11 +1493,15 @@
       }
 
       updateHeader();
+      renderTopMenuBar();
       if (changed) {
         if (!document.getElementById("view-admin").classList.contains("hidden")) {
           renderAdminPanel();
         } else if (!document.getElementById("view-dashboard").classList.contains("hidden")) {
           renderDashboard();
+        } else if (!document.getElementById("view-custom-page").classList.contains("hidden")) {
+          const activePageObj = (state.menuPages || []).find(p => p.slug === activeMenuSlug);
+          if (activePageObj) renderCustomBookPage(activePageObj);
         }
       }
       return changed;
@@ -1338,6 +1539,7 @@
         if (!Array.isArray(parsed.questionSets) || parsed.questionSets.length === 0) {
           parsed.questionSets = structuredClone(defaultData.questionSets);
         }
+        parsed.menuPages = normalizeMenuPagesArray(parsed.menuPages);
         if (!parsed.activeSetId) {
           parsed.activeSetId = parsed.questionSets[0].id;
         }
@@ -1349,6 +1551,9 @@
         }
         if (typeof parsed.meritListPublished !== "boolean") {
           parsed.meritListPublished = false;
+        }
+        if (!parsed.meritScoreMode) {
+          parsed.meritScoreMode = "full";
         }
         if (!Array.isArray(parsed.deviceAlerts)) {
           parsed.deviceAlerts = [];
@@ -1382,12 +1587,14 @@
       if (!Array.isArray(state.questionSets) || state.questionSets.length === 0) {
         state.questionSets = structuredClone(defaultData.questionSets);
       }
+      state.menuPages = normalizeMenuPagesArray(state.menuPages);
       normalizeStudentSerials();
       state.updatedAt = Date.now();
       const serialized = JSON.stringify(state);
       localStorage.setItem(STORAGE_KEY, serialized);
       localStorage.setItem(BACKUP_KEY, serialized);
       updateAdminAlertBadge();
+      renderTopMenuBar();
 
       if (broadcastChannel) {
         broadcastChannel.postMessage({ type: "STATE_UPDATED", payload: state });
@@ -1425,6 +1632,8 @@
     let currentStudent = null;
     let isAdminLoggedIn = false;
     let selectedAdminSetId = state.activeSetId || (state.questionSets[0] && state.questionSets[0].id) || null;
+    let selectedWordChapterSlug = null;
+    let activeMenuSlug = "home";
 
     let examSession = null;
     let examTimerInterval = null;
@@ -1468,10 +1677,267 @@
     }
 
     function showView(viewId) {
-      ["view-auth", "view-dashboard", "view-exam", "view-disqualified", "view-result", "view-admin"].forEach(id => {
+      ["view-auth", "view-dashboard", "view-exam", "view-disqualified", "view-result", "view-admin", "view-custom-page"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", id !== viewId);
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function getBookColorClasses(colorKey) {
+      const map = {
+        indigo: {
+          heading: "text-indigo-800",
+          badge: "bg-indigo-100 text-indigo-800 border-indigo-200",
+          card: "border-indigo-200/80 bg-indigo-50/25"
+        },
+        emerald: {
+          heading: "text-emerald-800",
+          badge: "bg-emerald-100 text-emerald-800 border-emerald-200",
+          card: "border-emerald-200/80 bg-emerald-50/25"
+        },
+        rose: {
+          heading: "text-rose-800",
+          badge: "bg-rose-100 text-rose-800 border-rose-200",
+          card: "border-rose-200/80 bg-rose-50/25"
+        },
+        amber: {
+          heading: "text-amber-800",
+          badge: "bg-amber-100 text-amber-900 border-amber-200",
+          card: "border-amber-200/80 bg-amber-50/25"
+        },
+        purple: {
+          heading: "text-purple-800",
+          badge: "bg-purple-100 text-purple-800 border-purple-200",
+          card: "border-purple-200/80 bg-purple-50/25"
+        },
+        slate: {
+          heading: "text-slate-900",
+          badge: "bg-slate-200 text-slate-800 border-slate-300",
+          card: "border-slate-200 bg-slate-50/60"
+        }
+      };
+      return map[colorKey] || map.indigo;
+    }
+
+    function getBookWeightClass(weightKey) {
+      if (weightKey === "normal") return "font-normal";
+      if (weightKey === "semibold") return "font-semibold";
+      return "font-bold";
+    }
+
+    function getBookSizeClasses(sizeKey) {
+      if (sizeKey === "lg") {
+        return {
+          heading: "text-xl sm:text-2xl",
+          body: "text-base sm:text-lg"
+        };
+      }
+      if (sizeKey === "sm") {
+        return {
+          heading: "text-sm sm:text-base",
+          body: "text-xs sm:text-sm"
+        };
+      }
+      return {
+        heading: "text-base sm:text-lg",
+        body: "text-sm sm:text-base"
+      };
+    }
+
+    function getBookAlignClass(alignKey) {
+      if (alignKey === "center") return "text-center";
+      if (alignKey === "right") return "text-right";
+      return "text-left";
+    }
+
+    function renderCustomBookPage(pageObj) {
+      document.getElementById("custom-page-view-title").textContent = pageObj.title;
+
+      const introEl = document.getElementById("custom-page-view-intro");
+      const introText = (pageObj.content || "").trim();
+      if (introText) {
+        introEl.textContent = introText;
+        introEl.classList.remove("hidden");
+      } else {
+        introEl.textContent = "";
+        introEl.classList.add("hidden");
+      }
+
+      const blocks = Array.isArray(pageObj.blocks) ? pageObj.blocks : [];
+      const sectionsContainer = document.getElementById("custom-page-book-sections");
+
+      if (blocks.length === 0) {
+        sectionsContainer.innerHTML = introText
+          ? ""
+          : `<div class="p-6 rounded-xl bg-slate-50 border border-slate-200 text-center text-sm text-slate-500">
+               এই অধ্যায়ে এখনো কোনো কন্টেন্ট যুক্ত করা হয়নি। শিক্ষক প্যানেলের <strong>মেনু ও কাস্টম অধ্যায়/পেজ কন্ট্রোল</strong> ট্যাব থেকে সহজেই সাজাতে পারবেন।
+             </div>`;
+        return;
+      }
+
+      sectionsContainer.innerHTML = blocks.map((blk, idx) => {
+        const col = getBookColorClasses(blk.color);
+        const weightCls = getBookWeightClass(blk.weight);
+        const sizeCls = getBookSizeClasses(blk.size);
+        const alignCls = getBookAlignClass(blk.align);
+        const italicCls = blk.italic ? "italic" : "";
+        const underlineCls = blk.underline ? "underline" : "";
+        const serialText = blk.serial ? blk.serial : toBn(idx + 1);
+        const mt = Number.isFinite(Number(blk.spaceTop)) ? Number(blk.spaceTop) : 4;
+        const mb = Number.isFinite(Number(blk.spaceBottom)) ? Number(blk.spaceBottom) : 12;
+
+        return `
+          <article style="margin-top: ${mt}px; margin-bottom: ${mb}px;" class="rounded-2xl border ${col.card} p-5 sm:p-6 space-y-3 shadow-2xs ${alignCls}">
+            <div class="flex flex-wrap items-center gap-2.5 ${blk.align === "center" ? "justify-center" : (blk.align === "right" ? "justify-end" : "justify-start")}">
+              <span class="px-2.5 py-1 rounded-lg border text-xs font-extrabold shrink-0 ${col.badge}">
+                ${serialText}
+              </span>
+              <h3 class="${sizeCls.heading} ${weightCls} ${italicCls} ${underlineCls} ${col.heading} leading-snug">
+                ${blk.heading}
+              </h3>
+            </div>
+            ${blk.body
+              ? `<div class="${sizeCls.body} ${italicCls} text-slate-700 leading-relaxed whitespace-pre-line">${blk.body}</div>`
+              : ""
+            }
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderTopMenuBar() {
+      const container = document.getElementById("dynamic-top-menu-items");
+      if (!container) return;
+
+      const visibleMenus = (state.menuPages || []).filter(m => m.visible !== false);
+      container.innerHTML = visibleMenus.map(m => {
+        const isCurrent = activeMenuSlug === m.slug;
+        return `
+          <button type="button" onclick="handleTopMenuClick('${m.slug}')"
+            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition ${
+              isCurrent
+                ? "bg-indigo-600 text-white shadow-xs"
+                : "bg-white text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200/80"
+            }">
+            ${m.title}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function handleTopMenuClick(slug) {
+      if (examSession && examSession.active) {
+        showToast("পরীক্ষা চলাকালীন অন্য পেজে যাওয়া যাবে না।", "warn");
+        return;
+      }
+
+      activeMenuSlug = slug;
+      renderTopMenuBar();
+
+      const pageObj = (state.menuPages || []).find(m => m.slug === slug);
+      if (!pageObj) return;
+
+      if (pageObj.type === "custom") {
+        renderCustomBookPage(pageObj);
+        showView("view-custom-page");
+        return;
+      }
+
+      if (!currentStudent) {
+        showView("view-auth");
+        showToast("আগে লগইন বা রেজিস্ট্রেশন করুন।", "info");
+        return;
+      }
+
+      renderDashboard();
+      showView("view-dashboard");
+
+      if (slug === "archive") {
+        const archiveSec = document.getElementById("student-question-archive-list");
+        if (archiveSec) archiveSec.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else if (slug === "merit") {
+        const meritSec = document.getElementById("student-merit-sheet-card");
+        if (meritSec) meritSec.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    document.getElementById("btn-back-from-custom-page").addEventListener("click", () => {
+      activeMenuSlug = "home";
+      renderTopMenuBar();
+      if (currentStudent) {
+        renderDashboard();
+        showView("view-dashboard");
+      } else {
+        showView("view-auth");
+      }
+    });
+
+    async function launchExamForSet(targetSet) {
+      if (!currentStudent) return;
+      await pullFromGoogleSheetNow();
+      currentStudent = state.students.find(s => isSameMobile(s.mobile, currentStudent.mobile) || s.id === currentStudent.id) || currentStudent;
+
+      const access = getStudentAccessStatus(currentStudent);
+      if (!access.allowed) {
+        renderDashboard();
+        showView("view-dashboard");
+        const warnBox = document.getElementById("dash-approval-warning");
+        document.getElementById("dash-approval-warning-text").textContent = access.message;
+        document.getElementById("dash-author-name-inline").textContent = state.authorName;
+        warnBox.classList.remove("hidden");
+        showToast("পেমেন্ট পরিশোধ করুন অথবা অথরের সাথে যোগাযোগ করে অনুমোদন নিন!", "error");
+        return;
+      }
+
+      const win = isExamWindowOpen();
+      if (!win.open) {
+        renderDashboard();
+        showView("view-dashboard");
+        showToast(win.reason === "before_start" ? "পরীক্ষা নির্ধারিত সময়ের আগে শুরু হবে না।" : "পরীক্ষার সময় শেষ হয়েছে।", "warn");
+        return;
+      }
+
+      if (!targetSet || !Array.isArray(targetSet.questions) || targetSet.questions.length === 0) {
+        showToast("এই প্রশ্ন সেটে এখনো কোনো প্রশ্ন যুক্ত করা হয়নি!", "error");
+        return;
+      }
+
+      state.activeSetId = targetSet.id;
+      saveState();
+      updateHeader();
+
+      const durationSec = (state.examSettings.durationMinutes || 20) * 60;
+      examSession = {
+        active: true,
+        setId: targetSet.id,
+        examTitle: targetSet.title,
+        questions: structuredClone(targetSet.questions),
+        currentIndex: 0,
+        answers: {},
+        warnings: 0,
+        totalSeconds: durationSec,
+        remainingSeconds: durationSec,
+        startedAt: Date.now()
+      };
+
+      updateHeader();
+      renderExamScreen();
+      showView("view-exam");
+      startExamTimer();
+      showToast(`"${targetSet.title}" — পরীক্ষা শুরু হয়েছে!`, "success");
+    }
+
+    function navigateToArchiveSetPanel(setId) {
+      if (examSession && examSession.active) {
+        showToast("পরীক্ষা চলাকালীন প্যানেল পরিবর্তন করা যাবে না।", "warn");
+        return;
+      }
+      const chosenSet = state.questionSets.find(s => s.id === setId);
+      if (!chosenSet) {
+        showToast("প্রশ্ন সেটটি খুঁজে পাওয়া যায়নি।", "error");
+        return;
+      }
+      launchExamForSet(chosenSet);
     }
 
     function updateTeacherPanelStats() {
@@ -1490,7 +1956,7 @@
     function updateHeader() {
       const activeSet = getActiveSet();
       document.getElementById("header-exam-title").textContent = activeSet
-        ? `${activeSet.title} — অনলাইন MCQ পোর্টাল`
+        ? `${activeSet.chapter} • সাল: ${activeSet.year} — অনলাইন MCQ পোর্টাল`
         : "HSC তথ্য ও যোগাযোগ প্রযুক্তি — অনলাইন MCQ পোর্টাল";
 
       updateTeacherPanelStats();
@@ -1715,7 +2181,9 @@
       await waitMs(380);
 
       currentStudent = found;
+      activeMenuSlug = "home";
       updateHeader();
+      renderTopMenuBar();
       renderDashboard();
       hideAuthProgress("login");
       btnLogin.disabled = false;
@@ -1726,9 +2194,11 @@
 
     document.getElementById("btn-student-logout").addEventListener("click", () => {
       currentStudent = null;
+      activeMenuSlug = "home";
       examSession = null;
       clearInterval(examTimerInterval);
       updateHeader();
+      renderTopMenuBar();
       showView("view-auth");
     });
 
@@ -1746,55 +2216,230 @@
       return { open: true, startTs, endTs };
     }
 
-    function buildMeritListData() {
+    function buildExamMeritGroups() {
       const validResults = state.results.filter(r => !r.disqualified);
-      const bestByStudent = new Map();
+      const groupsMap = new Map();
+
       for (const r of validResults) {
-        const key = r.studentId || normalizeBdMobile(r.studentMobile) || r.studentMobile;
-        const prev = bestByStudent.get(key);
+        const examKey = r.setId || r.examTitle || "default-exam";
+        if (!groupsMap.has(examKey)) {
+          groupsMap.set(examKey, {
+            examKey,
+            setId: r.setId || "",
+            examTitle: r.examTitle || "পরীক্ষা",
+            bestByStudent: new Map()
+          });
+        }
+        const grp = groupsMap.get(examKey);
+        const stuKey = r.studentId || normalizeBdMobile(r.studentMobile) || r.studentMobile;
+        const prev = grp.bestByStudent.get(stuKey);
         if (!prev || r.score > prev.score || (r.score === prev.score && r.id > prev.id)) {
-          bestByStudent.set(key, r);
+          grp.bestByStudent.set(stuKey, r);
         }
       }
-      return Array.from(bestByStudent.values()).sort((a, b) => {
-        if (b.score !== a.score) return b.score - a.score;
-        return (a.studentName || "").localeCompare(b.studentName || "", "bn");
-      });
+
+      return Array.from(groupsMap.values()).map(grp => ({
+        examKey: grp.examKey,
+        setId: grp.setId,
+        examTitle: grp.examTitle,
+        ranked: Array.from(grp.bestByStudent.values()).sort((a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          return (a.studentName || "").localeCompare(b.studentName || "", "bn");
+        })
+      }));
     }
 
-    function renderMeritTableHtml(rankedList) {
-      if (!rankedList || rankedList.length === 0) {
-        return `<p class="text-sm text-slate-500 py-4 text-center">মেরিট লিস্টে এখনো কোনো ফলাফল যুক্ত হয়নি।</p>`;
+    function formatMeritScoreCell(item) {
+      const mode = state.meritScoreMode || "full";
+      if (mode === "off") {
+        return `<span class="px-2.5 py-1 rounded-md bg-slate-200 text-slate-600 text-xs font-bold">গোপন (Hidden)</span>`;
       }
-      return `
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
-                <th class="py-2.5 px-3 font-bold">ক্রম</th>
-                <th class="py-2.5 px-3 font-bold">শিক্ষার্থীর নাম</th>
-                <th class="py-2.5 px-3 font-bold">মোবাইল</th>
-                <th class="py-2.5 px-3 font-bold">প্রাপ্ত ফলাফল / নম্বর</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rankedList.map((item, idx) => {
-                const rankNo = idx + 1;
-                const pct = item.total > 0 ? Math.round((item.score / item.total) * 100) : 0;
-                const isMe = currentStudent && (item.studentId === currentStudent.id || isSameMobile(item.studentMobile, currentStudent.mobile));
-                return `
-                  <tr class="border-b border-slate-100 ${isMe ? "bg-indigo-50/70 font-bold" : "hover:bg-slate-50"}">
-                    <td class="py-2.5 px-3 font-bold text-indigo-700">${toBn(rankNo)}ম</td>
-                    <td class="py-2.5 px-3 text-slate-900">${item.studentName} ${isMe ? `<span class="ml-1 text-[11px] px-2 py-0.5 rounded bg-indigo-600 text-white">আপনি</span>` : ""}</td>
-                    <td class="py-2.5 px-3 text-slate-600">${item.studentMobile}</td>
-                    <td class="py-2.5 px-3 font-bold text-emerald-700">${toBn(item.score)} / ${toBn(item.total)} (${toBn(pct)}%)</td>
+      const pct = item.total > 0 ? Math.round((item.score / item.total) * 100) : 0;
+      if (mode === "partial") {
+        const bnScore = toBn(item.score);
+        const visiblePart = bnScore.slice(0, Math.max(1, bnScore.length - 1));
+        return `<span class="font-bold text-indigo-700">${visiblePart}* / ${toBn(item.total)} <span class="text-xs text-slate-500">(${toBn(pct).slice(0, 1)}*%)</span></span>`;
+      }
+      return `<span class="font-bold text-emerald-700">${toBn(item.score)} / ${toBn(item.total)} (${toBn(pct)}%)</span>`;
+    }
+
+    function formatMeritScorePlainText(item) {
+      const mode = state.meritScoreMode || "full";
+      if (mode === "off") return "গোপন (Hidden)";
+      const pct = item.total > 0 ? Math.round((item.score / item.total) * 100) : 0;
+      if (mode === "partial") {
+        const bnScore = toBn(item.score);
+        const visiblePart = bnScore.slice(0, Math.max(1, bnScore.length - 1));
+        return `${visiblePart}* / ${toBn(item.total)} (${toBn(pct).slice(0, 1)}*%)`;
+      }
+      return `${toBn(item.score)} / ${toBn(item.total)} (${toBn(pct)}%)`;
+    }
+
+    function setMeritScoreMode(mode) {
+      state.meritScoreMode = mode;
+      saveState();
+      renderAdminResults();
+      if (currentStudent && !document.getElementById("view-dashboard").classList.contains("hidden")) {
+        renderStudentMeritSheet();
+      }
+      const labels = {
+        full: "মেরিট লিস্টের নম্বর সম্পূর্ণ চালু (On) করা হয়েছে।",
+        partial: "মেরিট লিস্টের নম্বর আংশিক হিডেন করা হয়েছে।",
+        off: "মেরিট লিস্টের নম্বর সম্পূর্ণ বন্ধ (Off) করা হয়েছে।"
+      };
+      showToast(labels[mode] || "আপডেট হয়েছে", "info");
+    }
+
+    function deleteExamMeritCard(examKeyEncoded, examTitleEncoded) {
+      const examKey = decodeURIComponent(examKeyEncoded);
+      const examTitle = decodeURIComponent(examTitleEncoded);
+      const ok = confirm(`আপনি কি "${examTitle}" পরীক্ষার মেরিট লিস্ট কার্ড ও এর ফলাফলগুলো ডিলিট করতে চান?`);
+      if (!ok) return;
+
+      state.results = state.results.filter(r => {
+        if (r.disqualified) return true;
+        const rKey = r.setId || r.examTitle || "default-exam";
+        return rKey !== examKey;
+      });
+      saveState();
+      renderAdminResults();
+      if (currentStudent && !document.getElementById("view-dashboard").classList.contains("hidden")) {
+        renderStudentMeritSheet();
+      }
+      showToast(`"${examTitle}" পরীক্ষার মেরিট লিস্ট ডিলিট করা হয়েছে।`, "info");
+    }
+
+    function downloadSingleExamMeritPdf(examKeyEncoded) {
+      const examKey = decodeURIComponent(examKeyEncoded);
+      const groups = buildExamMeritGroups();
+      const grp = groups.find(g => g.examKey === examKey);
+      if (!grp) {
+        showToast("এই পরীক্ষার মেরিট তালিকা পাওয়া যায়নি।", "warn");
+        return;
+      }
+
+      const modeName = state.meritScoreMode === "off"
+        ? "নম্বর গোপন (Off)"
+        : (state.meritScoreMode === "partial" ? "নম্বর আংশিক হিডেন" : "নম্বর সম্পূর্ণ প্রদর্শিত");
+
+      const html = `<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<title>মেরিট লিস্ট — ${grp.examTitle}</title>
+<style>
+  body { font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif; max-width: 820px; margin: 24px auto; padding: 16px; color: #0f172a; }
+  .head { background: #1e1b4b; color: #fff; padding: 18px 22px; border-radius: 12px; margin-bottom: 16px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  th, td { border: 1px solid #cbd5e1; padding: 10px 12px; text-align: left; font-size: 14px; }
+  th { background: #f1f5f9; font-weight: 700; }
+  .meta { font-size: 12px; color: #c7d2fe; margin-top: 4px; }
+  @media print { .no-print { display: none; } }
+</style>
+</head>
+<body>
+  <div class="no-print" style="margin-bottom:12px;">
+    <button onclick="window.print()" style="padding:10px 18px;background:#e11d48;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">PDF হিসেবে সেভ / প্রিন্ট করুন</button>
+  </div>
+  <div class="head">
+    <h2 style="margin:0;">মেরিট লিস্ট: ${grp.examTitle}</h2>
+    <div class="meta">অথর/শিক্ষক: ${state.authorName || "---"} • নম্বর মোড: ${modeName} • তারিখ: ${new Date().toLocaleString("bn-BD")}</div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>ক্রম</th>
+        <th>শিক্ষার্থীর নাম</th>
+        <th>মোবাইল নম্বর</th>
+        <th>প্রাপ্ত নম্বর / ফলাফল</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${grp.ranked.length === 0
+        ? `<tr><td colspan="4" style="text-align:center;">কোনো ফলাফল পাওয়া যায়নি</td></tr>`
+        : grp.ranked.map((r, i) => `
+            <tr>
+              <td><strong>${toBn(i + 1)}ম</strong></td>
+              <td>${r.studentName}</td>
+              <td>${r.studentMobile}</td>
+              <td><strong>${formatMeritScorePlainText(r)}</strong></td>
+            </tr>
+          `).join("")
+      }
+    </tbody>
+  </table>
+</body>
+</html>`;
+      const w = window.open("", "_blank");
+      if (!w) {
+        showToast("পপ-আপ ব্লক করা থাকতে পারে, অনুগ্রহ করে পপ-আপ অনুমতি দিন।", "warn");
+        return;
+      }
+      w.document.write(html);
+      w.document.close();
+      w.focus();
+      setTimeout(() => w.print(), 300);
+    }
+
+    function renderMeritCardsHtml(groups, isAdminView = false) {
+      if (!groups || groups.length === 0) {
+        return `<p class="text-sm text-slate-500 py-4 text-center">মেরিট লিস্টে এখনো কোনো পরীক্ষার ফলাফল যুক্ত হয়নি।</p>`;
+      }
+
+      return groups.map(grp => {
+        const encKey = encodeURIComponent(grp.examKey);
+        const encTitle = encodeURIComponent(grp.examTitle);
+        return `
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/60 overflow-hidden shadow-2xs">
+            <div class="px-4 py-3.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">পরীক্ষার মেরিট কার্ড</span>
+                <h4 class="text-base font-bold text-slate-900 mt-1">${grp.examTitle}</h4>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                  ${toBn(grp.ranked.length)} জন পরীক্ষার্থী
+                </span>
+                ${isAdminView ? `
+                  <button type="button" onclick="downloadSingleExamMeritPdf('${encKey}')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">
+                    PDF ডাউনলোড
+                  </button>
+                  <button type="button" onclick="deleteExamMeritCard('${encKey}', '${encTitle}')" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-rose-700 text-slate-800 hover:text-white text-xs font-bold transition">
+                    ডিলিট
+                  </button>
+                ` : ""}
+              </div>
+            </div>
+
+            <div class="overflow-x-auto bg-white">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                    <th class="py-2 px-3 font-bold">ক্রম</th>
+                    <th class="py-2 px-3 font-bold">শিক্ষার্থীর নাম</th>
+                    <th class="py-2 px-3 font-bold">মোবাইল</th>
+                    <th class="py-2 px-3 font-bold">প্রাপ্ত ফলাফল / নম্বর</th>
                   </tr>
-                `;
-              }).join("")}
-            </tbody>
-          </table>
-        </div>
-      `;
+                </thead>
+                <tbody>
+                  ${grp.ranked.map((item, idx) => {
+                    const rankNo = idx + 1;
+                    const isMe = currentStudent && (item.studentId === currentStudent.id || isSameMobile(item.studentMobile, currentStudent.mobile));
+                    return `
+                      <tr class="border-b border-slate-100 ${isMe ? "bg-indigo-50/70 font-bold" : "hover:bg-slate-50"}">
+                        <td class="py-2 px-3 font-bold text-indigo-700">${toBn(rankNo)}ম</td>
+                        <td class="py-2 px-3 text-slate-900">${item.studentName} ${isMe ? `<span class="ml-1 text-[11px] px-2 py-0.5 rounded bg-indigo-600 text-white">আপনি</span>` : ""}</td>
+                        <td class="py-2 px-3 text-slate-600">${item.studentMobile}</td>
+                        <td class="py-2 px-3">${formatMeritScoreCell(item)}</td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     function renderStudentMeritSheet() {
@@ -1806,7 +2451,7 @@
         statusPill.textContent = "প্রকাশের অপেক্ষায়";
         bodyEl.innerHTML = `
           <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm">
-            পরীক্ষা শেষে অ্যাডমিন/শিক্ষক প্যানেল থেকে মেরিট লিস্ট প্রকাশ করা হলে এখানে সকলের ক্রমিক নম্বর ও প্রাপ্ত ফলাফল দেখা যাবে।
+            পরীক্ষা শেষে অ্যাডমিন/শিক্ষক প্যানেল থেকে মেরিট লিস্ট প্রকাশ করা হলে এখানে পরীক্ষা অনুযায়ী কার্ড আকারে মেধা তালিকা দেখা যাবে।
           </div>
         `;
         return;
@@ -1814,8 +2459,8 @@
 
       statusPill.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
       statusPill.textContent = "প্রকাশিত";
-      const ranked = buildMeritListData();
-      bodyEl.innerHTML = renderMeritTableHtml(ranked);
+      const groups = buildExamMeritGroups();
+      bodyEl.innerHTML = renderMeritCardsHtml(groups, false);
     }
 
     function deleteStudentPastResult(resultId) {
@@ -1867,7 +2512,7 @@
       document.getElementById("dash-approval-warning").classList.add("hidden");
 
       document.getElementById("dash-archive-badge").textContent = set
-        ? `আর্কাইভ সেট: ${set.chapter} • ${set.year}`
+        ? `${set.chapter} • সাল: ${set.year}`
         : "কোনো সেট নেই";
       document.getElementById("dash-exam-title").textContent = set ? set.title : "পরীক্ষা প্রস্তুত নয়";
       document.getElementById("dash-total-q").textContent = toBn(qCount);
@@ -1956,9 +2601,10 @@
       if (!canSeeArchive) {
         pill.className = "px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700";
         pill.textContent = "অনুমোদন প্রয়োজন";
+        container.className = "space-y-4";
         container.innerHTML = `
           <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-sm">
-            <p class="font-bold">প্রশ্ন আর্কাইভ তালিকা দেখতে অনুমোদন/রিনিউ প্রয়োজন!</p>
+            <p class="font-bold">প্রশ্ন আর্কাইভ বক্সগুলো দেখতে অনুমোদন/রিনিউ প্রয়োজন!</p>
             <p class="text-xs mt-1">অথর/শিক্ষক <strong>${state.authorName}</strong>-এর সাথে যোগাযোগ করে পেমেন্ট পরিশোধ ও অ্যাকাউন্ট অনুমোদন সম্পন্ন করুন।</p>
           </div>
         `;
@@ -1967,73 +2613,40 @@
 
       pill.className = "px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800";
       pill.textContent = `মোট ${toBn(state.questionSets.length)} টি সেট`;
+      container.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4";
 
-      container.innerHTML = state.questionSets.map(set => `
-        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span class="text-xs font-bold text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-md">${set.chapter} • সাল: ${set.year}</span>
-              <h4 class="text-base font-bold text-slate-900 mt-1">${set.title}</h4>
+      container.innerHTML = state.questionSets.map(set => {
+        const qTotal = set.questions.length;
+        return `
+          <div role="button" tabindex="0" onclick="navigateToArchiveSetPanel('${set.id}')"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();navigateToArchiveSetPanel('${set.id}');}"
+            class="group rounded-2xl border border-slate-200 hover:border-indigo-500 bg-gradient-to-br from-white to-slate-50 hover:from-indigo-50/40 hover:to-white p-5 shadow-xs hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-md">
+                  ${set.chapter} • সাল: ${set.year}
+                </span>
+                <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                  ${toBn(qTotal)} টি প্রশ্ন
+                </span>
+              </div>
+              <h4 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-indigo-700 transition leading-snug">
+                ${set.title}
+              </h4>
             </div>
-            <span class="text-xs font-bold text-slate-700 bg-white border border-slate-200 px-3 py-1 rounded-full">
-              ${toBn(set.questions.length)} টি প্রশ্ন
-            </span>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-indigo-600">
+              <span>সরাসরি পরীক্ষা শুরু করুন</span>
+              <span class="group-hover:translate-x-1 transition">→</span>
+            </div>
           </div>
-          ${set.questions.length === 0
-            ? `<p class="text-xs text-slate-400">এই অধ্যায়ে এখনো কোনো প্রশ্ন যুক্ত করা হয়নি।</p>`
-            : `<ol class="list-decimal pl-5 space-y-1 text-xs sm:text-sm text-slate-700 bg-white p-3 rounded-xl border border-slate-200/80">
-                ${set.questions.map(q => `
-                  <li>
-                    <span class="font-medium text-slate-900">${q.text}</span>
-                    ${q.topic ? `<span class="text-[11px] text-slate-400 ml-1">(${q.topic})</span>` : ""}
-                  </li>
-                `).join("")}
-              </ol>`
-          }
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     document.getElementById("btn-launch-exam").addEventListener("click", async () => {
-      if (!currentStudent) return;
-      await pullFromGoogleSheetNow();
-      currentStudent = state.students.find(s => isSameMobile(s.mobile, currentStudent.mobile) || s.id === currentStudent.id) || currentStudent;
-
-      const access = getStudentAccessStatus(currentStudent);
-      if (!access.allowed) {
-        const warnBox = document.getElementById("dash-approval-warning");
-        document.getElementById("dash-approval-warning-text").textContent = access.message;
-        document.getElementById("dash-author-name-inline").textContent = state.authorName;
-        warnBox.classList.remove("hidden");
-        showToast("পেমেন্ট পরিশোধ করুন অথবা অথরের সাথে যোগাযোগ করে অনুমোদন নিন!", "error");
-        return;
-      }
-
       const set = getActiveSet();
-      if (!set || set.questions.length === 0) {
-        showToast("কোনো প্রশ্ন পাওয়া যায়নি!", "error");
-        return;
-      }
-
-      const durationSec = (state.examSettings.durationMinutes || 20) * 60;
-      examSession = {
-        active: true,
-        setId: set.id,
-        examTitle: set.title,
-        questions: structuredClone(set.questions),
-        currentIndex: 0,
-        answers: {},
-        warnings: 0,
-        totalSeconds: durationSec,
-        remainingSeconds: durationSec,
-        startedAt: Date.now()
-      };
-
-      updateHeader();
-      renderExamScreen();
-      showView("view-exam");
-      startExamTimer();
-      showToast("পরীক্ষা শুরু হয়েছে! একবার উত্তর দিলে পরিবর্তন করা যাবে না।", "info");
+      await launchExamForSet(set);
     });
 
     function startExamTimer() {
@@ -2256,6 +2869,7 @@
           studentId: currentStudent.id,
           studentName: currentStudent.name,
           studentMobile: currentStudent.mobile,
+          setId: examSession.setId || "",
           examTitle: examSession.examTitle,
           date: new Date().toLocaleString("bn-BD"),
           disqualified: true,
@@ -2303,6 +2917,7 @@
         studentId: currentStudent.id,
         studentName: currentStudent.name,
         studentMobile: currentStudent.mobile,
+        setId: examSession.setId || "",
         examTitle: examSession.examTitle,
         date: new Date().toLocaleString("bn-BD"),
         timeTaken: `${toBn(mins)} মি. ${toBn(secs)} সে.`,
@@ -2504,6 +3119,19 @@
       showView("view-dashboard");
     });
 
+    function switchAdminTab(target) {
+      document.querySelectorAll(".admin-tab-btn").forEach(b => {
+        const isActive = b.getAttribute("data-admin-tab") === target;
+        b.className = isActive
+          ? "admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-sm"
+          : "admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50";
+      });
+
+      ["archive", "students", "results", "menus"].forEach(tabName => {
+        document.getElementById(`admin-tab-${tabName}`).classList.toggle("hidden", tabName !== target);
+      });
+    }
+
     document.getElementById("btn-open-admin").addEventListener("click", () => {
       if (examSession && examSession.active) {
         showToast("পরীক্ষা চলাকালীন শিক্ষক প্যানেলে যাওয়া যাবে না।", "warn");
@@ -2533,8 +3161,9 @@
         document.getElementById("modal-admin-auth").classList.add("hidden");
         await pullFromGoogleSheetNow();
         renderAdminPanel();
+        switchAdminTab("archive");
         showView("view-admin");
-        showToast("শিক্ষক প্যানেলে স্বাগতম! Google Sheet থেকে ইউনিভার্সাল তথ্য লোড হয়েছে।", "success");
+        showToast("শিক্ষক প্যানেলে স্বাগতম!", "success");
       } else {
         const err = document.getElementById("admin-pass-error");
         err.textContent = "পাসওয়ার্ড ভুল হয়েছে!";
@@ -2549,7 +3178,9 @@
     });
 
     document.getElementById("btn-admin-exit").addEventListener("click", () => {
+      activeMenuSlug = "home";
       updateHeader();
+      renderTopMenuBar();
       if (currentStudent) {
         renderDashboard();
         showView("view-dashboard");
@@ -2561,14 +3192,7 @@
     document.querySelectorAll(".admin-tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         const target = btn.getAttribute("data-admin-tab");
-        document.querySelectorAll(".admin-tab-btn").forEach(b => {
-          b.className = "admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50";
-        });
-        btn.className = "admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-sm";
-
-        ["archive", "students", "results"].forEach(tabName => {
-          document.getElementById(`admin-tab-${tabName}`).classList.toggle("hidden", tabName !== target);
-        });
+        switchAdminTab(target);
       });
     });
 
@@ -2644,11 +3268,338 @@
       document.getElementById("admin-archive-permission").value = state.studentArchivePermission || "approved_only";
 
       updateHeader();
+      renderTopMenuBar();
       renderDeviceAlertsInAdmin();
       renderArchiveSets();
       renderSelectedSetEditor();
       renderStudentsApprovalManager();
       renderAdminResults();
+      renderAdminMenuManager();
+      renderWordChapterControlPanel();
+    }
+
+    document.getElementById("form-add-custom-page").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const titleInput = document.getElementById("custom-page-title");
+      const slugInput = document.getElementById("custom-page-slug");
+      const contentInput = document.getElementById("custom-page-content");
+
+      const title = titleInput.value.trim();
+      const content = contentInput.value.trim();
+      if (!title) return;
+
+      const rawSlug = slugInput.value.trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9\-]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+      const slug = rawSlug || ("page-" + Date.now().toString().slice(-6));
+
+      state.menuPages.push({
+        id: "menu-" + Date.now(),
+        slug,
+        title,
+        type: "custom",
+        visible: true,
+        content,
+        blocks: []
+      });
+
+      selectedWordChapterSlug = slug;
+      saveState();
+      titleInput.value = "";
+      slugInput.value = "";
+      contentInput.value = "";
+      renderAdminMenuManager();
+      renderWordChapterControlPanel();
+      showToast(`"${title}" মেনু ও অধ্যায় যুক্ত হয়েছে! নিচের কন্ট্রোল প্যানেলে তথ্য চলে এসেছে।`, "success");
+    });
+
+    function toggleMenuVisibility(menuId) {
+      const m = (state.menuPages || []).find(item => item.id === menuId);
+      if (!m) return;
+      m.visible = m.visible === false ? true : false;
+      saveState();
+      renderAdminMenuManager();
+      showToast(`"${m.title}" মেনু ${m.visible ? "চালু" : "বন্ধ"} করা হয়েছে।`, "info");
+    }
+
+    function deleteCustomMenu(menuId) {
+      const m = (state.menuPages || []).find(item => item.id === menuId);
+      if (!m || m.type !== "custom") return;
+      state.menuPages = state.menuPages.filter(item => item.id !== menuId);
+      if (activeMenuSlug === m.slug) {
+        activeMenuSlug = "home";
+      }
+      if (selectedWordChapterSlug === m.slug) {
+        selectedWordChapterSlug = null;
+      }
+      saveState();
+      renderAdminMenuManager();
+      renderWordChapterControlPanel();
+      showToast(`"${m.title}" কাস্টম মেনু মুছে ফেলা হয়েছে।`, "info");
+    }
+
+    function selectChapterInWordPanel(slug) {
+      selectedWordChapterSlug = slug;
+      renderWordChapterControlPanel();
+      const card = document.getElementById("word-chapter-control-card");
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function renderAdminMenuManager() {
+      const listEl = document.getElementById("admin-menu-items-manager");
+      const menus = state.menuPages || [];
+      if (menus.length === 0) {
+        listEl.innerHTML = `<p class="text-slate-400 text-sm py-4">কোনো মেনু নেই।</p>`;
+        return;
+      }
+
+      listEl.innerHTML = menus.map(m => {
+        const isVis = m.visible !== false;
+        const blockCount = Array.isArray(m.blocks) ? m.blocks.length : 0;
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="font-bold text-slate-900">
+                ${m.title}
+                <span class="ml-2 text-[11px] px-2 py-0.5 rounded ${m.type === "custom" ? "bg-indigo-100 text-indigo-800" : "bg-slate-200 text-slate-700"}">
+                  ${m.type === "custom" ? `কাস্টম অধ্যায়/পেজ • ${toBn(blockCount)}টি তথ্য/ব্লক` : "মূল মেনু"}
+                </span>
+              </p>
+              ${m.type === "custom" && m.content ? `<p class="text-xs text-slate-500 mt-1 line-clamp-1">${m.content}</p>` : ""}
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${m.type === "custom"
+                ? `<button type="button" onclick="selectChapterInWordPanel('${m.slug}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100">
+                     Word কন্ট্রোলে সাজান
+                   </button>`
+                : ""
+              }
+              <button type="button" onclick="toggleMenuVisibility('${m.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${
+                isVis ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200" : "bg-amber-100 text-amber-800 hover:bg-amber-200"
+              }">
+                ${isVis ? "✓ দৃশ্যমান (Hide)" : "লুকানো (Show)"}
+              </button>
+              ${m.type === "custom"
+                ? `<button type="button" onclick="deleteCustomMenu('${m.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-600 hover:text-white transition">
+                     ডিলিট
+                   </button>`
+                : ""
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function getSelectedWordChapter() {
+      const customPages = (state.menuPages || []).filter(m => m.type === "custom");
+      if (customPages.length === 0) return null;
+      if (!selectedWordChapterSlug || !customPages.some(p => p.slug === selectedWordChapterSlug)) {
+        const chap1 = customPages.find(p => p.title.includes("প্রথম") || p.slug.includes("1"));
+        selectedWordChapterSlug = chap1 ? chap1.slug : customPages[0].slug;
+      }
+      return customPages.find(p => p.slug === selectedWordChapterSlug) || null;
+    }
+
+    function renderWordChapterControlPanel() {
+      const selectEl = document.getElementById("word-chapter-select");
+      const headingEl = document.getElementById("word-panel-chapter-heading");
+      const introInput = document.getElementById("word-chapter-intro-input");
+      const blocksEditorEl = document.getElementById("word-chapter-blocks-editor");
+
+      const customPages = (state.menuPages || []).filter(m => m.type === "custom");
+      if (customPages.length === 0) {
+        selectEl.innerHTML = `<option value="">কোনো কাস্টম অধ্যায় নেই</option>`;
+        headingEl.textContent = "কাস্টম অধ্যায় কন্ট্রোল প্যানেল";
+        introInput.value = "";
+        blocksEditorEl.innerHTML = `<p class="text-xs text-slate-500 p-4 rounded-xl bg-slate-50 border border-slate-200">আগে উপরে একটি কাস্টম অধ্যায়/মেনু যুক্ত করুন।</p>`;
+        return;
+      }
+
+      const chapter = getSelectedWordChapter();
+      selectEl.innerHTML = customPages.map(p =>
+        `<option value="${p.slug}" ${p.slug === chapter.slug ? "selected" : ""}>${p.title}</option>`
+      ).join("");
+
+      headingEl.textContent = `${chapter.title} — MS Word স্টাইল কন্ট্রোল প্যানেল`;
+      introInput.value = chapter.content || "";
+
+      const blocks = Array.isArray(chapter.blocks) ? chapter.blocks : [];
+      if (blocks.length === 0) {
+        blocksEditorEl.innerHTML = `
+          <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 text-center text-sm text-slate-500">
+            "${chapter.title}" অধ্যায়ে কোনো তথ্য/ব্লক নেই। উপরে <strong>+ নতুন তথ্য/ব্লক যোগ</strong> বাটনে ক্লিক করে শুরু করুন।
+          </div>
+        `;
+        return;
+      }
+
+      blocksEditorEl.innerHTML = blocks.map((blk, idx) => {
+        const align = blk.align || "left";
+        const size = blk.size || "md";
+        const weight = blk.weight || "bold";
+        const color = blk.color || "indigo";
+        const spaceTop = Number.isFinite(Number(blk.spaceTop)) ? Number(blk.spaceTop) : 4;
+        const spaceBottom = Number.isFinite(Number(blk.spaceBottom)) ? Number(blk.spaceBottom) : 12;
+
+        return `
+          <div class="rounded-2xl border border-slate-300 bg-slate-50/80 p-4 space-y-3 shadow-2xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-extrabold text-indigo-700 bg-indigo-100 px-2 py-1 rounded">ব্লক #${toBn(idx + 1)}</span>
+
+                <button type="button" onclick="updateWordBlockProp('${chapter.slug}', '${blk.id}', 'weight', '${weight === "bold" ? "normal" : "bold"}')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-extrabold border transition ${weight === "bold" ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-300"}">
+                  B (মোটা)
+                </button>
+                <button type="button" onclick="updateWordBlockProp('${chapter.slug}', '${blk.id}', 'italic', ${!blk.italic})"
+                  class="px-2.5 py-1 rounded-lg text-xs font-serif italic font-bold border transition ${blk.italic ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-300"}">
+                  I (ইটালিক)
+                </button>
+                <button type="button" onclick="updateWordBlockProp('${chapter.slug}', '${blk.id}', 'underline', ${!blk.underline})"
+                  class="px-2.5 py-1 rounded-lg text-xs underline font-bold border transition ${blk.underline ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-300"}">
+                  U (আন্ডারলাইন)
+                </button>
+
+                <span class="mx-1 text-slate-300">|</span>
+
+                <button type="button" onclick="updateWordBlockProp('${chapter.slug}', '${blk.id}', 'align', 'left')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${align === "left" ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-300"}">
+                  বামে
+                </button>
+                <button type="button" onclick="updateWordBlockProp('${chapter.slug}', '${blk.id}', 'align', 'center')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${align === "center" ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-300"}">
+                  মাঝখানে
+                </button>
+                <button type="button" onclick="updateWordBlockProp('${chapter.slug}', '${blk.id}', 'align', 'right')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${align === "right" ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-300"}">
+                  ডানে
+                </button>
+              </div>
+
+              <button type="button" onclick="deleteWordBlock('${chapter.slug}', '${blk.id}')"
+                class="px-3 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-600 hover:text-white text-xs font-bold transition">
+                মুছুন
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">সিরিয়াল নম্বর</label>
+                <input type="text" value="${blk.serial || ""}" onchange="updateWordBlockProp('${chapter.slug}', '${blk.id}', 'serial', this.value)"
+                  class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">আকার (বড়/মাঝারি/ছোট)</label>
+                <select onchange="updateWordBlockProp('${chapter.slug}', '${blk.id}', 'size', this.value)"
+                  class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+                  <option value="lg" ${size === "lg" ? "selected" : ""}>বড় (Large)</option>
+                  <option value="md" ${size === "md" ? "selected" : ""}>মাঝারি (Medium)</option>
+                  <option value="sm" ${size === "sm" ? "selected" : ""}>ছোট (Small)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">রঙ</label>
+                <select onchange="updateWordBlockProp('${chapter.slug}', '${blk.id}', 'color', this.value)"
+                  class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+                  <option value="indigo" ${color === "indigo" ? "selected" : ""}>নীল / ইন্ডিগো</option>
+                  <option value="emerald" ${color === "emerald" ? "selected" : ""}>সবুজ</option>
+                  <option value="rose" ${color === "rose" ? "selected" : ""}>লাল / রোজ</option>
+                  <option value="amber" ${color === "amber" ? "selected" : ""}>সোনালী / অ্যাম্বার</option>
+                  <option value="purple" ${color === "purple" ? "selected" : ""}>বেগুনি</option>
+                  <option value="slate" ${color === "slate" ? "selected" : ""}>কালো / স্লেট</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">উপরের স্পেস (px)</label>
+                <input type="number" min="0" max="120" value="${spaceTop}" onchange="updateWordBlockProp('${chapter.slug}', '${blk.id}', 'spaceTop', Number(this.value))"
+                  class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">নিচের স্পেস (px)</label>
+                <input type="number" min="0" max="120" value="${spaceBottom}" onchange="updateWordBlockProp('${chapter.slug}', '${blk.id}', 'spaceBottom', Number(this.value))"
+                  class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold" />
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <input type="text" value="${blk.heading || ""}" placeholder="হেডিং / উপ-শিরোনাম লিখুন..."
+                onchange="updateWordBlockProp('${chapter.slug}', '${blk.id}', 'heading', this.value)"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold" />
+              <textarea rows="3" placeholder="এই অধ্যায়ের বিস্তারিত লেখা / তথ্য এখানে লিখুন..."
+                onchange="updateWordBlockProp('${chapter.slug}', '${blk.id}', 'body', this.value)"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">${blk.body || ""}</textarea>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("word-chapter-select").addEventListener("change", (e) => {
+      selectedWordChapterSlug = e.target.value;
+      renderWordChapterControlPanel();
+    });
+
+    document.getElementById("btn-save-chapter-intro").addEventListener("click", () => {
+      const chapter = getSelectedWordChapter();
+      if (!chapter) return;
+      chapter.content = document.getElementById("word-chapter-intro-input").value.trim();
+      saveState();
+      renderAdminMenuManager();
+      showToast(`"${chapter.title}"-এর ভূমিকা সেভ হয়েছে।`, "success");
+    });
+
+    document.getElementById("btn-word-add-block").addEventListener("click", () => {
+      const chapter = getSelectedWordChapter();
+      if (!chapter) return;
+      if (!Array.isArray(chapter.blocks)) chapter.blocks = [];
+      const nextNo = toBn(chapter.blocks.length + 1);
+      chapter.blocks.push({
+        id: "blk-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+        serial: nextNo,
+        heading: `নতুন হেডিং (${nextNo})`,
+        body: "এখানে আপনার অধ্যায়ের বিস্তারিত লেখা লিখুন।",
+        color: "indigo",
+        weight: "bold",
+        size: "md",
+        align: "left",
+        italic: false,
+        underline: false,
+        spaceTop: 6,
+        spaceBottom: 14
+      });
+      saveState();
+      renderWordChapterControlPanel();
+      renderAdminMenuManager();
+      showToast(`"${chapter.title}"-এ নতুন ব্লক যোগ হয়েছে।`, "success");
+    });
+
+    function updateWordBlockProp(chapterSlug, blockId, prop, val) {
+      const chapter = (state.menuPages || []).find(p => p.type === "custom" && p.slug === chapterSlug);
+      if (!chapter || !Array.isArray(chapter.blocks)) return;
+      const blk = chapter.blocks.find(b => b.id === blockId);
+      if (!blk) return;
+      blk[prop] = val;
+      saveState();
+      renderWordChapterControlPanel();
+      if (activeMenuSlug === chapterSlug && !document.getElementById("view-custom-page").classList.contains("hidden")) {
+        renderCustomBookPage(chapter);
+      }
+    }
+
+    function deleteWordBlock(chapterSlug, blockId) {
+      const chapter = (state.menuPages || []).find(p => p.type === "custom" && p.slug === chapterSlug);
+      if (!chapter || !Array.isArray(chapter.blocks)) return;
+      chapter.blocks = chapter.blocks.filter(b => b.id !== blockId);
+      saveState();
+      renderWordChapterControlPanel();
+      renderAdminMenuManager();
+      showToast("ব্লকটি মুছে ফেলা হয়েছে।", "info");
     }
 
     document.getElementById("btn-save-schedule").addEventListener("click", () => {
@@ -3122,14 +4073,14 @@
                 }">
                   ${s.approved ? "অনুমোদন স্থগিত করুন" : "✓ অনুমোদন দিন (Approve)"}
                 </button>
-                <button type="button" onclick="toggleStudentBlock('${s.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                <button type="button" onclick="toggleStudentBlock('${s.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
                   s.blocked
                     ? "bg-slate-800 text-white hover:bg-slate-700"
                     : "bg-rose-600 text-white hover:bg-rose-700"
                 }">
                   ${s.blocked ? "আনব্লক করুন" : "ব্লক করুন"}
                 </button>
-                <button type="button" onclick="removeStudentRecord('${s.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 hover:bg-rose-700 text-slate-800 hover:text-white transition">
+                <button type="button" onclick="removeStudentRecord('${s.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-200 hover:bg-rose-700 text-slate-800 hover:text-white transition">
                   Remove
                 </button>
               </div>
@@ -3260,8 +4211,22 @@
         statusLabel.textContent = "অপ্রকাশিত (Hidden)";
       }
 
-      const ranked = buildMeritListData();
-      document.getElementById("admin-merit-list-preview").innerHTML = renderMeritTableHtml(ranked);
+      const mode = state.meritScoreMode || "full";
+      const btnFull = document.getElementById("btn-merit-score-full");
+      const btnPartial = document.getElementById("btn-merit-score-partial");
+      const btnOff = document.getElementById("btn-merit-score-off");
+      const badge = document.getElementById("merit-score-mode-badge");
+
+      btnFull.className = `px-3 py-1.5 rounded-lg text-xs font-bold border transition ${mode === "full" ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-700 border-slate-300"}`;
+      btnPartial.className = `px-3 py-1.5 rounded-lg text-xs font-bold border transition ${mode === "partial" ? "bg-amber-500 text-white border-amber-500" : "bg-white text-slate-700 border-slate-300"}`;
+      btnOff.className = `px-3 py-1.5 rounded-lg text-xs font-bold border transition ${mode === "off" ? "bg-rose-600 text-white border-rose-600" : "bg-white text-slate-700 border-slate-300"}`;
+
+      badge.textContent = mode === "off"
+        ? "বর্তমান মোড: নম্বর সম্পূর্ণ অফ (গোপন)"
+        : (mode === "partial" ? "বর্তমান মোড: নম্বর আংশিক হিডেন" : "বর্তমান মোড: নম্বর অন");
+
+      const groups = buildExamMeritGroups();
+      document.getElementById("admin-merit-list-preview").innerHTML = renderMeritCardsHtml(groups, true);
 
       const resEl = document.getElementById("admin-results-list");
       if (state.results.length === 0) {
@@ -3284,6 +4249,7 @@
     }
 
     updateHeader();
+    renderTopMenuBar();
     showView("view-auth");
     pullFromGoogleSheetNow();
   </script>
