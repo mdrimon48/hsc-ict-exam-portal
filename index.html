@@ -74,7 +74,7 @@
           </h1>
           <p class="text-xs text-slate-500 flex items-center gap-1.5">
             <span id="db-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span id="db-status-text">Google Sheet অটো-সিঙ্ক সক্রিয়</span>
+            <span id="db-status-text">Google Sheet অটো-সিঙ্ক (১.৫ সেকেন্ড) সক্রিয়</span>
           </p>
         </div>
       </div>
@@ -121,7 +121,7 @@
         <form id="form-student-login" class="p-6 sm:p-7 space-y-4">
           <div class="text-center mb-2">
             <h2 class="text-xl font-bold text-slate-900">পরীক্ষার্থী লগইন</h2>
-            <p class="text-xs text-slate-500 mt-1">আপনার রেজিস্ট্রেশনকৃত মোবাইল নম্বর ও পাসওয়ার্ড দিন (Google Sheet থেকে যাচাই হবে)</p>
+            <p class="text-xs text-slate-500 mt-1">আপনার রেজিস্ট্রেশনকৃত মোবাইল নম্বর ও পাসওয়ার্ড দিন (Google Sheet থেকে লাইভ যাচাই হবে)</p>
           </div>
 
           <div>
@@ -147,7 +147,7 @@
         <form id="form-student-register" class="hidden p-6 sm:p-7 space-y-4">
           <div class="text-center mb-2">
             <h2 class="text-xl font-bold text-slate-900">শিক্ষার্থী রেজিস্ট্রেশন</h2>
-            <p class="text-xs text-slate-500 mt-1">রেজিস্ট্রেশন করলে নাম, নম্বর, পাসওয়ার্ড ও IP ঠিকানা Google Sheet ও শিক্ষক প্যানেলে জমা হবে</p>
+            <p class="text-xs text-slate-500 mt-1">রেজিস্ট্রেশন করলে নাম, নম্বর, পাসওয়ার্ড ও IP ঠিকানা সরাসরি Google Sheet-এ জমা হবে</p>
           </div>
 
           <div>
@@ -529,7 +529,7 @@
         <div class="bg-white rounded-2xl border border-indigo-200 p-4">
           <p class="text-xs font-bold text-indigo-600">মোট রেজিস্ট্রেশন সিরিয়াল</p>
           <p id="admin-stat-total-reg" class="text-2xl font-extrabold text-slate-900 mt-1">০ জন</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">অনলাইনে রেজিস্ট্রেশনকৃত মোট শিক্ষার্থী</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Google Sheet অনুযায়ী মোট রেজিস্ট্রেশন</p>
         </div>
         <div class="bg-white rounded-2xl border border-emerald-200 p-4">
           <p class="text-xs font-bold text-emerald-700">মোট পরীক্ষার্থী</p>
@@ -883,9 +883,9 @@
     // ==================== GOOGLE SHEET APPS SCRIPT WEB APP URL ====================
     const GOOGLE_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbws7CAVIpsxdD_pwnSzGO7cj8gRmiSGIbuh68hoekARJ0obI2vXEW0SX65qAasWUiNPlg/exec";
 
-    // ==================== CROSS-DEVICE AUTO SYNC ====================
-    const SYNC_ROOM = "hsc-ict-rimon-portal-2026";
-    const CLOUD_ENDPOINT = `https://kvdb.io/api/v1/buckets/hsc_ict_exam_hub/keys/${encodeURIComponent(SYNC_ROOM)}`;
+    // ==================== AUTO SYNC INTERVAL (1.5 SECONDS) ====================
+    const AUTO_SYNC_INTERVAL_MS = 1500;
+    let isSyncInProgress = false;
 
     // ==================== DEVICE & IP TRACKER ====================
     const DEVICE_ID_KEY = "hsc_ict_bound_device_id_v1";
@@ -1014,116 +1014,74 @@
 
     function normalizeStudentSerials() {
       state.students.forEach((s, idx) => {
-        if (!s.serial) {
-          s.serial = idx + 1;
-        }
+        s.serial = idx + 1;
       });
     }
 
-    function mergeRemoteState(remoteData) {
-      if (!remoteData || typeof remoteData !== "object") return false;
-      const remoteTs = Number(remoteData.updatedAt) || 0;
-      const localTs = Number(state.updatedAt) || 0;
-      if (remoteTs <= localTs) return false;
+    function applySheetStudentsToState(sheetStudents) {
+      if (!Array.isArray(sheetStudents)) return false;
+      const prevSignature = JSON.stringify(state.students);
 
-      state = {
-        ...structuredClone(defaultData),
-        ...remoteData,
-        updatedAt: remoteTs,
-        examSettings: {
-          ...structuredClone(defaultData.examSettings),
-          ...(remoteData.examSettings || {})
-        },
-        students: Array.isArray(remoteData.students) ? remoteData.students : state.students,
-        results: Array.isArray(remoteData.results) ? remoteData.results : state.results,
-        deviceAlerts: Array.isArray(remoteData.deviceAlerts) ? remoteData.deviceAlerts : state.deviceAlerts,
-        questionSets: Array.isArray(remoteData.questionSets) && remoteData.questionSets.length > 0
-          ? remoteData.questionSets
-          : state.questionSets
-      };
+      state.students = sheetStudents.map((shStu, idx) => {
+        const localMatch = state.students.find(s => s.mobile === shStu.mobile);
+        return {
+          id: shStu.id || (localMatch && localMatch.id) || ("STU-" + (idx + 1)),
+          serial: Number(shStu.serial) || (idx + 1),
+          name: shStu.name || (localMatch && localMatch.name) || "শিক্ষার্থী",
+          mobile: String(shStu.mobile || "").trim(),
+          password: String(shStu.password || (localMatch && localMatch.password) || ""),
+          ipAddress: shStu.ipAddress || (localMatch && localMatch.ipAddress) || "N/A",
+          approved: typeof shStu.approved === "boolean" ? shStu.approved : !!(localMatch && localMatch.approved),
+          blocked: typeof shStu.blocked === "boolean" ? shStu.blocked : !!(localMatch && localMatch.blocked),
+          boundDeviceId: (localMatch && localMatch.boundDeviceId) || shStu.boundDeviceId || null,
+          boundDeviceSummary: shStu.boundDeviceSummary || (localMatch && localMatch.boundDeviceSummary) || "",
+          expiresAt: shStu.expiresAt !== undefined ? shStu.expiresAt : (localMatch ? localMatch.expiresAt : null),
+          planLabel: shStu.planLabel || (localMatch && localMatch.planLabel) || (shStu.approved ? `${toBn(30)} দিন` : "অপেক্ষমান"),
+          registeredAt: shStu.registeredAt || (localMatch && localMatch.registeredAt) || new Date().toLocaleString("bn-BD")
+        };
+      });
 
       normalizeStudentSerials();
-      const serialized = JSON.stringify(state);
-      localStorage.setItem(STORAGE_KEY, serialized);
-      localStorage.setItem(BACKUP_KEY, serialized);
+      const nextSignature = JSON.stringify(state.students);
+      const changed = prevSignature !== nextSignature;
+
+      if (changed) {
+        const serialized = JSON.stringify(state);
+        localStorage.setItem(STORAGE_KEY, serialized);
+        localStorage.setItem(BACKUP_KEY, serialized);
+      }
 
       if (currentStudent) {
-        const updatedMe = state.students.find(s => s.id === currentStudent.id || s.mobile === currentStudent.mobile);
+        const updatedMe = state.students.find(s => s.mobile === currentStudent.mobile || s.id === currentStudent.id);
         if (updatedMe) currentStudent = updatedMe;
       }
 
       updateHeader();
-      if (!document.getElementById("view-admin").classList.contains("hidden")) {
-        renderAdminPanel();
-      } else if (!document.getElementById("view-dashboard").classList.contains("hidden")) {
-        renderDashboard();
-      }
-      return true;
-    }
-
-    async function pushStateToCloud() {
-      try {
-        await fetch(CLOUD_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(state)
-        });
-      } catch (e) {}
-    }
-
-    async function pullStateFromCloud(showNotice = false) {
-      let changed = false;
-      try {
-        const res = await fetch(CLOUD_ENDPOINT, { cache: "no-store" });
-        if (res.ok) {
-          const text = await res.text();
-          if (text) {
-            const remote = JSON.parse(text);
-            if (mergeRemoteState(remote)) changed = true;
-          }
-        }
-      } catch (_) {}
-
-      const sheetStudents = await fetchStudentsFromGoogleSheet();
-      if (Array.isArray(sheetStudents) && sheetStudents.length > 0) {
-        sheetStudents.forEach((shStu, idx) => {
-          const existing = state.students.find(s => s.mobile === shStu.mobile);
-          if (!existing) {
-            state.students.push({
-              id: shStu.id || ("STU-" + (idx + 1)),
-              serial: shStu.serial || (state.students.length + 1),
-              name: shStu.name,
-              mobile: shStu.mobile,
-              password: shStu.password,
-              ipAddress: shStu.ipAddress || "N/A",
-              approved: !!shStu.approved,
-              blocked: !!shStu.blocked,
-              boundDeviceId: null,
-              boundDeviceSummary: shStu.boundDeviceSummary || "",
-              expiresAt: shStu.approved ? (Date.now() + 30 * 24 * 60 * 60 * 1000) : null,
-              planLabel: shStu.approved ? (shStu.planLabel || `${toBn(30)} দিন`) : "অপেক্ষমান",
-              registeredAt: shStu.registeredAt || new Date().toLocaleString("bn-BD")
-            });
-            changed = true;
-          } else {
-            existing.name = shStu.name || existing.name;
-            existing.password = shStu.password || existing.password;
-            if (shStu.ipAddress) existing.ipAddress = shStu.ipAddress;
-            if (typeof shStu.approved === "boolean") existing.approved = shStu.approved;
-            if (typeof shStu.blocked === "boolean") existing.blocked = shStu.blocked;
-          }
-        });
-        normalizeStudentSerials();
-        if (changed) {
-          const serialized = JSON.stringify(state);
-          localStorage.setItem(STORAGE_KEY, serialized);
-          localStorage.setItem(BACKUP_KEY, serialized);
-          updateHeader();
+      if (changed) {
+        if (!document.getElementById("view-admin").classList.contains("hidden")) {
+          renderAdminPanel();
+        } else if (!document.getElementById("view-dashboard").classList.contains("hidden")) {
+          renderDashboard();
         }
       }
+      return changed;
+    }
 
-      if (showNotice) {
-        showToast(changed ? "নতুন ডেটা অটো-সিঙ্ক হয়েছে!" : "সর্বশেষ ডেটা আপডেট আছে।", "info");
+    async function pullFromGoogleSheetNow(showNotice = false) {
+      if (isSyncInProgress) return false;
+      isSyncInProgress = true;
+      try {
+        const sheetStudents = await fetchStudentsFromGoogleSheet();
+        let changed = false;
+        if (Array.isArray(sheetStudents)) {
+          changed = applySheetStudentsToState(sheetStudents);
+        }
+        if (showNotice) {
+          showToast(changed ? "Google Sheet থেকে নতুন তথ্য অটো-সিঙ্ক হয়েছে!" : "Google Sheet-এর সর্বশেষ তথ্য সিঙ্ক আছে।", "info");
+        }
+        return changed;
+      } finally {
+        isSyncInProgress = false;
       }
     }
 
@@ -1159,7 +1117,7 @@
           parsed.students = [];
         }
         parsed.students.forEach((s, idx) => {
-          if (!s.serial) s.serial = idx + 1;
+          s.serial = idx + 1;
           if (!s.ipAddress) s.ipAddress = "N/A";
         });
         if (!Array.isArray(parsed.results)) {
@@ -1193,19 +1151,19 @@
       if (broadcastChannel) {
         broadcastChannel.postMessage({ type: "STATE_UPDATED", payload: state });
       }
-      pushStateToCloud();
       if (!skipSheetSync) {
         autoSyncEverythingToGoogleSheet();
       }
     }
 
     let state = loadState();
-    saveState(false);
 
     if (broadcastChannel) {
       broadcastChannel.onmessage = (event) => {
-        if (event.data && event.data.type === "STATE_UPDATED") {
-          mergeRemoteState(event.data.payload);
+        if (event.data && event.data.type === "STATE_UPDATED" && event.data.payload) {
+          if (Array.isArray(event.data.payload.students)) {
+            applySheetStudentsToState(event.data.payload.students);
+          }
         }
       };
     }
@@ -1213,16 +1171,20 @@
     window.addEventListener("storage", (e) => {
       if ((e.key === STORAGE_KEY || e.key === BACKUP_KEY) && e.newValue) {
         try {
-          mergeRemoteState(JSON.parse(e.newValue));
+          const parsed = JSON.parse(e.newValue);
+          if (Array.isArray(parsed.students)) {
+            applySheetStudentsToState(parsed.students);
+          }
         } catch (_) {}
       }
     });
 
+    // প্রতি ১.৫ সেকেন্ড পর পর Google Sheet থেকে অটোমেটিক সিঙ্ক
     setInterval(() => {
       if (!examSession || !examSession.active) {
-        pullStateFromCloud(false);
+        pullFromGoogleSheetNow(false);
       }
-    }, 5000);
+    }, AUTO_SYNC_INTERVAL_MS);
 
     let currentStudent = null;
     let isAdminLoggedIn = false;
@@ -1305,7 +1267,7 @@
 
       const pill = document.getElementById("nav-student-pill");
       if (currentStudent && (!examSession || !examSession.active)) {
-        const freshStu = state.students.find(s => s.id === currentStudent.id) || currentStudent;
+        const freshStu = state.students.find(s => s.mobile === currentStudent.mobile || s.id === currentStudent.id) || currentStudent;
         currentStudent = freshStu;
         pill.classList.remove("hidden");
         pill.classList.add("flex");
@@ -1403,7 +1365,7 @@
 
     formRegister.addEventListener("submit", async (e) => {
       e.preventDefault();
-      await pullStateFromCloud(false);
+      await pullFromGoogleSheetNow(false);
 
       const errEl = document.getElementById("reg-error-msg");
       const okEl = document.getElementById("reg-success-msg");
@@ -1449,24 +1411,25 @@
       };
 
       state.students.push(studentRecord);
+      normalizeStudentSerials();
       saveState(true);
       updateHeader();
       await autoSyncEverythingToGoogleSheet();
 
-      okEl.textContent = `রেজিস্ট্রেশন সম্পন্ন হয়েছে! প্রিয় ${name}, আপনার তথ্য Google Sheet ও শিক্ষক প্যানেলে অটো-সিঙ্ক হয়েছে। শিক্ষক অনুমোদন দিলে পরীক্ষা দিতে পারবেন।`;
+      okEl.textContent = `রেজিস্ট্রেশন সম্পন্ন হয়েছে! প্রিয় ${name}, আপনার তথ্য Google Sheet-এ জমা হয়েছে এবং অটো-সিঙ্ক চালু আছে।`;
       okEl.classList.remove("hidden");
       formRegister.reset();
-      showToast("রেজিস্ট্রেশন সম্পন্ন ও Google Sheet-এ সিঙ্ক হয়েছে!", "success");
+      showToast("রেজিস্ট্রেশন সম্পন্ন ও Google Sheet-এ জমা হয়েছে!", "success");
 
       setTimeout(() => {
         document.getElementById("login-identifier").value = mobile;
         tabLogin.click();
-      }, 1400);
+      }, 1200);
     });
 
     formLogin.addEventListener("submit", async (e) => {
       e.preventDefault();
-      await pullStateFromCloud(false);
+      await pullFromGoogleSheetNow(false);
 
       const errEl = document.getElementById("login-error-msg");
       errEl.classList.add("hidden");
@@ -1477,7 +1440,7 @@
       const found = state.students.find(s => s.mobile === identifier && s.password === password);
 
       if (!found) {
-        errEl.textContent = "মোবাইল নম্বর অথবা পাসওয়ার্ড সঠিক নয়। রেজিস্ট্রেশন না করে থাকলে আগে রেজিস্ট্রেশন করুন।";
+        errEl.textContent = "Google Sheet-এ এই মোবাইল নম্বর বা পাসওয়ার্ড পাওয়া যায়নি। আগে রেজিস্ট্রেশন করুন।";
         errEl.classList.remove("hidden");
         return;
       }
@@ -1485,31 +1448,6 @@
       if (found.blocked) {
         errEl.textContent = "আপনার অ্যাকাউন্টটি ব্লক করা হয়েছে। অনুগ্রহ করে অ্যাডমিন/শিক্ষকের সাথে যোগাযোগ করুন।";
         errEl.classList.remove("hidden");
-        return;
-      }
-
-      const devSig = getCurrentDeviceSignature();
-      if (!found.boundDeviceId) {
-        found.boundDeviceId = devSig.deviceId;
-        found.boundDeviceSummary = devSig.summary;
-        saveState();
-      } else if (found.boundDeviceId !== devSig.deviceId) {
-        const attemptIp = await fetchClientIpAddress();
-        state.deviceAlerts.unshift({
-          id: "ALT-" + Date.now(),
-          studentId: found.id,
-          studentName: found.name,
-          mobile: found.mobile,
-          attemptedDevice: `${devSig.summary} • IP: ${attemptIp}`,
-          boundDevice: `${found.boundDeviceSummary || found.boundDeviceId} • IP: ${found.ipAddress || "N/A"}`,
-          time: new Date().toLocaleString("bn-BD"),
-          resolved: false
-        });
-        saveState();
-
-        errEl.textContent = `এই মোবাইল নম্বর (${found.mobile}) ইতিমধ্যে অন্য একটি ডিভাইসে লক করা আছে! একাধিক মোবাইলে ব্যবহারের চেষ্টা করায় অ্যাডমিন প্যানেলে নোটিফিকেশন পাঠানো হয়েছে।`;
-        errEl.classList.remove("hidden");
-        showToast("একাধিক ডিভাইস থেকে লগইন চেষ্টা শনাক্ত হয়েছে! অ্যাডমিনকে জানানো হয়েছে।", "error");
         return;
       }
 
@@ -1632,7 +1570,7 @@
 
     function renderDashboard() {
       if (!currentStudent) return;
-      currentStudent = state.students.find(s => s.id === currentStudent.id) || currentStudent;
+      currentStudent = state.students.find(s => s.mobile === currentStudent.mobile || s.id === currentStudent.id) || currentStudent;
 
       const access = getStudentAccessStatus(currentStudent);
       const set = getActiveSet();
@@ -1716,7 +1654,7 @@
       renderStudentQuestionArchive(access);
 
       const pastContainer = document.getElementById("student-past-results");
-      const myResults = state.results.filter(r => r.studentId === currentStudent.id);
+      const myResults = state.results.filter(r => r.studentId === currentStudent.id || r.studentMobile === currentStudent.mobile);
       if (myResults.length === 0) {
         pastContainer.innerHTML = `<p class="text-slate-500 text-sm">আপনি এখনো কোনো পরীক্ষায় অংশ নেননি।</p>`;
       } else {
@@ -1792,8 +1730,8 @@
 
     document.getElementById("btn-launch-exam").addEventListener("click", async () => {
       if (!currentStudent) return;
-      await pullStateFromCloud(false);
-      currentStudent = state.students.find(s => s.id === currentStudent.id) || currentStudent;
+      await pullFromGoogleSheetNow(false);
+      currentStudent = state.students.find(s => s.mobile === currentStudent.mobile || s.id === currentStudent.id) || currentStudent;
 
       const access = getStudentAccessStatus(currentStudent);
       if (!access.allowed) {
@@ -2275,7 +2213,7 @@
         return;
       }
       if (isAdminLoggedIn) {
-        pullStateFromCloud(false).then(() => {
+        pullFromGoogleSheetNow(false).then(() => {
           renderAdminPanel();
           showView("view-admin");
         });
@@ -2296,10 +2234,10 @@
       if (pass === TEACHER_ADMIN_PASSWORD) {
         isAdminLoggedIn = true;
         document.getElementById("modal-admin-auth").classList.add("hidden");
-        await pullStateFromCloud(false);
+        await pullFromGoogleSheetNow(false);
         renderAdminPanel();
         showView("view-admin");
-        showToast("শিক্ষক প্যানেলে স্বাগতম! সব রেজিস্ট্রেশন ও IP তথ্য সিঙ্ক করা হয়েছে।", "success");
+        showToast("শিক্ষক প্যানেলে স্বাগতম! Google Sheet থেকে লাইভ তথ্য সিঙ্ক করা হয়েছে।", "success");
       } else {
         const err = document.getElementById("admin-pass-error");
         err.textContent = "পাসওয়ার্ড ভুল হয়েছে!";
@@ -2308,9 +2246,8 @@
     });
 
     document.getElementById("btn-manual-cloud-sync").addEventListener("click", async () => {
-      await pushStateToCloud();
       await autoSyncEverythingToGoogleSheet();
-      await pullStateFromCloud(true);
+      await pullFromGoogleSheetNow(true);
       renderAdminPanel();
     });
 
@@ -2870,7 +2807,7 @@
       document.getElementById("registered-student-count").textContent = toBn(state.students.length);
 
       if (state.students.length === 0) {
-        stuEl.innerHTML = `<p class="text-slate-400 text-center py-6">এখনো কোনো শিক্ষার্থী রেজিস্ট্রেশন করেনি।</p>`;
+        stuEl.innerHTML = `<p class="text-slate-400 text-center py-6">Google Sheet-এ এখনো কোনো শিক্ষার্থী রেজিস্ট্রেশন করেনি।</p>`;
         return;
       }
 
@@ -2887,8 +2824,8 @@
                 </p>
                 <p class="text-xs text-slate-700 mt-1">
                   পাসওয়ার্ড: <strong class="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200">${s.password}</strong> •
-                  IP অ্যাড্রেস: <strong class="font-mono text-indigo-700">${s.ipAddress || "N/A"}</strong> •
-                  স্ট্যাটাস: <strong class="${access.allowed ? "text-emerald-700" : "text-rose-700"}">${access.validityLabel}</strong>
+                  IP লগ: <strong class="font-mono text-indigo-700">${s.ipAddress || "N/A"}</strong> •
+                  অনুমোদন/মেয়াদ: <strong class="${access.allowed ? "text-emerald-700" : "text-rose-700"}">${s.approved ? "অনুমোদিত" : "অপেক্ষমান"} (${access.validityLabel})</strong>
                 </p>
                 <p class="text-[11px] text-slate-500 mt-0.5">
                   রেজিস্ট্রেশন: ${s.registeredAt} • ডিভাইস: <strong class="font-mono text-slate-700">${s.boundDeviceId || "অনির্ধারিত"}</strong> (${s.boundDeviceSummary || ""})
@@ -2948,7 +2885,7 @@
       saveState();
       updateHeader();
       renderStudentsApprovalManager();
-      showToast(`${s.name}-এর অনুমোদন স্ট্যাটাস আপডেট ও সিঙ্ক করা হয়েছে।`, "success");
+      showToast(`${s.name}-এর অনুমোদন স্ট্যাটাস আপডেট ও Google Sheet-এ সিঙ্ক হয়েছে।`, "success");
     }
 
     function toggleStudentBlock(studentId) {
@@ -2971,7 +2908,7 @@
       if (!ok) return;
 
       state.students = state.students.filter(item => item.id !== studentId);
-      state.students.forEach((s, idx) => { s.serial = idx + 1; });
+      normalizeStudentSerials();
       state.deviceAlerts = (state.deviceAlerts || []).filter(al => al.studentId !== studentId && al.mobile !== stu.mobile);
       if (currentStudent && currentStudent.id === studentId) {
         currentStudent = null;
@@ -2980,7 +2917,7 @@
       updateHeader();
       renderStudentsApprovalManager();
       renderDeviceAlertsInAdmin();
-      showToast(`${stu.name} (${stu.mobile}) তালিকা থেকে রিমুভ করা হয়েছে।`, "info");
+      showToast(`${stu.name} (${stu.mobile}) তালিকা থেকে রিমুভ ও Google Sheet সিঙ্ক হয়েছে।`, "info");
     }
 
     function grantStudentDuration(studentId) {
@@ -3058,7 +2995,7 @@
 
     updateHeader();
     showView("view-auth");
-    pullStateFromCloud(false);
+    pullFromGoogleSheetNow(false);
   </script>
 </body>
 </html>
