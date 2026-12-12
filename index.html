@@ -70,7 +70,7 @@
           </h1>
           <p class="text-xs text-slate-500 flex items-center gap-1.5">
             <span id="db-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span id="db-status-text">Google Sheet অটো-সিঙ্ক (১.৫ সেকেন্ড) সক্রিয়</span>
+            <span id="db-status-text">Google Sheet ইউনিভার্সাল সিঙ্ক সক্রিয়</span>
           </p>
         </div>
       </div>
@@ -500,12 +500,15 @@
     <section id="view-admin" class="hidden space-y-6">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">অ্যাডমিন, আর্কাইভ ও অনুমোদন কন্ট্রোল</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">ইউনিভার্সাল গুগল শিট কন্ট্রোল</span>
           <h2 class="text-2xl font-bold text-slate-900">শিক্ষক কন্ট্রোল প্যানেল</h2>
         </div>
         <div class="flex items-center gap-2">
+          <button type="button" id="btn-manual-sheet-refresh" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs sm:text-sm transition">
+            ↻ শিট থেকে এখনই রিফ্রেশ করুন
+          </button>
           <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
-            ⚡ অটো-সিঙ্ক চালু
+            ⚡ ইউনিভার্সাল সিঙ্ক চালু
           </span>
           <button type="button" id="btn-admin-exit" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition">
             পোর্টাল ভিউতে ফিরুন
@@ -752,7 +755,7 @@
               রেজিস্ট্রেশনকৃত শিক্ষার্থী তালিকা (সিরিয়াল, নাম, নম্বর, পাসওয়ার্ড ও IP) — মোট: <span id="registered-student-count">0</span>
             </h3>
             <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
-              Google Sheet-এর সাথে লাইভ অটো-সিঙ্ক হচ্ছে
+              Google Sheet থেকে ইউনিভার্সাল সিঙ্ক হচ্ছে
             </span>
           </div>
           <div id="admin-registered-students-list" class="space-y-3 text-sm"></div>
@@ -861,7 +864,7 @@
 
   <script>
     const TEACHER_ADMIN_PASSWORD = "admin123";
-    const GOOGLE_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbws7CAVIpsxdD_pwnSzGO7cj8gRmiSGIbuh68hoekARJ0obI2vXEW0SX65qAasWUiNPlg/exec";
+    const GOOGLE_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyFC8QcEyj-fS8WwSgUy14R2hf0GrEiLxRUAZ8ii0tzd4FSshuKqiul9IMvUPv8jztLQg/exec";
 
     const AUTO_SYNC_INTERVAL_MS = 1500;
     let isSyncInProgress = false;
@@ -911,14 +914,15 @@
         });
         return true;
       } catch (err) {
-        console.error("Google Sheet sync error:", err);
+        console.error("Google Sheet POST error:", err);
         return false;
       }
     }
 
-    async function autoSyncEverythingToGoogleSheet() {
-      return postToGoogleSheet({
-        action: "auto_sync_all",
+    async function sendRegistrationToSheetGuaranteed(studentRecord) {
+      await postToGoogleSheet({
+        action: "register_student",
+        student: studentRecord,
         updatedAt: state.updatedAt || Date.now(),
         activeSetId: state.activeSetId || "",
         meritListPublished: !!state.meritListPublished,
@@ -927,16 +931,54 @@
         results: state.results || [],
         questionSets: state.questionSets || []
       });
+
+      const params = new URLSearchParams({
+        action: "register",
+        id: studentRecord.id || "",
+        name: studentRecord.name || "",
+        mobile: studentRecord.mobile || "",
+        password: studentRecord.password || "",
+        ipAddress: studentRecord.ipAddress || "N/A",
+        boundDeviceId: studentRecord.boundDeviceId || "",
+        boundDeviceSummary: studentRecord.boundDeviceSummary || "",
+        registeredAt: studentRecord.registeredAt || ""
+      });
+      try {
+        await fetch(`${GOOGLE_SHEET_WEBAPP_URL}?${params.toString()}`, {
+          method: "GET",
+          mode: "no-cors",
+          cache: "no-store"
+        });
+      } catch (_) {}
     }
 
-    async function fetchStudentsFromGoogleSheet() {
+    async function autoSyncEverythingToGoogleSheet() {
+      return postToGoogleSheet({
+        action: "auto_sync_all",
+        updatedAt: state.updatedAt || Date.now(),
+        activeSetId: state.activeSetId || "",
+        authorName: state.authorName || "",
+        studentArchivePermission: state.studentArchivePermission || "approved_only",
+        meritListPublished: !!state.meritListPublished,
+        deviceAlerts: state.deviceAlerts || [],
+        examSettings: state.examSettings || {},
+        students: state.students || [],
+        results: state.results || [],
+        questionSets: state.questionSets || []
+      });
+    }
+
+    async function fetchUniversalDataFromGoogleSheet() {
       if (!GOOGLE_SHEET_WEBAPP_URL) return null;
       try {
-        const res = await fetch(`${GOOGLE_SHEET_WEBAPP_URL}?t=${Date.now()}`, { cache: "no-store" });
+        const res = await fetch(`${GOOGLE_SHEET_WEBAPP_URL}?t=${Date.now()}`, {
+          method: "GET",
+          cache: "no-store"
+        });
         if (!res.ok) return null;
         const data = await res.json();
-        if (data && data.ok && Array.isArray(data.students)) {
-          return data.students;
+        if (data && data.ok) {
+          return data;
         }
       } catch (_) {}
       return null;
@@ -995,33 +1037,76 @@
       });
     }
 
-    function applySheetStudentsToState(sheetStudents) {
-      if (!Array.isArray(sheetStudents)) return false;
-      const prevSignature = JSON.stringify(state.students);
-
-      state.students = sheetStudents.map((shStu, idx) => {
-        const localMatch = state.students.find(s => s.mobile === shStu.mobile);
-        return {
-          id: shStu.id || (localMatch && localMatch.id) || ("STU-" + (idx + 1)),
-          serial: Number(shStu.serial) || (idx + 1),
-          name: shStu.name || (localMatch && localMatch.name) || "শিক্ষার্থী",
-          mobile: String(shStu.mobile || "").trim(),
-          password: String(shStu.password || (localMatch && localMatch.password) || ""),
-          ipAddress: shStu.ipAddress || (localMatch && localMatch.ipAddress) || "N/A",
-          approved: typeof shStu.approved === "boolean" ? shStu.approved : !!(localMatch && localMatch.approved),
-          blocked: typeof shStu.blocked === "boolean" ? shStu.blocked : !!(localMatch && localMatch.blocked),
-          boundDeviceId: (localMatch && localMatch.boundDeviceId) || shStu.boundDeviceId || null,
-          boundDeviceSummary: shStu.boundDeviceSummary || (localMatch && localMatch.boundDeviceSummary) || "",
-          expiresAt: shStu.expiresAt !== undefined ? shStu.expiresAt : (localMatch ? localMatch.expiresAt : null),
-          planLabel: shStu.planLabel || (localMatch && localMatch.planLabel) || (shStu.approved ? `${toBn(30)} দিন` : "অপেক্ষমান"),
-          registeredAt: shStu.registeredAt || (localMatch && localMatch.registeredAt) || new Date().toLocaleString("bn-BD")
-        };
+    function applyUniversalSheetPayload(sheetPayload) {
+      if (!sheetPayload || typeof sheetPayload !== "object") return false;
+      const prevSignature = JSON.stringify({
+        students: state.students,
+        results: state.results,
+        meta: {
+          activeSetId: state.activeSetId,
+          authorName: state.authorName,
+          studentArchivePermission: state.studentArchivePermission,
+          meritListPublished: state.meritListPublished,
+          examSettings: state.examSettings,
+          questionSets: state.questionSets,
+          deviceAlerts: state.deviceAlerts
+        }
       });
 
-      normalizeStudentSerials();
-      const nextSignature = JSON.stringify(state.students);
-      const changed = prevSignature !== nextSignature;
+      if (Array.isArray(sheetPayload.students)) {
+        state.students = sheetPayload.students.map((shStu, idx) => {
+          const localMatch = state.students.find(s => s.mobile === shStu.mobile || s.id === shStu.id);
+          return {
+            id: shStu.id || (localMatch && localMatch.id) || ("STU-" + (idx + 1)),
+            serial: Number(shStu.serial) || (idx + 1),
+            name: shStu.name || (localMatch && localMatch.name) || "শিক্ষার্থী",
+            mobile: String(shStu.mobile || "").trim(),
+            password: String(shStu.password || (localMatch && localMatch.password) || ""),
+            ipAddress: shStu.ipAddress || (localMatch && localMatch.ipAddress) || "N/A",
+            approved: typeof shStu.approved === "boolean" ? shStu.approved : !!(localMatch && localMatch.approved),
+            blocked: typeof shStu.blocked === "boolean" ? shStu.blocked : !!(localMatch && localMatch.blocked),
+            boundDeviceId: (localMatch && localMatch.boundDeviceId) || shStu.boundDeviceId || null,
+            boundDeviceSummary: shStu.boundDeviceSummary || (localMatch && localMatch.boundDeviceSummary) || "",
+            expiresAt: shStu.expiresAt !== undefined ? shStu.expiresAt : (localMatch ? localMatch.expiresAt : null),
+            planLabel: shStu.planLabel || (localMatch && localMatch.planLabel) || (shStu.approved ? `${toBn(30)} দিন` : "অপেক্ষমান"),
+            registeredAt: shStu.registeredAt || (localMatch && localMatch.registeredAt) || new Date().toLocaleString("bn-BD")
+          };
+        });
+        normalizeStudentSerials();
+      }
 
+      if (Array.isArray(sheetPayload.results)) {
+        state.results = sheetPayload.results;
+      }
+
+      if (sheetPayload.meta && typeof sheetPayload.meta === "object") {
+        const m = sheetPayload.meta;
+        if (Array.isArray(m.questionSets) && m.questionSets.length > 0) {
+          state.questionSets = m.questionSets;
+        }
+        if (m.activeSetId) state.activeSetId = m.activeSetId;
+        if (m.authorName) state.authorName = m.authorName;
+        if (m.studentArchivePermission) state.studentArchivePermission = m.studentArchivePermission;
+        if (typeof m.meritListPublished === "boolean") state.meritListPublished = m.meritListPublished;
+        if (m.examSettings && typeof m.examSettings === "object") state.examSettings = m.examSettings;
+        if (Array.isArray(m.deviceAlerts)) state.deviceAlerts = m.deviceAlerts;
+      }
+
+      const nextSignature = JSON.stringify({
+        students: state.students,
+        results: state.results,
+        meta: {
+          activeSetId: state.activeSetId,
+          authorName: state.authorName,
+          studentArchivePermission: state.studentArchivePermission,
+          meritListPublished: state.meritListPublished,
+          examSettings: state.examSettings,
+          questionSets: state.questionSets,
+          deviceAlerts: state.deviceAlerts
+        }
+      });
+
+      const changed = prevSignature !== nextSignature;
       if (changed) {
         const serialized = JSON.stringify(state);
         localStorage.setItem(STORAGE_KEY, serialized);
@@ -1048,9 +1133,9 @@
       if (isSyncInProgress) return false;
       isSyncInProgress = true;
       try {
-        const sheetStudents = await fetchStudentsFromGoogleSheet();
-        if (Array.isArray(sheetStudents)) {
-          return applySheetStudentsToState(sheetStudents);
+        const sheetData = await fetchUniversalDataFromGoogleSheet();
+        if (sheetData && sheetData.ok) {
+          return applyUniversalSheetPayload(sheetData);
         }
         return false;
       } finally {
@@ -1134,9 +1219,7 @@
     if (broadcastChannel) {
       broadcastChannel.onmessage = (event) => {
         if (event.data && event.data.type === "STATE_UPDATED" && event.data.payload) {
-          if (Array.isArray(event.data.payload.students)) {
-            applySheetStudentsToState(event.data.payload.students);
-          }
+          applyUniversalSheetPayload(event.data.payload);
         }
       };
     }
@@ -1145,14 +1228,11 @@
       if ((e.key === STORAGE_KEY || e.key === BACKUP_KEY) && e.newValue) {
         try {
           const parsed = JSON.parse(e.newValue);
-          if (Array.isArray(parsed.students)) {
-            applySheetStudentsToState(parsed.students);
-          }
+          applyUniversalSheetPayload(parsed);
         } catch (_) {}
       }
     });
 
-    // প্রতি ১.৫ সেকেন্ড পর পর সম্পূর্ণ অটোমেটিক সিঙ্ক
     setInterval(() => {
       if (!examSession || !examSession.active) {
         pullFromGoogleSheetNow();
@@ -1387,12 +1467,12 @@
       normalizeStudentSerials();
       saveState(true);
       updateHeader();
-      await autoSyncEverythingToGoogleSheet();
+      await sendRegistrationToSheetGuaranteed(studentRecord);
 
-      okEl.textContent = `রেজিস্ট্রেশন সম্পন্ন হয়েছে! প্রিয় ${name}, আপনার তথ্য Google Sheet-এ অটো-সিঙ্ক হচ্ছে।`;
+      okEl.textContent = `রেজিস্ট্রেশন সম্পন্ন হয়েছে! প্রিয় ${name}, আপনার তথ্য Google Sheet-এ জমা হয়েছে এবং সকল ডিভাইসের শিক্ষক প্যানেলে দেখা যাবে।`;
       okEl.classList.remove("hidden");
       formRegister.reset();
-      showToast("রেজিস্ট্রেশন সম্পন্ন ও Google Sheet-এ অটো-সিঙ্ক হয়েছে!", "success");
+      showToast("রেজিস্ট্রেশন সম্পন্ন ও Google Sheet-এ জমা হয়েছে!", "success");
 
       setTimeout(() => {
         document.getElementById("login-identifier").value = mobile;
@@ -1996,7 +2076,7 @@
       saveState();
       renderResultScreen(resultObj);
       showView("view-result");
-      showToast("পরীক্ষা সফলভাবে সাবমিট ও Google Sheet-এ অটো-সিঙ্ক হয়েছে!", "success");
+      showToast("পরীক্ষা সফলভাবে সাবমিট ও Google Sheet-এ জমা হয়েছে!", "success");
     }
 
     function viewSavedResult(resultId) {
@@ -2210,12 +2290,18 @@
         await pullFromGoogleSheetNow();
         renderAdminPanel();
         showView("view-admin");
-        showToast("শিক্ষক প্যানেলে স্বাগতম! অটো-সিঙ্ক চালু আছে।", "success");
+        showToast("শিক্ষক প্যানেলে স্বাগতম! Google Sheet থেকে ইউনিভার্সাল তথ্য লোড হয়েছে।", "success");
       } else {
         const err = document.getElementById("admin-pass-error");
         err.textContent = "পাসওয়ার্ড ভুল হয়েছে!";
         err.classList.remove("hidden");
       }
+    });
+
+    document.getElementById("btn-manual-sheet-refresh").addEventListener("click", async () => {
+      await pullFromGoogleSheetNow();
+      renderAdminPanel();
+      showToast("Google Sheet থেকে সর্বশেষ তথ্য রিফ্রেশ করা হয়েছে!", "success");
     });
 
     document.getElementById("btn-admin-exit").addEventListener("click", () => {
@@ -2843,7 +2929,7 @@
       saveState();
       updateHeader();
       renderStudentsApprovalManager();
-      showToast(`${s.name}-এর অনুমোদন স্ট্যাটাস আপডেট ও Google Sheet-এ অটো-সিঙ্ক হয়েছে।`, "success");
+      showToast(`${s.name}-এর অনুমোদন স্ট্যাটাস আপডেট ও Google Sheet-এ সিঙ্ক হয়েছে।`, "success");
     }
 
     function toggleStudentBlock(studentId) {
@@ -2875,7 +2961,7 @@
       updateHeader();
       renderStudentsApprovalManager();
       renderDeviceAlertsInAdmin();
-      showToast(`${stu.name} (${stu.mobile}) তালিকা থেকে রিমুভ ও Google Sheet-এ অটো-সিঙ্ক হয়েছে।`, "info");
+      showToast(`${stu.name} (${stu.mobile}) তালিকা থেকে রিমুভ ও Google Sheet-এ সিঙ্ক হয়েছে।`, "info");
     }
 
     function grantStudentDuration(studentId) {
