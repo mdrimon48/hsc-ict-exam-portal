@@ -72,15 +72,9 @@
           <h1 id="header-exam-title" class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
             HSC তথ্য ও যোগাযোগ প্রযুক্তি — অনলাইন MCQ পোর্টাল
           </h1>
-          <p class="text-xs text-slate-500 flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center gap-1.5">
-              <span id="db-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-              <span id="db-status-text">লাইভ সিঙ্ক সক্রিয়</span>
-            </span>
-            <span>•</span>
-            <span class="font-semibold text-indigo-700">মোট রেজিস্ট্রেশন: <strong id="header-reg-total">০</strong></span>
-            <span>•</span>
-            <span class="font-semibold text-emerald-700">পরীক্ষার্থী: <strong id="header-examinee-total">০</strong></span>
+          <p class="text-xs text-slate-500 flex items-center gap-1.5">
+            <span id="db-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="db-status-text">লাইভ সিঙ্ক সক্রিয়</span>
           </p>
         </div>
       </div>
@@ -113,16 +107,6 @@
     <!-- ==================== VIEW 1: STUDENT AUTH (LOGIN & REGISTRATION) ==================== -->
     <section id="view-auth" class="max-w-lg mx-auto">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <!-- Live Registration & Examinee Counter Bar -->
-        <div class="px-5 py-3 bg-indigo-50/80 border-b border-indigo-100 flex items-center justify-between text-xs">
-          <span class="font-bold text-indigo-900">
-            মোট রেজিস্ট্রেশন সিরিয়াল: <span id="auth-total-reg" class="text-indigo-700 text-sm">০</span> জন
-          </span>
-          <span class="font-bold text-emerald-800">
-            মোট পরীক্ষার্থী: <span id="auth-total-examinees" class="text-emerald-700 text-sm">০</span> জন
-          </span>
-        </div>
-
         <!-- Auth Tabs -->
         <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
           <button type="button" id="tab-btn-login" class="py-3.5 text-sm font-bold text-indigo-600 border-b-2 border-indigo-600 bg-white transition">
@@ -204,24 +188,6 @@
     <!-- ==================== VIEW 2: STUDENT DASHBOARD & EXAM LOBBY ==================== -->
     <section id="view-dashboard" class="hidden max-w-5xl mx-auto space-y-6">
       <div id="dash-access-banner" class="rounded-2xl p-4 border flex flex-wrap items-center justify-between gap-3"></div>
-
-      <!-- Summary Count Strip -->
-      <div class="grid grid-cols-2 gap-3">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
-          <div>
-            <p class="text-xs text-slate-500 font-semibold">মোট রেজিস্ট্রেশন সিরিয়াল</p>
-            <p id="dash-total-reg" class="text-2xl font-extrabold text-indigo-700 mt-0.5">০</p>
-          </div>
-          <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">রেজিস্টার্ড</span>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
-          <div>
-            <p class="text-xs text-slate-500 font-semibold">মোট পরীক্ষার্থী</p>
-            <p id="dash-total-examinees" class="text-2xl font-extrabold text-emerald-700 mt-0.5">০</p>
-          </div>
-          <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">পরীক্ষার্থী</span>
-        </div>
-      </div>
 
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="bg-gradient-to-r from-indigo-600 to-blue-600 px-6 py-6 text-white">
@@ -558,21 +524,21 @@
         </div>
       </div>
 
-      <!-- Teacher Stats Strip: Total Registrations & Total Examinees -->
+      <!-- Teacher Stats Strip (Only in Teacher Panel): Total Registrations & Total Examinees -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="bg-white rounded-2xl border border-indigo-200 p-4">
           <p class="text-xs font-bold text-indigo-600">মোট রেজিস্ট্রেশন সিরিয়াল</p>
-          <p id="admin-stat-total-reg" class="text-2xl font-extrabold text-slate-900 mt-1">০</p>
+          <p id="admin-stat-total-reg" class="text-2xl font-extrabold text-slate-900 mt-1">০ জন</p>
           <p class="text-[11px] text-slate-500 mt-0.5">অনলাইনে রেজিস্ট্রেশনকৃত মোট শিক্ষার্থী</p>
         </div>
         <div class="bg-white rounded-2xl border border-emerald-200 p-4">
-          <p class="text-xs font-bold text-emerald-700">মোট পরীক্ষার্থী (অনুমোদিত/সক্রিয়)</p>
-          <p id="admin-stat-examinees" class="text-2xl font-extrabold text-emerald-800 mt-1">০</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">পরীক্ষা দেওয়ার যোগ্য শিক্ষার্থী</p>
+          <p class="text-xs font-bold text-emerald-700">মোট পরীক্ষার্থী</p>
+          <p id="admin-stat-examinees" class="text-2xl font-extrabold text-emerald-800 mt-1">০ জন</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">অনুমোদিত ও সক্রিয় পরীক্ষার্থী</p>
         </div>
         <div class="bg-white rounded-2xl border border-amber-200 p-4">
           <p class="text-xs font-bold text-amber-700">অনুমোদনের অপেক্ষায়</p>
-          <p id="admin-stat-pending" class="text-2xl font-extrabold text-amber-800 mt-1">০</p>
+          <p id="admin-stat-pending" class="text-2xl font-extrabold text-amber-800 mt-1">০ জন</p>
           <p class="text-[11px] text-slate-500 mt-0.5">নতুন আবেদন পেন্ডিং</p>
         </div>
       </div>
@@ -915,7 +881,6 @@
     const TEACHER_ADMIN_PASSWORD = "admin123";
 
     // ==================== GOOGLE SHEET APPS SCRIPT WEB APP URL ====================
-    // এখানে আপনার Google Apps Script Web App URL বসান
     const GOOGLE_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbws7CAVIpsxdD_pwnSzGO7cj8gRmiSGIbuh68hoekARJ0obI2vXEW0SX65qAasWUiNPlg/exec";
 
     // ==================== CROSS-DEVICE AUTO SYNC ====================
@@ -1321,35 +1286,26 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    function updateTeacherPanelStats() {
+      const regCount = getTotalRegistrationCount();
+      const examineeCount = getTotalExamineeCount();
+      const pendingCount = state.students.filter(s => !s.blocked && !s.approved).length;
+
+      const admRegEl = document.getElementById("admin-stat-total-reg");
+      const admExEl = document.getElementById("admin-stat-examinees");
+      const admPenEl = document.getElementById("admin-stat-pending");
+      if (admRegEl) admRegEl.textContent = `${toBn(regCount)} জন`;
+      if (admExEl) admExEl.textContent = `${toBn(examineeCount)} জন`;
+      if (admPenEl) admPenEl.textContent = `${toBn(pendingCount)} জন`;
+    }
+
     function updateHeader() {
       const activeSet = getActiveSet();
       document.getElementById("header-exam-title").textContent = activeSet
         ? `${activeSet.title} — অনলাইন MCQ পোর্টাল`
         : "HSC তথ্য ও যোগাযোগ প্রযুক্তি — অনলাইন MCQ পোর্টাল";
 
-      const regCount = getTotalRegistrationCount();
-      const examineeCount = getTotalExamineeCount();
-      const pendingCount = state.students.filter(s => !s.blocked && !s.approved).length;
-
-      document.getElementById("header-reg-total").textContent = toBn(regCount);
-      document.getElementById("header-examinee-total").textContent = toBn(examineeCount);
-
-      const authRegEl = document.getElementById("auth-total-reg");
-      const authExEl = document.getElementById("auth-total-examinees");
-      if (authRegEl) authRegEl.textContent = toBn(regCount);
-      if (authExEl) authExEl.textContent = toBn(examineeCount);
-
-      const dashRegEl = document.getElementById("dash-total-reg");
-      const dashExEl = document.getElementById("dash-total-examinees");
-      if (dashRegEl) dashRegEl.textContent = toBn(regCount);
-      if (dashExEl) dashExEl.textContent = toBn(examineeCount);
-
-      const admRegEl = document.getElementById("admin-stat-total-reg");
-      const admExEl = document.getElementById("admin-stat-examinees");
-      const admPenEl = document.getElementById("admin-stat-pending");
-      if (admRegEl) admRegEl.textContent = toBn(regCount);
-      if (admExEl) admExEl.textContent = toBn(examineeCount);
-      if (admPenEl) admPenEl.textContent = toBn(pendingCount);
+      updateTeacherPanelStats();
 
       const pill = document.getElementById("nav-student-pill");
       if (currentStudent && (!examSession || !examSession.active)) {
@@ -1501,10 +1457,10 @@
       updateHeader();
       await sendRegistrationToGoogleSheet(studentRecord);
 
-      okEl.textContent = `রেজিস্ট্রেশন সম্পন্ন হয়েছে! সিরিয়াল নং: ${toBn(serialNo)}। প্রিয় ${name}, আপনার তথ্য Google Sheet ও শিক্ষক প্যানেলে জমা হয়েছে।`;
+      okEl.textContent = `রেজিস্ট্রেশন সম্পন্ন হয়েছে! প্রিয় ${name}, আপনার তথ্য Google Sheet ও শিক্ষক প্যানেলে জমা হয়েছে। শিক্ষক অনুমোদন দিলে পরীক্ষা দিতে পারবেন।`;
       okEl.classList.remove("hidden");
       formRegister.reset();
-      showToast(`রেজিস্ট্রেশন সম্পন্ন! সিরিয়াল: #${toBn(serialNo)}`, "success");
+      showToast("রেজিস্ট্রেশন সম্পন্ন হয়েছে!", "success");
 
       setTimeout(() => {
         document.getElementById("login-identifier").value = mobile;
@@ -1682,9 +1638,6 @@
       if (!currentStudent) return;
       currentStudent = state.students.find(s => s.id === currentStudent.id) || currentStudent;
 
-      document.getElementById("dash-total-reg").textContent = toBn(getTotalRegistrationCount());
-      document.getElementById("dash-total-examinees").textContent = toBn(getTotalExamineeCount());
-
       const access = getStudentAccessStatus(currentStudent);
       const set = getActiveSet();
       const qCount = set ? set.questions.length : 0;
@@ -1695,7 +1648,7 @@
         banner.className = "rounded-2xl p-4 border bg-emerald-50 border-emerald-200 text-emerald-950 flex flex-wrap items-center justify-between gap-3";
         banner.innerHTML = `
           <div>
-            <p class="font-bold text-sm">✓ অ্যাকাউন্ট অনুমোদিত ও সক্রিয় (সিরিয়াল #${toBn(currentStudent.serial || 1)})</p>
+            <p class="font-bold text-sm">✓ অ্যাকাউন্ট অনুমোদিত ও সক্রিয়</p>
             <p class="text-xs text-emerald-800 mt-0.5">${access.message}</p>
           </div>
           <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold">মেয়াদ: ${access.validityLabel}</span>
@@ -1704,7 +1657,7 @@
         banner.className = "rounded-2xl p-4 border bg-amber-50 border-amber-300 text-amber-950 flex flex-wrap items-center justify-between gap-3";
         banner.innerHTML = `
           <div>
-            <p class="font-bold text-sm">⚠️ অ্যাকাউন্ট অনুমোদন / রিনিউ প্রয়োজন (সিরিয়াল #${toBn(currentStudent.serial || 1)})</p>
+            <p class="font-bold text-sm">⚠️ অ্যাকাউন্ট অনুমোদন / রিনিউ প্রয়োজন</p>
             <p class="text-xs text-amber-800 mt-0.5">${access.message} অথর: <strong>${state.authorName}</strong></p>
           </div>
           <span class="px-3 py-1 rounded-full bg-amber-600 text-white text-xs font-bold">${access.validityLabel}</span>
