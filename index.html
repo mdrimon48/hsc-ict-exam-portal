@@ -16,6 +16,24 @@
       user-select: none;
       -webkit-user-select: none;
     }
+    @keyframes progressStripe {
+      0% { background-position: 1rem 0; }
+      100% { background-position: 0 0; }
+    }
+    .progress-bar-animated {
+      background-image: linear-gradient(
+        45deg,
+        rgba(255, 255, 255, 0.22) 25%,
+        transparent 25%,
+        transparent 50%,
+        rgba(255, 255, 255, 0.22) 50%,
+        rgba(255, 255, 255, 0.22) 75%,
+        transparent 75%,
+        transparent
+      );
+      background-size: 1rem 1rem;
+      animation: progressStripe 0.85s linear infinite;
+    }
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -70,7 +88,7 @@
           </h1>
           <p class="text-xs text-slate-500 flex items-center gap-1.5">
             <span id="db-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span id="db-status-text">Google Sheet ইউনিভার্সাল সিঙ্ক সক্রিয়</span>
+            <span id="db-status-text">ইউনিভার্সাল সিঙ্ক সক্রিয়</span>
           </p>
         </div>
       </div>
@@ -114,7 +132,7 @@
         <form id="form-student-login" class="p-6 sm:p-7 space-y-4">
           <div class="text-center mb-2">
             <h2 class="text-xl font-bold text-slate-900">পরীক্ষার্থী লগইন</h2>
-            <p class="text-xs text-slate-500 mt-1">মোবাইল নম্বর (০ সহ বা ০ ছাড়া যেকোনোভাবে) ও পাসওয়ার্ড দিন</p>
+            <p class="text-xs text-slate-500 mt-1">মোবাইল নম্বর ও পাসওয়ার্ড দিন</p>
           </div>
 
           <div>
@@ -129,9 +147,22 @@
               class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
           </div>
 
+          <div id="login-progress-box" class="hidden bg-indigo-50/90 border border-indigo-200 rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold text-indigo-900">
+              <span id="login-progress-step" class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 animate-ping"></span>
+                <span>লগইন প্রক্রিয়া শুরু হচ্ছে...</span>
+              </span>
+              <span id="login-progress-pct" class="font-mono text-indigo-700">০%</span>
+            </div>
+            <div class="w-full h-2.5 bg-indigo-100 rounded-full overflow-hidden">
+              <div id="login-progress-bar" class="h-full bg-indigo-600 progress-bar-animated transition-all duration-300 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+
           <p id="login-error-msg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 p-2.5 rounded-lg"></p>
 
-          <button type="submit" id="btn-submit-login" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-sm transition">
+          <button type="submit" id="btn-submit-login" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-bold text-base shadow-sm transition">
             লগইন করুন
           </button>
         </form>
@@ -139,7 +170,7 @@
         <form id="form-student-register" class="hidden p-6 sm:p-7 space-y-4">
           <div class="text-center mb-2">
             <h2 class="text-xl font-bold text-slate-900">শিক্ষার্থী রেজিস্ট্রেশন</h2>
-            <p class="text-xs text-slate-500 mt-1">রেজিস্ট্রেশন করলে নাম, নম্বর, পাসওয়ার্ড ও IP ঠিকানা সরাসরি Google Sheet-এ জমা হবে</p>
+            <p class="text-xs text-slate-500 mt-1">রেজিস্ট্রেশন করতে নাম, নম্বর, পাসওয়ার্ড দিন</p>
           </div>
 
           <div>
@@ -167,10 +198,23 @@
             </div>
           </div>
 
+          <div id="reg-progress-box" class="hidden bg-emerald-50/90 border border-emerald-200 rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold text-emerald-950">
+              <span id="reg-progress-step" class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-ping"></span>
+                <span>রেজিস্ট্রেশন প্রক্রিয়া শুরু হচ্ছে...</span>
+              </span>
+              <span id="reg-progress-pct" class="font-mono text-emerald-700">০%</span>
+            </div>
+            <div class="w-full h-2.5 bg-emerald-100 rounded-full overflow-hidden">
+              <div id="reg-progress-bar" class="h-full bg-emerald-600 progress-bar-animated transition-all duration-300 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+
           <p id="reg-error-msg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 p-2.5 rounded-lg"></p>
           <p id="reg-success-msg" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 p-3 rounded-lg"></p>
 
-          <button type="submit" id="btn-submit-register" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-sm transition">
+          <button type="submit" id="btn-submit-register" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-400 text-white font-bold text-base shadow-sm transition">
             রেজিস্ট্রেশন সম্পন্ন করুন
           </button>
         </form>
@@ -500,7 +544,7 @@
     <section id="view-admin" class="hidden space-y-6">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">ইউনিভার্সাল গুগল শিট কন্ট্রোল</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">ইউনিভার্সাল ডাটাবেজ কন্ট্রোল</span>
           <h2 class="text-2xl font-bold text-slate-900">শিক্ষক কন্ট্রোল প্যানেল</h2>
         </div>
         <div class="flex items-center gap-2">
@@ -520,7 +564,7 @@
         <div class="bg-white rounded-2xl border border-indigo-200 p-4">
           <p class="text-xs font-bold text-indigo-600">মোট রেজিস্ট্রেশন সিরিয়াল</p>
           <p id="admin-stat-total-reg" class="text-2xl font-extrabold text-slate-900 mt-1">০ জন</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">Google Sheet অনুযায়ী মোট রেজিস্ট্রেশন</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">ডাটাবেজ অনুযায়ী মোট রেজিস্ট্রেশন</p>
         </div>
         <div class="bg-white rounded-2xl border border-emerald-200 p-4">
           <p class="text-xs font-bold text-emerald-700">মোট পরীক্ষার্থী</p>
@@ -755,7 +799,7 @@
               রেজিস্ট্রেশনকৃত শিক্ষার্থী তালিকা (সিরিয়াল, নাম, নম্বর, পাসওয়ার্ড ও IP) — মোট: <span id="registered-student-count">0</span>
             </h3>
             <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
-              Google Sheet থেকে ইউনিভার্সাল সিঙ্ক হচ্ছে
+              ডাটাবেজ থেকে ইউনিভার্সাল সিঙ্ক হচ্ছে
             </span>
           </div>
           <div id="admin-registered-students-list" class="space-y-3 text-sm"></div>
@@ -871,7 +915,12 @@
     let isSyncInProgress = false;
     let syncLockWatchdog = null;
 
-    // বাংলা ডিজিট ও মোবাইল নম্বর নরমালাইজার (০ থাকুক বা না থাকুক একইভাবে ম্যাচ করবে)
+    const bnDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+    const optLabels = ["ক", "খ", "গ", "ঘ"];
+    function toBn(num) {
+      return String(num).replace(/\d/g, d => bnDigits[Number(d)]);
+    }
+
     function normalizeBnToEnDigits(str) {
       const map = { "০": "0", "১": "1", "২": "2", "৩": "3", "৪": "4", "৫": "5", "৬": "6", "৭": "7", "৮": "8", "৯": "9" };
       return String(str || "").replace(/[০-৯]/g, d => map[d]);
@@ -896,6 +945,31 @@
       if (na && nb && na === nb) return true;
       return String(a || "").trim() === String(b || "").trim();
     }
+
+    function setAuthProgress(mode, pct, stepText) {
+      const box = document.getElementById(mode === "login" ? "login-progress-box" : "reg-progress-box");
+      const bar = document.getElementById(mode === "login" ? "login-progress-bar" : "reg-progress-bar");
+      const pctEl = document.getElementById(mode === "login" ? "login-progress-pct" : "reg-progress-pct");
+      const stepEl = document.getElementById(mode === "login" ? "login-progress-step" : "reg-progress-step");
+      if (!box || !bar || !pctEl || !stepEl) return;
+
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      box.classList.remove("hidden");
+      bar.style.width = `${clamped}%`;
+      pctEl.textContent = `${toBn(clamped)}%`;
+      stepEl.innerHTML = clamped >= 100
+        ? `<span class="text-emerald-700 font-extrabold">✓</span><span>${stepText}</span>`
+        : `<span class="w-2.5 h-2.5 rounded-full ${mode === "login" ? "bg-indigo-600" : "bg-emerald-600"} animate-ping"></span><span>${stepText}</span>`;
+    }
+
+    function hideAuthProgress(mode) {
+      const box = document.getElementById(mode === "login" ? "login-progress-box" : "reg-progress-box");
+      const bar = document.getElementById(mode === "login" ? "login-progress-bar" : "reg-progress-bar");
+      if (box) box.classList.add("hidden");
+      if (bar) bar.style.width = "0%";
+    }
+
+    const waitMs = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
     const deletedStudentRegistry = new Map();
     const DELETED_GRACE_MS = 2 * 60 * 1000;
@@ -950,7 +1024,10 @@
     async function fetchClientIpAddress() {
       const devSig = getCurrentDeviceSignature();
       try {
-        const res = await fetch("https://api.ipify.org?format=json", { cache: "no-store" });
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 1600);
+        const res = await fetch("https://api.ipify.org?format=json", { cache: "no-store", signal: controller.signal });
+        clearTimeout(timeout);
         if (res.ok) {
           const data = await res.json();
           if (data && data.ip) {
@@ -1353,12 +1430,6 @@
     let examTimerInterval = null;
     let dashCountdownInterval = null;
 
-    const bnDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
-    const optLabels = ["ক", "খ", "গ", "ঘ"];
-    function toBn(num) {
-      return String(num).replace(/\d/g, d => bnDigits[Number(d)]);
-    }
-
     function showToast(msg, type = "info") {
       const container = document.getElementById("toast-container");
       const colors = {
@@ -1524,10 +1595,9 @@
 
     formRegister.addEventListener("submit", async (e) => {
       e.preventDefault();
-      await pullFromGoogleSheetNow();
-
       const errEl = document.getElementById("reg-error-msg");
       const okEl = document.getElementById("reg-success-msg");
+      const btnReg = document.getElementById("btn-submit-register");
       errEl.classList.add("hidden");
       okEl.classList.add("hidden");
 
@@ -1543,8 +1613,17 @@
         return;
       }
 
+      btnReg.disabled = true;
+      btnReg.textContent = "রেজিস্ট্রেশন প্রক্রিয়া চলছে...";
+      setAuthProgress("reg", 20, "Google Sheet থেকে পূর্বের তথ্য যাচাই হচ্ছে...");
+      await pullFromGoogleSheetNow();
+
+      setAuthProgress("reg", 45, "ডুপ্লিকেট নম্বর যাচাই ও ডিভাইস/IP শনাক্ত করা হচ্ছে...");
       const duplicateMobile = state.students.some(s => isSameMobile(s.mobile, mobile));
       if (duplicateMobile) {
+        hideAuthProgress("reg");
+        btnReg.disabled = false;
+        btnReg.textContent = "রেজিস্ট্রেশন সম্পন্ন করুন";
         errEl.textContent = "এই মোবাইল নম্বর দিয়ে ইতিমধ্যে অ্যাকাউন্ট খোলা হয়েছে। অনুগ্রহ করে লগইন করুন।";
         errEl.classList.remove("hidden");
         return;
@@ -1553,6 +1632,8 @@
       const devSig = getCurrentDeviceSignature();
       const ipAddress = await fetchClientIpAddress();
       const serialNo = state.students.length + 1;
+
+      setAuthProgress("reg", 75, "ডাটাবেজ-এ আপনার তথ্য সংরক্ষণ করা হচ্ছে...");
 
       const studentRecord = {
         serial: serialNo,
@@ -1576,44 +1657,69 @@
       updateHeader();
       await sendRegistrationToSheetGuaranteed(studentRecord);
 
-      okEl.textContent = `রেজিস্ট্রেশন সম্পন্ন হয়েছে! প্রিয় ${name}, আপনার তথ্য (${mobile}) Google Sheet-এ জমা হয়েছে।`;
+      setAuthProgress("reg", 100, "রেজিস্ট্রেশন সফলভাবে সম্পন্ন হয়েছে!");
+      await waitMs(450);
+
+      okEl.textContent = `রেজিস্ট্রেশন সম্পন্ন হয়েছে! প্রিয় ${name}, আপনার তথ্য (${mobile}) জমা হয়েছে।`;
       okEl.classList.remove("hidden");
       formRegister.reset();
+      btnReg.disabled = false;
+      btnReg.textContent = "রেজিস্ট্রেশন সম্পন্ন করুন";
       showToast("রেজিস্ট্রেশন সম্পন্ন ও Google Sheet-এ জমা হয়েছে!", "success");
 
       setTimeout(() => {
+        hideAuthProgress("reg");
         document.getElementById("login-identifier").value = mobile;
         tabLogin.click();
-      }, 1200);
+      }, 900);
     });
 
     formLogin.addEventListener("submit", async (e) => {
       e.preventDefault();
-      await pullFromGoogleSheetNow();
-
       const errEl = document.getElementById("login-error-msg");
+      const btnLogin = document.getElementById("btn-submit-login");
       errEl.classList.add("hidden");
 
       const identifier = document.getElementById("login-identifier").value.trim();
       const password = document.getElementById("login-password").value;
 
+      btnLogin.disabled = true;
+      btnLogin.textContent = "লগইন যাচাই হচ্ছে...";
+      setAuthProgress("login", 30, "লগিন হচ্ছে...");
+      await pullFromGoogleSheetNow();
+
+      setAuthProgress("login", 70, "মোবাইল নম্বর ও পাসওয়ার্ড মিলিয়ে দেখা হচ্ছে...");
+      await waitMs(220);
+
       const found = state.students.find(s => isSameMobile(s.mobile, identifier) && s.password === password);
 
       if (!found) {
-        errEl.textContent = "Google Sheet-এ এই মোবাইল নম্বর বা পাসওয়ার্ড পাওয়া যায়নি। আগে রেজিস্ট্রেশন করুন।";
+        hideAuthProgress("login");
+        btnLogin.disabled = false;
+        btnLogin.textContent = "লগইন করুন";
+        errEl.textContent = "এই মোবাইল নম্বর বা পাসওয়ার্ড পাওয়া যায়নি। আগে রেজিস্ট্রেশন করুন।";
         errEl.classList.remove("hidden");
         return;
       }
 
       if (found.blocked) {
+        hideAuthProgress("login");
+        btnLogin.disabled = false;
+        btnLogin.textContent = "লগইন করুন";
         errEl.textContent = "আপনার অ্যাকাউন্টটি ব্লক করা হয়েছে। অনুগ্রহ করে অ্যাডমিন/শিক্ষকের সাথে যোগাযোগ করুন।";
         errEl.classList.remove("hidden");
         return;
       }
 
+      setAuthProgress("login", 100, `স্বাগতম, ${found.name}! ড্যাশবোর্ড খুলছে...`);
+      await waitMs(380);
+
       currentStudent = found;
       updateHeader();
       renderDashboard();
+      hideAuthProgress("login");
+      btnLogin.disabled = false;
+      btnLogin.textContent = "লগইন করুন";
       showView("view-dashboard");
       showToast(`স্বাগতম, ${found.name}!`, "success");
     });
@@ -2439,7 +2545,7 @@
     document.getElementById("btn-manual-sheet-refresh").addEventListener("click", async () => {
       await pullFromGoogleSheetNow();
       renderAdminPanel();
-      showToast("Google Sheet থেকে সর্বশেষ তথ্য রিফ্রেশ করা হয়েছে!", "success");
+      showToast("ডাটাবেজ থেকে সর্বশেষ তথ্য রিফ্রেশ করা হয়েছে!", "success");
     });
 
     document.getElementById("btn-admin-exit").addEventListener("click", () => {
@@ -2984,7 +3090,7 @@
       document.getElementById("registered-student-count").textContent = toBn(state.students.length);
 
       if (state.students.length === 0) {
-        stuEl.innerHTML = `<p class="text-slate-400 text-center py-6">Google Sheet-এ এখনো কোনো শিক্ষার্থী রেজিস্ট্রেশন করেনি।</p>`;
+        stuEl.innerHTML = `<p class="text-slate-400 text-center py-6">এখনো কোনো শিক্ষার্থী রেজিস্ট্রেশন করেনি।</p>`;
         return;
       }
 
@@ -3062,7 +3168,7 @@
       saveState();
       updateHeader();
       renderStudentsApprovalManager();
-      showToast(`${s.name}-এর অনুমোদন স্ট্যাটাস আপডেট ও Google Sheet-এ সিঙ্ক হয়েছে।`, "success");
+      showToast(`${s.name}-এর অনুমোদন স্ট্যাটাস আপডেট ও ডাটাবেজে-এ জমা হয়েছে।`, "success");
     }
 
     function toggleStudentBlock(studentId) {
@@ -3081,7 +3187,7 @@
       const stu = state.students.find(item => item.id === studentId);
       if (!stu) return;
 
-      const ok = confirm(`আপনি কি নিশ্চিতভাবে "${stu.name} (${stu.mobile})"-কে তালিকা ও Google Sheet থেকে Remove করতে চান?`);
+      const ok = confirm(`আপনি কি নিশ্চিতভাবে "${stu.name} (${stu.mobile})"-কে তালিকা ও ডাটাবেজ থেকে Remove করতে চান?`);
       if (!ok) return;
 
       const targetCopy = { id: stu.id, mobile: stu.mobile, name: stu.name };
@@ -3098,10 +3204,10 @@
       updateHeader();
       renderStudentsApprovalManager();
       renderDeviceAlertsInAdmin();
-      showToast(`${targetCopy.name} (${targetCopy.mobile}) তালিকা ও Google Sheet থেকে রিমুভ হচ্ছে...`, "info");
+      showToast(`${targetCopy.name} (${targetCopy.mobile}) তালিকা ও ডাটাবেজ থেকে রিমুভ হচ্ছে...`, "info");
 
       await deleteStudentFromGoogleSheetGuaranteed(targetCopy);
-      showToast(`${targetCopy.name} (${targetCopy.mobile}) Google Sheet থেকে রিমুভ সম্পন্ন হয়েছে!`, "success");
+      showToast(`${targetCopy.name} (${targetCopy.mobile}) ডাটাবেজ থেকে রিমুভ সম্পন্ন হয়েছে!`, "success");
     }
 
     function grantStudentDuration(studentId) {
