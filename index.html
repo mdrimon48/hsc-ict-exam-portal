@@ -72,9 +72,15 @@
           <h1 id="header-exam-title" class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
             HSC তথ্য ও যোগাযোগ প্রযুক্তি — অনলাইন MCQ পোর্টাল
           </h1>
-          <p class="text-xs text-slate-500 flex items-center gap-1.5">
-            <span id="db-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span id="db-status-text">লাইভ সিঙ্ক সক্রিয়</span>
+          <p class="text-xs text-slate-500 flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5">
+              <span id="db-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span id="db-status-text">লাইভ সিঙ্ক সক্রিয়</span>
+            </span>
+            <span>•</span>
+            <span class="font-semibold text-indigo-700">মোট রেজিস্ট্রেশন: <strong id="header-reg-total">০</strong></span>
+            <span>•</span>
+            <span class="font-semibold text-emerald-700">পরীক্ষার্থী: <strong id="header-examinee-total">০</strong></span>
           </p>
         </div>
       </div>
@@ -104,9 +110,19 @@
   <!-- Main Content Container -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
 
-    <!-- ==================== VIEW 1: STUDENT AUTH (LOGIN & REGISTRATION WITHOUT PAYMENT ID) ==================== -->
+    <!-- ==================== VIEW 1: STUDENT AUTH (LOGIN & REGISTRATION) ==================== -->
     <section id="view-auth" class="max-w-lg mx-auto">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <!-- Live Registration & Examinee Counter Bar -->
+        <div class="px-5 py-3 bg-indigo-50/80 border-b border-indigo-100 flex items-center justify-between text-xs">
+          <span class="font-bold text-indigo-900">
+            মোট রেজিস্ট্রেশন সিরিয়াল: <span id="auth-total-reg" class="text-indigo-700 text-sm">০</span> জন
+          </span>
+          <span class="font-bold text-emerald-800">
+            মোট পরীক্ষার্থী: <span id="auth-total-examinees" class="text-emerald-700 text-sm">০</span> জন
+          </span>
+        </div>
+
         <!-- Auth Tabs -->
         <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
           <button type="button" id="tab-btn-login" class="py-3.5 text-sm font-bold text-indigo-600 border-b-2 border-indigo-600 bg-white transition">
@@ -121,7 +137,7 @@
         <form id="form-student-login" class="p-6 sm:p-7 space-y-4">
           <div class="text-center mb-2">
             <h2 class="text-xl font-bold text-slate-900">পরীক্ষার্থী লগইন</h2>
-            <p class="text-xs text-slate-500 mt-1">আপনার রেজিস্ট্রেশনকৃত মোবাইল নম্বর ও পাসওয়ার্ড দিন (একটি মোবাইলেই সীমাবদ্ধ)</p>
+            <p class="text-xs text-slate-500 mt-1">আপনার রেজিস্ট্রেশনকৃত মোবাইল নম্বর ও পাসওয়ার্ড দিন (Google Sheet থেকে যাচাই হবে)</p>
           </div>
 
           <div>
@@ -143,11 +159,11 @@
           </button>
         </form>
 
-        <!-- Registration Form (No Payment ID Field) -->
+        <!-- Registration Form -->
         <form id="form-student-register" class="hidden p-6 sm:p-7 space-y-4">
           <div class="text-center mb-2">
             <h2 class="text-xl font-bold text-slate-900">শিক্ষার্থী রেজিস্ট্রেশন</h2>
-            <p class="text-xs text-slate-500 mt-1">রেজিস্ট্রেশন করলে সাথে সাথে শিক্ষক প্যানেলে চলে যাবে; শিক্ষক অনুমোদন দিলে পরীক্ষা দিতে পারবেন</p>
+            <p class="text-xs text-slate-500 mt-1">রেজিস্ট্রেশন করলে নাম, নম্বর, পাসওয়ার্ড ও IP ঠিকানা Google Sheet ও শিক্ষক প্যানেলে জমা হবে</p>
           </div>
 
           <div>
@@ -188,6 +204,24 @@
     <!-- ==================== VIEW 2: STUDENT DASHBOARD & EXAM LOBBY ==================== -->
     <section id="view-dashboard" class="hidden max-w-5xl mx-auto space-y-6">
       <div id="dash-access-banner" class="rounded-2xl p-4 border flex flex-wrap items-center justify-between gap-3"></div>
+
+      <!-- Summary Count Strip -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-slate-500 font-semibold">মোট রেজিস্ট্রেশন সিরিয়াল</p>
+            <p id="dash-total-reg" class="text-2xl font-extrabold text-indigo-700 mt-0.5">০</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">রেজিস্টার্ড</span>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-slate-500 font-semibold">মোট পরীক্ষার্থী</p>
+            <p id="dash-total-examinees" class="text-2xl font-extrabold text-emerald-700 mt-0.5">০</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">পরীক্ষার্থী</span>
+        </div>
+      </div>
 
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="bg-gradient-to-r from-indigo-600 to-blue-600 px-6 py-6 text-white">
@@ -501,9 +535,6 @@
               <button type="button" id="btn-alt-print-popup" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
                 বিকল্প ১: নতুন উইন্ডোতে PDF প্রিন্ট
               </button>
-              <button type="button" id="btn-alt-download-html" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-                বিকল্প ২: অফলাইন রিপোর্ট ফাইল ডাউনলোড
-              </button>
             </div>
           </div>
         </div>
@@ -524,6 +555,25 @@
           <button type="button" id="btn-admin-exit" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition">
             পোর্টাল ভিউতে ফিরুন
           </button>
+        </div>
+      </div>
+
+      <!-- Teacher Stats Strip: Total Registrations & Total Examinees -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-indigo-200 p-4">
+          <p class="text-xs font-bold text-indigo-600">মোট রেজিস্ট্রেশন সিরিয়াল</p>
+          <p id="admin-stat-total-reg" class="text-2xl font-extrabold text-slate-900 mt-1">০</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">অনলাইনে রেজিস্ট্রেশনকৃত মোট শিক্ষার্থী</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-emerald-200 p-4">
+          <p class="text-xs font-bold text-emerald-700">মোট পরীক্ষার্থী (অনুমোদিত/সক্রিয়)</p>
+          <p id="admin-stat-examinees" class="text-2xl font-extrabold text-emerald-800 mt-1">০</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">পরীক্ষা দেওয়ার যোগ্য শিক্ষার্থী</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-amber-200 p-4">
+          <p class="text-xs font-bold text-amber-700">অনুমোদনের অপেক্ষায়</p>
+          <p id="admin-stat-pending" class="text-2xl font-extrabold text-amber-800 mt-1">০</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">নতুন আবেদন পেন্ডিং</p>
         </div>
       </div>
 
@@ -549,7 +599,7 @@
           প্রশ্ন আর্কাইভ ও বাল্ক অটো-পার্সার
         </button>
         <button type="button" data-admin-tab="students" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
-          রেজিস্ট্রেশনকৃত শিক্ষার্থী তালিকা, ডিভাইস লক, অনুমোদন ও মেয়াদ/রিনিউ (১)
+          রেজিস্ট্রেশন সিরিয়াল, IP লগ, অনুমোদন ও মেয়াদ/রিনিউ
         </button>
         <button type="button" data-admin-tab="results" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
           পরীক্ষার ফলাফল ও মেরিট লিস্ট
@@ -558,7 +608,6 @@
 
       <!-- TAB 1: QUESTION ARCHIVE, SINGLE ADD & BULK SMART PARSER -->
       <div id="admin-tab-archive" class="space-y-6">
-        <!-- Exam Schedule & Settings Bar -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
           <h3 class="text-base font-bold text-slate-900">বর্তমান পরীক্ষার সময় ও নিয়ন্ত্রণ সেটিংস</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -725,10 +774,10 @@
       <!-- TAB 2: STUDENT APPROVAL, DURATION / RENEWAL & AUTHOR SETTINGS -->
       <div id="admin-tab-students" class="hidden space-y-6">
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-          <h3 class="text-base font-bold text-slate-900">অথর / শিক্ষক তথ্য ও শিক্ষার্থী আর্কাইভ অনুমতি</h3>
+          <h3 class="text-base font-bold text-slate-900">অথর / শিক্ষক তথ্য, Google Sheet লিঙ্ক ও আর্কাইভ অনুমতি</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">অথর / শিক্ষকের নাম (অনুমোদন ছাড়া শুরু করলে এই নামসহ ওয়ার্নিং দেখাবে)</label>
+              <label class="block text-xs font-bold text-slate-600 mb-1">অথর / শিক্ষকের নাম</label>
               <input type="text" id="admin-author-name" placeholder="যেমন: মো. রিমন মিয়া (ICT শিক্ষক)"
                 class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
             </div>
@@ -748,10 +797,13 @@
         </div>
 
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-base font-bold text-slate-900">
-              রেজিস্ট্রেশনকৃত শিক্ষার্থী তালিকা, ডিভাইস লক, অনুমোদন ও মেয়াদ/রিনিউ (১) (<span id="registered-student-count">0</span>)
+              রেজিস্ট্রেশনকৃত শিক্ষার্থী তালিকা (সিরিয়াল, নাম, নম্বর, পাসওয়ার্ড ও IP) — মোট: <span id="registered-student-count">0</span>
             </h3>
+            <button type="button" id="btn-push-all-to-sheet" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+              সব তথ্য Google Sheet-এ সিঙ্ক করুন
+            </button>
           </div>
           <div id="admin-registered-students-list" class="space-y-3 text-sm"></div>
         </div>
@@ -862,11 +914,15 @@
     // ==================== শিক্ষক / অ্যাডমিন পাসওয়ার্ড ====================
     const TEACHER_ADMIN_PASSWORD = "admin123";
 
+    // ==================== GOOGLE SHEET APPS SCRIPT WEB APP URL ====================
+    // এখানে আপনার Google Apps Script Web App URL বসান
+    const GOOGLE_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbws7CAVIpsxdD_pwnSzGO7cj8gRmiSGIbuh68hoekARJ0obI2vXEW0SX65qAasWUiNPlg/exec";
+
     // ==================== CROSS-DEVICE AUTO SYNC ====================
     const SYNC_ROOM = "hsc-ict-rimon-portal-2026";
     const CLOUD_ENDPOINT = `https://kvdb.io/api/v1/buckets/hsc_ict_exam_hub/keys/${encodeURIComponent(SYNC_ROOM)}`;
 
-    // ==================== DEVICE / IP FINGERPRINT TRACKER ====================
+    // ==================== DEVICE & IP TRACKER ====================
     const DEVICE_ID_KEY = "hsc_ict_bound_device_id_v1";
 
     function getCurrentDeviceSignature() {
@@ -879,12 +935,75 @@
       const lang = navigator.language || "bn";
       const screenRes = `${window.screen.width}x${window.screen.height}`;
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Dhaka";
-      const ipTraceTag = `NET-${btoa(`${screenRes}|${tz}|${lang}`).replace(/[^A-Z0-9]/gi, "").slice(0, 8).toUpperCase()}`;
+      const ipTraceTag = `LOCAL-IP-${btoa(`${screenRes}|${tz}|${lang}`).replace(/[^A-Z0-9]/gi, "").slice(0, 8).toUpperCase()}`;
       return {
         deviceId: devId,
         ipTrace: ipTraceTag,
-        summary: `${devId} • ${platform} • ${screenRes} • IP-Ref: ${ipTraceTag}`
+        summary: `${devId} • ${platform} • ${screenRes}`
       };
+    }
+
+    async function fetchClientIpAddress() {
+      const devSig = getCurrentDeviceSignature();
+      try {
+        const res = await fetch("https://api.ipify.org?format=json", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ip) {
+            return String(data.ip);
+          }
+        }
+      } catch (_) {}
+      return devSig.ipTrace;
+    }
+
+    async function sendRegistrationToGoogleSheet(studentRecord) {
+      if (!GOOGLE_SHEET_WEBAPP_URL) return false;
+      try {
+        await fetch(GOOGLE_SHEET_WEBAPP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "register",
+            ...studentRecord
+          })
+        });
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function syncAllStudentsToGoogleSheet(studentsList) {
+      if (!GOOGLE_SHEET_WEBAPP_URL) return false;
+      try {
+        await fetch(GOOGLE_SHEET_WEBAPP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "sync_students",
+            students: studentsList
+          })
+        });
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function fetchStudentsFromGoogleSheet() {
+      if (!GOOGLE_SHEET_WEBAPP_URL) return null;
+      try {
+        const res = await fetch(`${GOOGLE_SHEET_WEBAPP_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.students)) {
+          return data.students;
+        }
+      } catch (_) {}
+      return null;
     }
 
     // ==================== PERMANENT DATA STORE & SEED ====================
@@ -935,6 +1054,14 @@
       ]
     };
 
+    function normalizeStudentSerials() {
+      state.students.forEach((s, idx) => {
+        if (!s.serial) {
+          s.serial = idx + 1;
+        }
+      });
+    }
+
     function mergeRemoteState(remoteData) {
       if (!remoteData || typeof remoteData !== "object") return false;
       const remoteTs = Number(remoteData.updatedAt) || 0;
@@ -957,6 +1084,7 @@
           : state.questionSets
       };
 
+      normalizeStudentSerials();
       const serialized = JSON.stringify(state);
       localStorage.setItem(STORAGE_KEY, serialized);
       localStorage.setItem(BACKUP_KEY, serialized);
@@ -986,18 +1114,58 @@
     }
 
     async function pullStateFromCloud(showNotice = false) {
+      let changed = false;
       try {
         const res = await fetch(CLOUD_ENDPOINT, { cache: "no-store" });
-        if (!res.ok) return;
-        const text = await res.text();
-        if (!text) return;
-        const remote = JSON.parse(text);
-        const changed = mergeRemoteState(remote);
-        if (showNotice) {
-          showToast(changed ? "নতুন ডেটা অটো-সিঙ্ক হয়েছে!" : "সর্বশেষ ডেটা আপডেট আছে।", "info");
+        if (res.ok) {
+          const text = await res.text();
+          if (text) {
+            const remote = JSON.parse(text);
+            if (mergeRemoteState(remote)) changed = true;
+          }
         }
-      } catch (e) {
-        if (showNotice) showToast("লোকাল স্টোরেজ আপডেট করা হয়েছে।", "info");
+      } catch (_) {}
+
+      const sheetStudents = await fetchStudentsFromGoogleSheet();
+      if (Array.isArray(sheetStudents) && sheetStudents.length > 0) {
+        sheetStudents.forEach((shStu, idx) => {
+          const existing = state.students.find(s => s.mobile === shStu.mobile);
+          if (!existing) {
+            state.students.push({
+              id: shStu.id || ("STU-" + (idx + 1)),
+              serial: shStu.serial || (state.students.length + 1),
+              name: shStu.name,
+              mobile: shStu.mobile,
+              password: shStu.password,
+              ipAddress: shStu.ipAddress || "N/A",
+              approved: !!shStu.approved,
+              blocked: !!shStu.blocked,
+              boundDeviceId: null,
+              boundDeviceSummary: shStu.boundDeviceSummary || "",
+              expiresAt: shStu.approved ? (Date.now() + 30 * 24 * 60 * 60 * 1000) : null,
+              planLabel: shStu.approved ? `${toBn(30)} দিন` : "অপেক্ষমান",
+              registeredAt: shStu.registeredAt || new Date().toLocaleString("bn-BD")
+            });
+            changed = true;
+          } else {
+            existing.name = shStu.name || existing.name;
+            existing.password = shStu.password || existing.password;
+            if (shStu.ipAddress) existing.ipAddress = shStu.ipAddress;
+            if (typeof shStu.approved === "boolean") existing.approved = shStu.approved;
+            if (typeof shStu.blocked === "boolean") existing.blocked = shStu.blocked;
+          }
+        });
+        normalizeStudentSerials();
+        if (changed) {
+          const serialized = JSON.stringify(state);
+          localStorage.setItem(STORAGE_KEY, serialized);
+          localStorage.setItem(BACKUP_KEY, serialized);
+          updateHeader();
+        }
+      }
+
+      if (showNotice) {
+        showToast(changed ? "নতুন ডেটা অটো-সিঙ্ক হয়েছে!" : "সর্বশেষ ডেটা আপডেট আছে।", "info");
       }
     }
 
@@ -1032,6 +1200,10 @@
         if (!Array.isArray(parsed.students)) {
           parsed.students = [];
         }
+        parsed.students.forEach((s, idx) => {
+          if (!s.serial) s.serial = idx + 1;
+          if (!s.ipAddress) s.ipAddress = "N/A";
+        });
         if (!Array.isArray(parsed.results)) {
           parsed.results = [];
         }
@@ -1053,6 +1225,7 @@
       if (!Array.isArray(state.questionSets) || state.questionSets.length === 0) {
         state.questionSets = structuredClone(defaultData.questionSets);
       }
+      normalizeStudentSerials();
       state.updatedAt = Date.now();
       const serialized = JSON.stringify(state);
       localStorage.setItem(STORAGE_KEY, serialized);
@@ -1122,6 +1295,14 @@
       }, 3400);
     }
 
+    function getTotalRegistrationCount() {
+      return state.students.length;
+    }
+
+    function getTotalExamineeCount() {
+      return state.students.filter(s => !s.blocked && getStudentAccessStatus(s).allowed).length;
+    }
+
     function updateAdminAlertBadge() {
       const badge = document.getElementById("admin-alert-badge");
       const activeAlerts = (state.deviceAlerts || []).filter(a => !a.resolved);
@@ -1145,6 +1326,30 @@
       document.getElementById("header-exam-title").textContent = activeSet
         ? `${activeSet.title} — অনলাইন MCQ পোর্টাল`
         : "HSC তথ্য ও যোগাযোগ প্রযুক্তি — অনলাইন MCQ পোর্টাল";
+
+      const regCount = getTotalRegistrationCount();
+      const examineeCount = getTotalExamineeCount();
+      const pendingCount = state.students.filter(s => !s.blocked && !s.approved).length;
+
+      document.getElementById("header-reg-total").textContent = toBn(regCount);
+      document.getElementById("header-examinee-total").textContent = toBn(examineeCount);
+
+      const authRegEl = document.getElementById("auth-total-reg");
+      const authExEl = document.getElementById("auth-total-examinees");
+      if (authRegEl) authRegEl.textContent = toBn(regCount);
+      if (authExEl) authExEl.textContent = toBn(examineeCount);
+
+      const dashRegEl = document.getElementById("dash-total-reg");
+      const dashExEl = document.getElementById("dash-total-examinees");
+      if (dashRegEl) dashRegEl.textContent = toBn(regCount);
+      if (dashExEl) dashExEl.textContent = toBn(examineeCount);
+
+      const admRegEl = document.getElementById("admin-stat-total-reg");
+      const admExEl = document.getElementById("admin-stat-examinees");
+      const admPenEl = document.getElementById("admin-stat-pending");
+      if (admRegEl) admRegEl.textContent = toBn(regCount);
+      if (admExEl) admExEl.textContent = toBn(examineeCount);
+      if (admPenEl) admPenEl.textContent = toBn(pendingCount);
 
       const pill = document.getElementById("nav-student-pill");
       if (currentStudent && (!examSession || !examSession.active)) {
@@ -1272,11 +1477,16 @@
       }
 
       const devSig = getCurrentDeviceSignature();
+      const ipAddress = await fetchClientIpAddress();
+      const serialNo = state.students.length + 1;
+
       const studentRecord = {
+        serial: serialNo,
         id: "STU-" + Date.now().toString().slice(-6),
         name,
         mobile,
         password,
+        ipAddress,
         approved: false,
         blocked: false,
         boundDeviceId: devSig.deviceId,
@@ -1288,11 +1498,13 @@
 
       state.students.push(studentRecord);
       saveState();
+      updateHeader();
+      await sendRegistrationToGoogleSheet(studentRecord);
 
-      okEl.textContent = `রেজিস্ট্রেশন সম্পন্ন হয়েছে! প্রিয় ${name}, আপনার আবেদন স্বয়ংক্রিয়ভাবে শিক্ষক প্যানেলে পাঠানো হয়েছে। শিক্ষক অনুমোদন দিলে পরীক্ষা দিতে পারবেন।`;
+      okEl.textContent = `রেজিস্ট্রেশন সম্পন্ন হয়েছে! সিরিয়াল নং: ${toBn(serialNo)}। প্রিয় ${name}, আপনার তথ্য Google Sheet ও শিক্ষক প্যানেলে জমা হয়েছে।`;
       okEl.classList.remove("hidden");
       formRegister.reset();
-      showToast("রেজিস্ট্রেশন সম্পন্ন হয়েছে এবং শিক্ষক প্যানেলে চলে গেছে!", "success");
+      showToast(`রেজিস্ট্রেশন সম্পন্ন! সিরিয়াল: #${toBn(serialNo)}`, "success");
 
       setTimeout(() => {
         document.getElementById("login-identifier").value = mobile;
@@ -1330,13 +1542,14 @@
         found.boundDeviceSummary = devSig.summary;
         saveState();
       } else if (found.boundDeviceId !== devSig.deviceId) {
+        const attemptIp = await fetchClientIpAddress();
         state.deviceAlerts.unshift({
           id: "ALT-" + Date.now(),
           studentId: found.id,
           studentName: found.name,
           mobile: found.mobile,
-          attemptedDevice: devSig.summary,
-          boundDevice: found.boundDeviceSummary || found.boundDeviceId,
+          attemptedDevice: `${devSig.summary} • IP: ${attemptIp}`,
+          boundDevice: `${found.boundDeviceSummary || found.boundDeviceId} • IP: ${found.ipAddress || "N/A"}`,
           time: new Date().toLocaleString("bn-BD"),
           resolved: false
         });
@@ -1449,9 +1662,28 @@
       bodyEl.innerHTML = renderMeritTableHtml(ranked);
     }
 
+    function deleteStudentPastResult(resultId) {
+      if (!currentStudent) return;
+      const target = state.results.find(r => r.id === resultId && r.studentId === currentStudent.id);
+      if (!target) return;
+      const ok = confirm(`আপনি কি "${target.examTitle}"-এর এই ফলাফলটি রিমুভ করতে চান?`);
+      if (!ok) return;
+
+      state.results = state.results.filter(r => r.id !== resultId);
+      saveState();
+      renderDashboard();
+      if (!document.getElementById("view-admin").classList.contains("hidden")) {
+        renderAdminResults();
+      }
+      showToast("পূর্ববর্তী ফলাফল রিমুভ করা হয়েছে।", "info");
+    }
+
     function renderDashboard() {
       if (!currentStudent) return;
       currentStudent = state.students.find(s => s.id === currentStudent.id) || currentStudent;
+
+      document.getElementById("dash-total-reg").textContent = toBn(getTotalRegistrationCount());
+      document.getElementById("dash-total-examinees").textContent = toBn(getTotalExamineeCount());
 
       const access = getStudentAccessStatus(currentStudent);
       const set = getActiveSet();
@@ -1463,7 +1695,7 @@
         banner.className = "rounded-2xl p-4 border bg-emerald-50 border-emerald-200 text-emerald-950 flex flex-wrap items-center justify-between gap-3";
         banner.innerHTML = `
           <div>
-            <p class="font-bold text-sm">✓ অ্যাকাউন্ট অনুমোদিত ও সক্রিয়</p>
+            <p class="font-bold text-sm">✓ অ্যাকাউন্ট অনুমোদিত ও সক্রিয় (সিরিয়াল #${toBn(currentStudent.serial || 1)})</p>
             <p class="text-xs text-emerald-800 mt-0.5">${access.message}</p>
           </div>
           <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold">মেয়াদ: ${access.validityLabel}</span>
@@ -1472,7 +1704,7 @@
         banner.className = "rounded-2xl p-4 border bg-amber-50 border-amber-300 text-amber-950 flex flex-wrap items-center justify-between gap-3";
         banner.innerHTML = `
           <div>
-            <p class="font-bold text-sm">⚠️ অ্যাকাউন্ট অনুমোদন / রিনিউ প্রয়োজন</p>
+            <p class="font-bold text-sm">⚠️ অ্যাকাউন্ট অনুমোদন / রিনিউ প্রয়োজন (সিরিয়াল #${toBn(currentStudent.serial || 1)})</p>
             <p class="text-xs text-amber-800 mt-0.5">${access.message} অথর: <strong>${state.authorName}</strong></p>
           </div>
           <span class="px-3 py-1 rounded-full bg-amber-600 text-white text-xs font-bold">${access.validityLabel}</span>
@@ -1545,14 +1777,17 @@
               <p class="font-bold text-slate-900">${r.examTitle}</p>
               <p class="text-xs text-slate-500">${r.date}</p>
             </div>
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-2">
               ${r.disqualified
                 ? `<span class="px-3 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-xs">বাতিল (Disqualified)</span>`
-                : `<span class="font-bold text-indigo-700">${toBn(r.score)} / ${toBn(r.total)}</span>
+                : `<span class="font-bold text-indigo-700 mr-1">${toBn(r.score)} / ${toBn(r.total)}</span>
                    <button type="button" onclick="viewSavedResult('${r.id}')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-800">
                      ফলাফল ও PDF দেখুন
                    </button>`
               }
+              <button type="button" onclick="deleteStudentPastResult('${r.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-bold transition">
+                রিমুভ
+              </button>
             </div>
           </div>
         `).join("");
@@ -2066,28 +2301,13 @@
       if (!currentRenderedResult) return;
       const w = window.open("", "_blank");
       if (!w) {
-        showToast("পপ-আপ ব্লক করা থাকতে পারে। বিকল্প ২ ব্যবহার করুন।", "warn");
+        showToast("পপ-আপ ব্লক করা থাকতে পারে।", "warn");
         return;
       }
       w.document.write(buildStandaloneResultHtml(currentRenderedResult));
       w.document.close();
       w.focus();
       setTimeout(() => w.print(), 350);
-    });
-
-    document.getElementById("btn-alt-download-html").addEventListener("click", () => {
-      if (!currentRenderedResult) return;
-      const htmlContent = buildStandaloneResultHtml(currentRenderedResult);
-      const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `Result_${currentRenderedResult.studentMobile}_${Date.now()}.html`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast("রিপোর্ট ফাইল ডাউনলোড হয়েছে! ফাইলটি খুলে Ctrl+P দিয়ে PDF সেভ করতে পারবেন।", "success");
     });
 
     document.getElementById("btn-result-back-dash").addEventListener("click", () => {
@@ -2130,7 +2350,7 @@
         await pullStateFromCloud(false);
         renderAdminPanel();
         showView("view-admin");
-        showToast("শিক্ষক প্যানেলে স্বাগতম! সব রেজিস্ট্রেশন সিঙ্ক করা হয়েছে।", "success");
+        showToast("শিক্ষক প্যানেলে স্বাগতম! সব রেজিস্ট্রেশন ও IP তথ্য সিঙ্ক করা হয়েছে।", "success");
       } else {
         const err = document.getElementById("admin-pass-error");
         err.textContent = "পাসওয়ার্ড ভুল হয়েছে!";
@@ -2142,6 +2362,15 @@
       await pushStateToCloud();
       await pullStateFromCloud(true);
       renderAdminPanel();
+    });
+
+    document.getElementById("btn-push-all-to-sheet").addEventListener("click", async () => {
+      const ok = await syncAllStudentsToGoogleSheet(state.students);
+      if (ok) {
+        showToast("সকল শিক্ষার্থীর তথ্য Google Sheet-এ পাঠানো হয়েছে!", "success");
+      } else {
+        showToast("GOOGLE_SHEET_WEBAPP_URL সেট করা নেই বা সংযোগ পাওয়া যায়নি।", "warn");
+      }
     });
 
     document.getElementById("btn-admin-exit").addEventListener("click", () => {
@@ -2190,7 +2419,7 @@
                 মোবাইল: <span class="underline">${al.mobile}</span> (${al.studentName || "অজানা"}) — অন্য ডিভাইস থেকে লগইন চেষ্টা!
               </p>
               <p class="text-[11px] text-slate-600">
-                চেষ্টাকৃত ডিভাইস/IP ট্রেস: <strong>${al.attemptedDevice}</strong> • মূল লকড ডিভাইস: <strong>${al.boundDevice}</strong> • সময়: ${al.time}
+                চেষ্টাকৃত ডিভাইস/IP: <strong>${al.attemptedDevice}</strong> • মূল লকড ডিভাইস/IP: <strong>${al.boundDevice}</strong> • সময়: ${al.time}
               </p>
             </div>
             <div class="flex items-center gap-2">
@@ -2217,6 +2446,7 @@
       stu.blocked = !stu.blocked;
       if (stu.blocked) stu.approved = false;
       saveState();
+      updateHeader();
       renderDeviceAlertsInAdmin();
       renderStudentsApprovalManager();
       showToast(`${stu.name} (${stu.mobile}) ${stu.blocked ? "ব্লক করা হয়েছে" : "আনব্লক করা হয়েছে"}!`, stu.blocked ? "error" : "success");
@@ -2238,6 +2468,7 @@
       document.getElementById("admin-author-name").value = state.authorName || "";
       document.getElementById("admin-archive-permission").value = state.studentArchivePermission || "approved_only";
 
+      updateHeader();
       renderDeviceAlertsInAdmin();
       renderArchiveSets();
       renderSelectedSetEditor();
@@ -2693,18 +2924,24 @@
         return;
       }
 
-      stuEl.innerHTML = state.students.slice().reverse().map(s => {
+      stuEl.innerHTML = state.students.slice().reverse().map((s, revIdx) => {
+        const serialNum = s.serial || (state.students.length - revIdx);
         const access = getStudentAccessStatus(s);
         return `
           <div class="p-4 rounded-xl border ${s.blocked ? "border-rose-300 bg-rose-50/50" : "border-slate-200 bg-slate-50/70"} space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p class="font-bold text-slate-900 text-base">${s.name} <span class="text-xs font-normal text-slate-500">(${s.mobile})</span></p>
-                <p class="text-xs text-slate-500">
-                  রেজিস্ট্রেশন: ${s.registeredAt} • স্ট্যাটাস: <strong class="${access.allowed ? "text-emerald-700" : "text-rose-700"}">${access.validityLabel}</strong>
+                <p class="font-bold text-slate-900 text-base">
+                  <span class="inline-block px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-xs font-extrabold mr-1.5">সিরিয়াল #${toBn(serialNum)}</span>
+                  ${s.name} <span class="text-xs font-normal text-slate-600">(${s.mobile})</span>
+                </p>
+                <p class="text-xs text-slate-700 mt-1">
+                  পাসওয়ার্ড: <strong class="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200">${s.password}</strong> •
+                  IP অ্যাড্রেস: <strong class="font-mono text-indigo-700">${s.ipAddress || "N/A"}</strong> •
+                  স্ট্যাটাস: <strong class="${access.allowed ? "text-emerald-700" : "text-rose-700"}">${access.validityLabel}</strong>
                 </p>
                 <p class="text-[11px] text-slate-500 mt-0.5">
-                  লকড ডিভাইস: <strong class="font-mono text-slate-700">${s.boundDeviceId || "অনির্ধারিত"}</strong> (${s.boundDeviceSummary || ""})
+                  রেজিস্ট্রেশন: ${s.registeredAt} • ডিভাইস: <strong class="font-mono text-slate-700">${s.boundDeviceId || "অনির্ধারিত"}</strong> (${s.boundDeviceSummary || ""})
                 </p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
@@ -2759,7 +2996,9 @@
         }
       }
       saveState();
+      updateHeader();
       renderStudentsApprovalManager();
+      syncAllStudentsToGoogleSheet(state.students);
       showToast(`${s.name}-এর অনুমোদন স্ট্যাটাস আপডেট করা হয়েছে।`, "success");
     }
 
@@ -2769,8 +3008,10 @@
       s.blocked = !s.blocked;
       if (s.blocked) s.approved = false;
       saveState();
+      updateHeader();
       renderStudentsApprovalManager();
       renderDeviceAlertsInAdmin();
+      syncAllStudentsToGoogleSheet(state.students);
       showToast(`${s.name} ${s.blocked ? "ব্লক করা হয়েছে" : "আনব্লক করা হয়েছে"}।`, s.blocked ? "error" : "success");
     }
 
@@ -2782,14 +3023,16 @@
       if (!ok) return;
 
       state.students = state.students.filter(item => item.id !== studentId);
+      state.students.forEach((s, idx) => { s.serial = idx + 1; });
       state.deviceAlerts = (state.deviceAlerts || []).filter(al => al.studentId !== studentId && al.mobile !== stu.mobile);
       if (currentStudent && currentStudent.id === studentId) {
         currentStudent = null;
       }
       saveState();
+      updateHeader();
       renderStudentsApprovalManager();
       renderDeviceAlertsInAdmin();
-      updateHeader();
+      syncAllStudentsToGoogleSheet(state.students);
       showToast(`${stu.name} (${stu.mobile}) তালিকা থেকে রিমুভ করা হয়েছে।`, "info");
     }
 
@@ -2816,7 +3059,9 @@
       }
 
       saveState();
+      updateHeader();
       renderStudentsApprovalManager();
+      syncAllStudentsToGoogleSheet(state.students);
       showToast(`${s.name}-এর অ্যাকাউন্ট অনুমোদিত ও মেয়াদ (${s.planLabel}) সেট করা হয়েছে!`, "success");
     }
 
