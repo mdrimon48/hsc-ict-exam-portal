@@ -114,12 +114,12 @@
         <form id="form-student-login" class="p-6 sm:p-7 space-y-4">
           <div class="text-center mb-2">
             <h2 class="text-xl font-bold text-slate-900">পরীক্ষার্থী লগইন</h2>
-            <p class="text-xs text-slate-500 mt-1">আপনার রেজিস্ট্রেশনকৃত মোবাইল নম্বর ও পাসওয়ার্ড দিন (Google Sheet থেকে লাইভ যাচাই হবে)</p>
+            <p class="text-xs text-slate-500 mt-1">মোবাইল নম্বর (০ সহ বা ০ ছাড়া যেকোনোভাবে) ও পাসওয়ার্ড দিন</p>
           </div>
 
           <div>
             <label class="block text-sm font-semibold text-slate-700 mb-1">মোবাইল নম্বর <span class="text-rose-600">*</span></label>
-            <input type="text" id="login-identifier" required placeholder="যেমন: 017XXXXXXXX"
+            <input type="text" id="login-identifier" required placeholder="যেমন: 017XXXXXXXX বা 17XXXXXXXX"
               class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
           </div>
 
@@ -150,7 +150,7 @@
 
           <div>
             <label class="block text-sm font-semibold text-slate-700 mb-1">মোবাইল নম্বর <span class="text-rose-600">*</span></label>
-            <input type="tel" id="reg-mobile" required placeholder="যেমন: 017XXXXXXXX"
+            <input type="tel" id="reg-mobile" required placeholder="যেমন: 017XXXXXXXX বা 17XXXXXXXX"
               class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
           </div>
 
@@ -508,7 +508,7 @@
             ↻ শিট থেকে এখনই রিফ্রেশ করুন
           </button>
           <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
-            ⚡ ইউনিভার্সাল সিঙ্ক চালু
+            ⚡ ইউনিভার্সাল সিঙ্ক ও অটো-রিফ্রেশ চালু
           </span>
           <button type="button" id="btn-admin-exit" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition">
             পোর্টাল ভিউতে ফিরুন
@@ -867,7 +867,65 @@
     const GOOGLE_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyFC8QcEyj-fS8WwSgUy14R2hf0GrEiLxRUAZ8ii0tzd4FSshuKqiul9IMvUPv8jztLQg/exec";
 
     const AUTO_SYNC_INTERVAL_MS = 1500;
+    const ADMIN_AUTO_REFRESH_MS = 2000;
     let isSyncInProgress = false;
+    let syncLockWatchdog = null;
+
+    // বাংলা ডিজিট ও মোবাইল নম্বর নরমালাইজার (০ থাকুক বা না থাকুক একইভাবে ম্যাচ করবে)
+    function normalizeBnToEnDigits(str) {
+      const map = { "০": "0", "১": "1", "২": "2", "৩": "3", "৪": "4", "৫": "5", "৬": "6", "৭": "7", "৮": "8", "৯": "9" };
+      return String(str || "").replace(/[০-৯]/g, d => map[d]);
+    }
+
+    function normalizeBdMobile(raw) {
+      let digits = normalizeBnToEnDigits(raw).replace(/\D+/g, "");
+      if (digits.startsWith("880") && digits.length >= 13) {
+        digits = digits.slice(2);
+      } else if (digits.startsWith("880") && digits.length === 12) {
+        digits = "0" + digits.slice(2);
+      }
+      if (digits.length === 10 && digits.startsWith("1")) {
+        digits = "0" + digits;
+      }
+      return digits.trim();
+    }
+
+    function isSameMobile(a, b) {
+      const na = normalizeBdMobile(a);
+      const nb = normalizeBdMobile(b);
+      if (na && nb && na === nb) return true;
+      return String(a || "").trim() === String(b || "").trim();
+    }
+
+    const deletedStudentRegistry = new Map();
+    const DELETED_GRACE_MS = 2 * 60 * 1000;
+
+    function markStudentDeleted(stu) {
+      if (!stu) return;
+      const now = Date.now();
+      if (stu.id) deletedStudentRegistry.set("id:" + String(stu.id).trim(), now);
+      if (stu.mobile) {
+        deletedStudentRegistry.set("mob:" + String(stu.mobile).trim(), now);
+        deletedStudentRegistry.set("nmob:" + normalizeBdMobile(stu.mobile), now);
+      }
+    }
+
+    function isRecentlyDeletedStudent(stu) {
+      if (!stu) return false;
+      const now = Date.now();
+      for (const [k, ts] of deletedStudentRegistry.entries()) {
+        if (now - ts > DELETED_GRACE_MS) {
+          deletedStudentRegistry.delete(k);
+        }
+      }
+      const idKey = stu.id ? "id:" + String(stu.id).trim() : null;
+      const mobKey = stu.mobile ? "mob:" + String(stu.mobile).trim() : null;
+      const normKey = stu.mobile ? "nmob:" + normalizeBdMobile(stu.mobile) : null;
+      if (idKey && deletedStudentRegistry.has(idKey)) return true;
+      if (mobKey && deletedStudentRegistry.has(mobKey)) return true;
+      if (normKey && deletedStudentRegistry.has(normKey)) return true;
+      return false;
+    }
 
     const DEVICE_ID_KEY = "hsc_ict_bound_device_id_v1";
 
@@ -950,6 +1008,44 @@
           cache: "no-store"
         });
       } catch (_) {}
+    }
+
+    async function deleteStudentFromGoogleSheetGuaranteed(studentRecord) {
+      if (!studentRecord) return false;
+      const payload = {
+        action: "delete_student",
+        deleteStudentId: studentRecord.id || "",
+        deleteStudentMobile: studentRecord.mobile || "",
+        studentId: studentRecord.id || "",
+        mobile: studentRecord.mobile || "",
+        updatedAt: state.updatedAt || Date.now(),
+        activeSetId: state.activeSetId || "",
+        authorName: state.authorName || "",
+        studentArchivePermission: state.studentArchivePermission || "approved_only",
+        meritListPublished: !!state.meritListPublished,
+        deviceAlerts: state.deviceAlerts || [],
+        examSettings: state.examSettings || {},
+        students: state.students || [],
+        results: state.results || [],
+        questionSets: state.questionSets || []
+      };
+
+      await postToGoogleSheet(payload);
+
+      const params = new URLSearchParams({
+        action: "delete_student",
+        id: studentRecord.id || "",
+        mobile: studentRecord.mobile || "",
+        updatedAt: String(state.updatedAt || Date.now())
+      });
+      try {
+        await fetch(`${GOOGLE_SHEET_WEBAPP_URL}?${params.toString()}`, {
+          method: "GET",
+          mode: "no-cors",
+          cache: "no-store"
+        });
+      } catch (_) {}
+      return true;
     }
 
     async function autoSyncEverythingToGoogleSheet() {
@@ -1054,24 +1150,28 @@
       });
 
       if (Array.isArray(sheetPayload.students)) {
-        state.students = sheetPayload.students.map((shStu, idx) => {
-          const localMatch = state.students.find(s => s.mobile === shStu.mobile || s.id === shStu.id);
-          return {
-            id: shStu.id || (localMatch && localMatch.id) || ("STU-" + (idx + 1)),
-            serial: Number(shStu.serial) || (idx + 1),
-            name: shStu.name || (localMatch && localMatch.name) || "শিক্ষার্থী",
-            mobile: String(shStu.mobile || "").trim(),
-            password: String(shStu.password || (localMatch && localMatch.password) || ""),
-            ipAddress: shStu.ipAddress || (localMatch && localMatch.ipAddress) || "N/A",
-            approved: typeof shStu.approved === "boolean" ? shStu.approved : !!(localMatch && localMatch.approved),
-            blocked: typeof shStu.blocked === "boolean" ? shStu.blocked : !!(localMatch && localMatch.blocked),
-            boundDeviceId: (localMatch && localMatch.boundDeviceId) || shStu.boundDeviceId || null,
-            boundDeviceSummary: shStu.boundDeviceSummary || (localMatch && localMatch.boundDeviceSummary) || "",
-            expiresAt: shStu.expiresAt !== undefined ? shStu.expiresAt : (localMatch ? localMatch.expiresAt : null),
-            planLabel: shStu.planLabel || (localMatch && localMatch.planLabel) || (shStu.approved ? `${toBn(30)} দিন` : "অপেক্ষমান"),
-            registeredAt: shStu.registeredAt || (localMatch && localMatch.registeredAt) || new Date().toLocaleString("bn-BD")
-          };
-        });
+        state.students = sheetPayload.students
+          .filter(shStu => !isRecentlyDeletedStudent(shStu))
+          .map((shStu, idx) => {
+            const localMatch = state.students.find(s => isSameMobile(s.mobile, shStu.mobile) || s.id === shStu.id);
+            const rawMob = String(shStu.mobile || "").trim();
+            const normalizedMob = normalizeBdMobile(rawMob) || rawMob;
+            return {
+              id: shStu.id || (localMatch && localMatch.id) || ("STU-" + (idx + 1)),
+              serial: Number(shStu.serial) || (idx + 1),
+              name: shStu.name || (localMatch && localMatch.name) || "শিক্ষার্থী",
+              mobile: normalizedMob,
+              password: String(shStu.password || (localMatch && localMatch.password) || ""),
+              ipAddress: shStu.ipAddress || (localMatch && localMatch.ipAddress) || "N/A",
+              approved: typeof shStu.approved === "boolean" ? shStu.approved : !!(localMatch && localMatch.approved),
+              blocked: typeof shStu.blocked === "boolean" ? shStu.blocked : !!(localMatch && localMatch.blocked),
+              boundDeviceId: (localMatch && localMatch.boundDeviceId) || shStu.boundDeviceId || null,
+              boundDeviceSummary: shStu.boundDeviceSummary || (localMatch && localMatch.boundDeviceSummary) || "",
+              expiresAt: shStu.expiresAt !== undefined ? shStu.expiresAt : (localMatch ? localMatch.expiresAt : null),
+              planLabel: shStu.planLabel || (localMatch && localMatch.planLabel) || (shStu.approved ? `${toBn(30)} দিন` : "অপেক্ষমান"),
+              registeredAt: shStu.registeredAt || (localMatch && localMatch.registeredAt) || new Date().toLocaleString("bn-BD")
+            };
+          });
         normalizeStudentSerials();
       }
 
@@ -1114,7 +1214,7 @@
       }
 
       if (currentStudent) {
-        const updatedMe = state.students.find(s => s.mobile === currentStudent.mobile || s.id === currentStudent.id);
+        const updatedMe = state.students.find(s => isSameMobile(s.mobile, currentStudent.mobile) || s.id === currentStudent.id);
         if (updatedMe) currentStudent = updatedMe;
       }
 
@@ -1132,6 +1232,10 @@
     async function pullFromGoogleSheetNow() {
       if (isSyncInProgress) return false;
       isSyncInProgress = true;
+      clearTimeout(syncLockWatchdog);
+      syncLockWatchdog = setTimeout(() => {
+        isSyncInProgress = false;
+      }, 6000);
       try {
         const sheetData = await fetchUniversalDataFromGoogleSheet();
         if (sheetData && sheetData.ok) {
@@ -1139,6 +1243,7 @@
         }
         return false;
       } finally {
+        clearTimeout(syncLockWatchdog);
         isSyncInProgress = false;
       }
     }
@@ -1177,6 +1282,7 @@
         parsed.students.forEach((s, idx) => {
           s.serial = idx + 1;
           if (!s.ipAddress) s.ipAddress = "N/A";
+          if (s.mobile) s.mobile = normalizeBdMobile(s.mobile) || String(s.mobile).trim();
         });
         if (!Array.isArray(parsed.results)) {
           parsed.results = [];
@@ -1320,7 +1426,7 @@
 
       const pill = document.getElementById("nav-student-pill");
       if (currentStudent && (!examSession || !examSession.active)) {
-        const freshStu = state.students.find(s => s.mobile === currentStudent.mobile || s.id === currentStudent.id) || currentStudent;
+        const freshStu = state.students.find(s => isSameMobile(s.mobile, currentStudent.mobile) || s.id === currentStudent.id) || currentStudent;
         currentStudent = freshStu;
         pill.classList.remove("hidden");
         pill.classList.add("flex");
@@ -1426,7 +1532,8 @@
       okEl.classList.add("hidden");
 
       const name = document.getElementById("reg-name").value.trim();
-      const mobile = document.getElementById("reg-mobile").value.trim();
+      const rawMobile = document.getElementById("reg-mobile").value.trim();
+      const mobile = normalizeBdMobile(rawMobile) || rawMobile;
       const password = document.getElementById("reg-password").value;
       const confirmPassword = document.getElementById("reg-confirm-password").value;
 
@@ -1436,7 +1543,7 @@
         return;
       }
 
-      const duplicateMobile = state.students.some(s => s.mobile === mobile);
+      const duplicateMobile = state.students.some(s => isSameMobile(s.mobile, mobile));
       if (duplicateMobile) {
         errEl.textContent = "এই মোবাইল নম্বর দিয়ে ইতিমধ্যে অ্যাকাউন্ট খোলা হয়েছে। অনুগ্রহ করে লগইন করুন।";
         errEl.classList.remove("hidden");
@@ -1469,7 +1576,7 @@
       updateHeader();
       await sendRegistrationToSheetGuaranteed(studentRecord);
 
-      okEl.textContent = `রেজিস্ট্রেশন সম্পন্ন হয়েছে! প্রিয় ${name}, আপনার তথ্য Google Sheet-এ জমা হয়েছে এবং সকল ডিভাইসের শিক্ষক প্যানেলে দেখা যাবে।`;
+      okEl.textContent = `রেজিস্ট্রেশন সম্পন্ন হয়েছে! প্রিয় ${name}, আপনার তথ্য (${mobile}) Google Sheet-এ জমা হয়েছে।`;
       okEl.classList.remove("hidden");
       formRegister.reset();
       showToast("রেজিস্ট্রেশন সম্পন্ন ও Google Sheet-এ জমা হয়েছে!", "success");
@@ -1490,7 +1597,7 @@
       const identifier = document.getElementById("login-identifier").value.trim();
       const password = document.getElementById("login-password").value;
 
-      const found = state.students.find(s => s.mobile === identifier && s.password === password);
+      const found = state.students.find(s => isSameMobile(s.mobile, identifier) && s.password === password);
 
       if (!found) {
         errEl.textContent = "Google Sheet-এ এই মোবাইল নম্বর বা পাসওয়ার্ড পাওয়া যায়নি। আগে রেজিস্ট্রেশন করুন।";
@@ -1537,7 +1644,7 @@
       const validResults = state.results.filter(r => !r.disqualified);
       const bestByStudent = new Map();
       for (const r of validResults) {
-        const key = r.studentId || r.studentMobile;
+        const key = r.studentId || normalizeBdMobile(r.studentMobile) || r.studentMobile;
         const prev = bestByStudent.get(key);
         if (!prev || r.score > prev.score || (r.score === prev.score && r.id > prev.id)) {
           bestByStudent.set(key, r);
@@ -1568,7 +1675,7 @@
               ${rankedList.map((item, idx) => {
                 const rankNo = idx + 1;
                 const pct = item.total > 0 ? Math.round((item.score / item.total) * 100) : 0;
-                const isMe = currentStudent && (item.studentId === currentStudent.id || item.studentMobile === currentStudent.mobile);
+                const isMe = currentStudent && (item.studentId === currentStudent.id || isSameMobile(item.studentMobile, currentStudent.mobile));
                 return `
                   <tr class="border-b border-slate-100 ${isMe ? "bg-indigo-50/70 font-bold" : "hover:bg-slate-50"}">
                     <td class="py-2.5 px-3 font-bold text-indigo-700">${toBn(rankNo)}ম</td>
@@ -1623,7 +1730,7 @@
 
     function renderDashboard() {
       if (!currentStudent) return;
-      currentStudent = state.students.find(s => s.mobile === currentStudent.mobile || s.id === currentStudent.id) || currentStudent;
+      currentStudent = state.students.find(s => isSameMobile(s.mobile, currentStudent.mobile) || s.id === currentStudent.id) || currentStudent;
 
       const access = getStudentAccessStatus(currentStudent);
       const set = getActiveSet();
@@ -1707,7 +1814,7 @@
       renderStudentQuestionArchive(access);
 
       const pastContainer = document.getElementById("student-past-results");
-      const myResults = state.results.filter(r => r.studentId === currentStudent.id || r.studentMobile === currentStudent.mobile);
+      const myResults = state.results.filter(r => r.studentId === currentStudent.id || isSameMobile(r.studentMobile, currentStudent.mobile));
       if (myResults.length === 0) {
         pastContainer.innerHTML = `<p class="text-slate-500 text-sm">আপনি এখনো কোনো পরীক্ষায় অংশ নেননি।</p>`;
       } else {
@@ -1784,7 +1891,7 @@
     document.getElementById("btn-launch-exam").addEventListener("click", async () => {
       if (!currentStudent) return;
       await pullFromGoogleSheetNow();
-      currentStudent = state.students.find(s => s.mobile === currentStudent.mobile || s.id === currentStudent.id) || currentStudent;
+      currentStudent = state.students.find(s => isSameMobile(s.mobile, currentStudent.mobile) || s.id === currentStudent.id) || currentStudent;
 
       const access = getStudentAccessStatus(currentStudent);
       if (!access.allowed) {
@@ -1962,18 +2069,49 @@
       }
     });
 
-    document.addEventListener("visibilitychange", () => {
-      if (!examSession || !examSession.active) return;
-      if (document.hidden) {
-        examSession.warnings += 1;
-        if (examSession.warnings >= 2) {
-          finalizeExamSubmission(true, "পরীক্ষা চলাকালীন একাধিকবার ট্যাব বা স্ক্রিন পরিবর্তন করায় পরীক্ষা বাতিল করা হয়েছে।");
-        } else {
-          document.getElementById("exam-warning-count").textContent = toBn(examSession.warnings);
-          showToast("সতর্কতা! আর একবার স্ক্রিন বা ট্যাব ছাড়লে পরীক্ষা স্বয়ংক্রিয়ভাবে বাতিল হবে।", "error");
+    document.addEventListener("visibilitychange", async () => {
+      if (examSession && examSession.active) {
+        if (document.hidden) {
+          examSession.warnings += 1;
+          if (examSession.warnings >= 2) {
+            finalizeExamSubmission(true, "পরীক্ষা চলাকালীন একাধিকবার ট্যাব বা স্ক্রিন পরিবর্তন করায় পরীক্ষা বাতিল করা হয়েছে।");
+          } else {
+            document.getElementById("exam-warning-count").textContent = toBn(examSession.warnings);
+            showToast("সতর্কতা! আর একবার স্ক্রিন বা ট্যাব ছাড়লে পরীক্ষা স্বয়ংক্রিয়ভাবে বাতিল হবে।", "error");
+          }
+        }
+        return;
+      }
+
+      if (!document.hidden) {
+        await pullFromGoogleSheetNow();
+        if (isAdminLoggedIn && !document.getElementById("view-admin").classList.contains("hidden")) {
+          renderAdminPanel();
+        } else if (currentStudent && !document.getElementById("view-dashboard").classList.contains("hidden")) {
+          renderDashboard();
         }
       }
     });
+
+    window.addEventListener("focus", async () => {
+      if (!examSession || !examSession.active) {
+        await pullFromGoogleSheetNow();
+        if (isAdminLoggedIn && !document.getElementById("view-admin").classList.contains("hidden")) {
+          renderAdminPanel();
+        } else if (currentStudent && !document.getElementById("view-dashboard").classList.contains("hidden")) {
+          renderDashboard();
+        }
+      }
+    });
+
+    setInterval(async () => {
+      if (examSession && examSession.active) return;
+      const adminView = document.getElementById("view-admin");
+      if (isAdminLoggedIn && adminView && !adminView.classList.contains("hidden")) {
+        await pullFromGoogleSheetNow();
+        renderAdminPanel();
+      }
+    }, ADMIN_AUTO_REFRESH_MS);
 
     document.addEventListener("contextmenu", (e) => {
       if (examSession && examSession.active) {
@@ -2341,7 +2479,7 @@
       }
 
       listEl.innerHTML = alerts.map(al => {
-        const stu = state.students.find(s => s.id === al.studentId || s.mobile === al.mobile);
+        const stu = state.students.find(s => s.id === al.studentId || isSameMobile(s.mobile, al.mobile));
         const isBlocked = stu ? !!stu.blocked : false;
         return `
           <div class="p-3 rounded-xl bg-white border border-rose-200 flex flex-wrap items-center justify-between gap-3">
@@ -2580,11 +2718,6 @@
       document.getElementById("bulk-questions-input").value = sampleBulkText;
       document.getElementById("bulk-parse-preview-msg").textContent = "২টি নমুনা প্রশ্ন বক্সে বসানো হয়েছে।";
     });
-
-    function normalizeBnToEnDigits(str) {
-      const map = { "০": "0", "১": "1", "২": "2", "৩": "3", "৪": "4", "৫": "5", "৬": "6", "৭": "7", "৮": "8", "৯": "9" };
-      return String(str).replace(/[০-৯]/g, d => map[d]);
-    }
 
     function parseJsonQuestionsArray(rawText, defaultChapter) {
       const trimmed = rawText.trim();
@@ -2944,24 +3077,31 @@
       showToast(`${s.name} ${s.blocked ? "ব্লক করা হয়েছে" : "আনব্লক করা হয়েছে"}।`, s.blocked ? "error" : "success");
     }
 
-    function removeStudentRecord(studentId) {
+    async function removeStudentRecord(studentId) {
       const stu = state.students.find(item => item.id === studentId);
       if (!stu) return;
 
-      const ok = confirm(`আপনি কি নিশ্চিতভাবে "${stu.name} (${stu.mobile})"-কে তালিকা থেকে Remove করতে চান?`);
+      const ok = confirm(`আপনি কি নিশ্চিতভাবে "${stu.name} (${stu.mobile})"-কে তালিকা ও Google Sheet থেকে Remove করতে চান?`);
       if (!ok) return;
+
+      const targetCopy = { id: stu.id, mobile: stu.mobile, name: stu.name };
+      markStudentDeleted(targetCopy);
 
       state.students = state.students.filter(item => item.id !== studentId);
       normalizeStudentSerials();
-      state.deviceAlerts = (state.deviceAlerts || []).filter(al => al.studentId !== studentId && al.mobile !== stu.mobile);
+      state.deviceAlerts = (state.deviceAlerts || []).filter(al => al.studentId !== studentId && !isSameMobile(al.mobile, targetCopy.mobile));
       if (currentStudent && currentStudent.id === studentId) {
         currentStudent = null;
       }
-      saveState();
+
+      saveState(true);
       updateHeader();
       renderStudentsApprovalManager();
       renderDeviceAlertsInAdmin();
-      showToast(`${stu.name} (${stu.mobile}) তালিকা থেকে রিমুভ ও Google Sheet-এ সিঙ্ক হয়েছে।`, "info");
+      showToast(`${targetCopy.name} (${targetCopy.mobile}) তালিকা ও Google Sheet থেকে রিমুভ হচ্ছে...`, "info");
+
+      await deleteStudentFromGoogleSheetGuaranteed(targetCopy);
+      showToast(`${targetCopy.name} (${targetCopy.mobile}) Google Sheet থেকে রিমুভ সম্পন্ন হয়েছে!`, "success");
     }
 
     function grantStudentDuration(studentId) {
