@@ -58,7 +58,6 @@
       background-size: 1.25rem 1.25rem;
       animation: progressStripe 0.5s linear infinite, timeInnerRedPulse 1.1s ease-in-out infinite;
     }
-    /* পরীক্ষার সময় ফুল-স্ক্রিন ও ক্লিন ফোকাস মোড */
     body.exam-fullscreen-mode #main-portal-header,
     body.exam-fullscreen-mode #toast-container {
       display: none !important;
@@ -293,11 +292,29 @@
             </p>
           </div>
 
-          <div id="dash-wait-box" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 text-center">
-            <p class="text-amber-900 font-bold text-base">পরীক্ষা নির্ধারিত সময়ের আগে শুরু হবে না!</p>
-            <p class="text-xs text-amber-700 mt-1">শুরুর সময়: <span id="dash-start-text" class="font-bold"></span> | শেষ সময়: <span id="dash-end-text" class="font-bold"></span></p>
-            <div id="dash-countdown" class="mt-2 inline-block px-4 py-1.5 rounded-lg bg-amber-600 text-white font-mono text-lg font-bold">
+          <!-- ওয়েটিং রুম ও অটো-স্টার্ট কাউন্টডাউন বক্স -->
+          <div id="dash-wait-box" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 text-center space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-200/80 text-amber-950 text-xs font-extrabold">
+              <span class="w-2 h-2 rounded-full bg-amber-600 animate-ping"></span>
+              নির্ধারিত সময় অপেক্ষা ও অটো-স্টার্ট কাউন্টডাউন
+            </div>
+            <p class="text-amber-950 font-bold text-base sm:text-lg">
+              পরীক্ষা শুরু হতে আর বাকি আছে — কাউন্টডাউন শেষ হলেই পরীক্ষা অটো শুরু হবে!
+            </p>
+            <p class="text-xs text-amber-800">
+              শুরুর সময়: <span id="dash-start-text" class="font-bold"></span> | শেষ সময়: <span id="dash-end-text" class="font-bold"></span>
+            </p>
+            <div id="dash-countdown" class="inline-block px-6 py-2.5 rounded-xl bg-amber-600 text-white font-mono text-2xl sm:text-3xl font-extrabold shadow-sm">
               00:00:00
+            </div>
+            <div class="pt-1 flex flex-wrap items-center justify-center gap-2">
+              <button type="button" id="btn-join-waiting-room" onclick="toggleWaitingRoomJoin()"
+                class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
+                পরীক্ষা ওয়েটিং রুমে জয়েন করুন (অটো-স্টার্ট চালু)
+              </button>
+              <span id="waiting-room-joined-badge" class="hidden px-3.5 py-2 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-extrabold">
+                ✓ আপনি ওয়েটিং রুমে যুক্ত আছেন — সময় হলেই পরীক্ষা অটো শুরু হবে
+              </span>
             </div>
           </div>
 
@@ -336,8 +353,9 @@
       <div id="student-merit-sheet-card" class="bg-white rounded-2xl shadow-sm border border-indigo-200 p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">অফিসিয়াল মেধা তালিকা</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">অফিসিয়াল মেধা তালিকা (নির্ধারিত পরীক্ষার মেরিট কার্ড)</span>
             <h3 class="text-lg font-bold text-slate-900">পরীক্ষা অনুযায়ী মেরিট লিস্ট কার্ডসমূহ</h3>
+            <p id="merit-mode-student-note" class="text-xs text-slate-500 mt-0.5"></p>
           </div>
           <span id="merit-publish-status-pill" class="px-3 py-1 rounded-full text-xs font-bold"></span>
         </div>
@@ -349,15 +367,34 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
             <h3 class="text-lg font-bold text-slate-900">প্রশ্ন আর্কাইভ বক্সসমূহ</h3>
-            <p class="text-xs text-slate-500">হলুদ রঙের কার্ডটি বর্তমানে পরীক্ষার জন্য নির্বাচিত সেট • সক্রিয় সেটে ক্লিক করে সরাসরি পরীক্ষা শুরু করুন</p>
+            <p class="text-xs text-slate-500">হলুদ রঙের কার্ডটি বর্তমানে পরীক্ষার জন্য নির্বাচিত সেট • সক্রিয় সেটে ক্লিক করে সরাসরি পরীক্ষা শুরু বা ওয়েটিং রুমে জয়েন করুন</p>
           </div>
           <span id="dash-archive-access-pill" class="px-3 py-1 rounded-full text-xs font-bold"></span>
         </div>
         <div id="student-question-archive-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
 
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-        <h3 class="text-lg font-bold text-slate-900 mb-3">আপনার পূর্ববর্তী পরীক্ষার ফলাফলসমূহ</h3>
+      <!-- ==================== PERSONAL PRACTICE RESULTS (SEPARATE FROM MERIT LIST) ==================== -->
+      <div class="bg-white rounded-2xl shadow-sm border border-teal-200 p-6 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-teal-600">ব্যক্তিগত অনুশীলন রেকর্ড</span>
+            <h3 class="text-lg font-bold text-slate-900">ব্যক্তিগত প্রাকটিস পরীক্ষার ফলাফলসমূহ</h3>
+            <p class="text-xs text-slate-500">আলাদা সময়ে অনুশীলনের জন্য দেওয়া পরীক্ষাগুলোর প্রাপ্ত নম্বর এখানে সংরক্ষিত থাকে (মেরিট লিস্ট থেকে পৃথক)</p>
+          </div>
+          <span id="student-delete-perm-badge" class="px-2.5 py-1 rounded-full text-xs font-bold"></span>
+        </div>
+        <div id="student-practice-results" class="space-y-2.5 text-sm text-slate-500">
+          কোনো ব্যক্তিগত প্রাকটিস ফলাফল পাওয়া যায়নি।
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">আপনার সকল পরীক্ষার ফলাফলসমূহ</h3>
+          </div>
+        </div>
         <div id="student-past-results" class="space-y-2.5 text-sm text-slate-500">
           কোনো পূর্ববর্তী ফলাফল পাওয়া যায়নি।
         </div>
@@ -388,7 +425,6 @@
           </div>
         </div>
 
-        <!-- ১) সম্পন্ন প্রশ্নের শতাংশ (%) অনুযায়ী কালার পরিবর্তনশীল অ্যানিমেটেড প্রগ্রেসিভ বার -->
         <div class="pt-3 border-t border-slate-100 bg-slate-50/90 rounded-xl p-3 border border-slate-200/80 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
             <span id="exam-progress-label" class="text-slate-800 flex items-center gap-2">
@@ -409,7 +445,6 @@
           </div>
         </div>
 
-        <!-- ২) সময়ের ভিত্তিতে কালার পরিবর্তনশীল প্রগ্রেস বার (শুরুতে সবুজ -> ধীরে ধীরে লাল, শেষে ভেতরে লাল অ্যানিমেশন, কোনো মেসেজ নেই) -->
         <div class="bg-slate-50/90 rounded-xl p-2.5 border border-slate-200/80 space-y-1.5">
           <div class="flex items-center justify-between text-xs font-bold">
             <span class="text-slate-700">সময় অগ্রগতি</span>
@@ -521,7 +556,10 @@
       <div id="printable-result-area" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-shadow-none">
         <div class="bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-6 text-white flex flex-wrap items-center justify-between gap-4">
           <div>
-            <span class="px-3 py-1 rounded-full bg-white/20 text-xs font-semibold">অফিসিয়াল ফলাফল বিবরণী</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-full bg-white/20 text-xs font-semibold">অফিসিয়াল ফলাফল বিবরণী</span>
+              <span id="res-exam-category-badge" class="px-3 py-1 rounded-full bg-amber-300 text-amber-950 text-xs font-extrabold">পরীক্ষা</span>
+            </div>
             <h2 id="res-exam-title" class="text-xl sm:text-2xl font-bold mt-2">HSC ICT ১ম অধ্যায় — MCQ পরীক্ষা</h2>
             <p class="text-emerald-50 text-xs sm:text-sm mt-1">
               শিক্ষার্থী: <strong id="res-student-name">---</strong> | মোবাইল: <strong id="res-student-mobile">---</strong>
@@ -623,7 +661,7 @@
           <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">ইউনিভার্সাল ডাটাবেজ কন্ট্রোল</span>
           <h2 class="text-2xl font-bold text-slate-900">শিক্ষক কন্ট্রোল প্যানেল</h2>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <button type="button" id="btn-manual-sheet-refresh" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs sm:text-sm transition">
             ↻ শিট থেকে এখনই রিফ্রেশ করুন
           </button>
@@ -636,22 +674,57 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <!-- সাম্প্রতিক পরীক্ষার্থী পরিসংখ্যান কার্ডসমূহ -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-2xl border border-indigo-200 p-4">
           <p class="text-xs font-bold text-indigo-600">মোট রেজিস্ট্রেশন সিরিয়াল</p>
           <p id="admin-stat-total-reg" class="text-2xl font-extrabold text-slate-900 mt-1">০ জন</p>
           <p class="text-[11px] text-slate-500 mt-0.5">ডাটাবেজ অনুযায়ী মোট রেজিস্ট্রেশন</p>
         </div>
         <div class="bg-white rounded-2xl border border-emerald-200 p-4">
-          <p class="text-xs font-bold text-emerald-700">মোট পরীক্ষার্থী</p>
+          <p class="text-xs font-bold text-emerald-700">মোট অংশগ্রহণকারী পরীক্ষার্থী</p>
           <p id="admin-stat-examinees" class="text-2xl font-extrabold text-emerald-800 mt-1">০ জন</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">অনুমোদিত ও সক্রিয় পরীক্ষার্থী</p>
+          <p id="admin-stat-examinees-sub" class="text-[11px] text-slate-500 mt-0.5">সাম্প্রতিক পরীক্ষার্থী অনুযায়ী আপডেটেড</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-sky-200 p-4">
+          <p class="text-xs font-bold text-sky-700">আজকে ও গতকাল পরীক্ষা দিয়েছে</p>
+          <p class="text-xl font-extrabold text-sky-900 mt-1">
+            আজ: <span id="admin-stat-today-count">০</span> জন • গতকাল: <span id="admin-stat-yesterday-count">০</span> জন
+          </p>
+          <p class="text-[11px] text-slate-500 mt-0.5">সাম্প্রতিক অংশগ্রহণকারী পরিসংখ্যান</p>
         </div>
         <div class="bg-white rounded-2xl border border-amber-200 p-4">
           <p class="text-xs font-bold text-amber-700">অনুমোদনের অপেক্ষায়</p>
           <p id="admin-stat-pending" class="text-2xl font-extrabold text-amber-800 mt-1">০ জন</p>
           <p class="text-[11px] text-slate-500 mt-0.5">নতুন আবেদন পেন্ডিং</p>
         </div>
+      </div>
+
+      <!-- সাম্প্রতিক পরীক্ষার্থী তালিকা ও তারিখ ফিল্টার প্যানেল -->
+      <div class="bg-white rounded-2xl shadow-sm border border-sky-200 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-600">সাম্প্রতিক পরীক্ষার্থী মনিটরিং</span>
+            <h3 class="text-base font-bold text-slate-900">তারিখ অনুযায়ী পরীক্ষার্থী ফিল্টার (আজকে / গতকাল / নির্দিষ্ট তারিখ)</h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="setRecentExamineeFilter('all')" id="btn-filter-rec-all"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold border bg-indigo-600 text-white border-indigo-600 transition">
+              সব দিন
+            </button>
+            <button type="button" onclick="setRecentExamineeFilter('today')" id="btn-filter-rec-today"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold border bg-white text-slate-700 border-slate-300 transition">
+              আজকে
+            </button>
+            <button type="button" onclick="setRecentExamineeFilter('yesterday')" id="btn-filter-rec-yesterday"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold border bg-white text-slate-700 border-slate-300 transition">
+              গতকাল
+            </button>
+            <input type="date" id="recent-examinee-date-picker" onchange="setRecentExamineeFilter('custom')"
+              class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-bold bg-slate-50" />
+          </div>
+        </div>
+        <div id="admin-recent-examinees-filtered-list" class="space-y-2 text-xs sm:text-sm"></div>
       </div>
 
       <div id="admin-device-alerts-panel" class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-5 space-y-3">
@@ -674,10 +747,10 @@
           প্রশ্ন আর্কাইভ ও বাল্ক অটো-পার্সার
         </button>
         <button type="button" data-admin-tab="students" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
-          রেজিস্ট্রেশন সিরিয়াল, IP লগ, অনুমোদন ও মেয়াদ/রিনিউ
+          রেজিস্ট্রেশন সিরিয়াল, অংশগ্রহণ %, অনুমোদন ও মেয়াদ
         </button>
         <button type="button" data-admin-tab="results" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
-          পরীক্ষার ফলাফল ও মেরিট লিস্ট
+          পরীক্ষার ফলাফল ও মেরিট লিস্ট কন্ট্রোল
         </button>
         <button type="button" data-admin-tab="menus" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
           মেনু ও কাস্টম অধ্যায়/পেজ কন্ট্রোল
@@ -883,9 +956,12 @@
 
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-base font-bold text-slate-900">
-              রেজিস্ট্রেশনকৃত শিক্ষার্থী তালিকা (সিরিয়াল, নাম, নম্বর, পাসওয়ার্ড ও IP) — মোট: <span id="registered-student-count">0</span>
-            </h3>
+            <div>
+              <h3 class="text-base font-bold text-slate-900">
+                রেজিস্ট্রেশনকৃত শিক্ষার্থী তালিকা (মোট পরীক্ষা ও অংশগ্রহণের হার % সহ) — মোট: <span id="registered-student-count">0</span>
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">পোর্টালে মোট প্রকাশিত/অনুষ্ঠিত <span id="total-conducted-exams-label" class="font-bold text-indigo-700">০</span> টি পরীক্ষার বিপরীতে প্রতিটি শিক্ষার্থীর অংশগ্রহণের হার</p>
+            </div>
             <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
               ডাটাবেজ থেকে ইউনিভার্সাল সিঙ্ক হচ্ছে
             </span>
@@ -896,13 +972,13 @@
 
       <!-- ==================== ADMIN TAB: RESULTS & EXAM-WISE MERIT CARDS ==================== -->
       <div id="admin-tab-results" class="hidden space-y-6">
-        <div class="bg-white rounded-2xl shadow-sm border border-indigo-200 p-5 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-indigo-200 p-5 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">মেরিট লিস্ট প্রকাশ ও নম্বর গোপনীয়তা নিয়ন্ত্রণ</span>
-              <h3 class="text-base font-bold text-slate-900 mt-0.5">মেরিট লিস্ট প্রকাশ, নম্বর অন/অফ বা আংশিক হিডেন</h3>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">মেরিট লিস্ট প্রকাশ, সময় কন্ট্রোল ও ডিলিট অনুমতি</span>
+              <h3 class="text-base font-bold text-slate-900 mt-0.5">মেরিট লিস্ট প্রকাশ, সময়ভিত্তিক নিয়ম এবং শিক্ষার্থী ডিলিট অন/অফ</h3>
               <p class="text-xs text-slate-500 mt-0.5">
-                গোপনীয়তা বজায় রাখতে নম্বর সম্পূর্ণ বন্ধ করতে পারেন, আংশিক লুকাতে পারেন (যেমন: <span class="font-mono">১৫/**</span>) এবং প্রতিটি পরীক্ষার মেরিট কার্ড আলাদাভাবে PDF ডাউনলোড বা ডিলিট করতে পারেন।
+                একই সময়ে শুরু করা পরীক্ষার্থীদের জন্য আলাদা মেরিট কার্ড হবে এবং ব্যক্তিগত প্রাকটিস ফলাফল শিক্ষার্থীর পোর্টালে আলাদাভাবে দেখাবে।
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
@@ -913,6 +989,47 @@
             </div>
           </div>
 
+          <!-- ১) মেরিট লিস্ট সময় ভিত্তিক কন্ট্রোল প্যানেল -->
+          <div class="pt-3 border-t border-slate-100 bg-indigo-50/60 p-4 rounded-xl border border-indigo-200 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-indigo-950">⏱️ মেরিট লিস্টে অন্তর্ভুক্তির সময়-নিয়ম (Teacher Control):</span>
+              <span id="merit-timing-mode-badge" class="text-xs font-bold text-indigo-700 bg-white px-2.5 py-0.5 rounded-md border border-indigo-200"></span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <button type="button" id="btn-merit-timing-simultaneous" onclick="setMeritTimingMode('simultaneous')"
+                class="p-3 rounded-xl text-left border transition">
+                <p class="text-xs font-extrabold">১. একই সাথে শুরু করা পরীক্ষার্থী</p>
+                <p class="text-[11px] opacity-80 mt-0.5">শুধুমাত্র নির্ধারিত সময়ে একসাথে শুরু করা শিক্ষার্থীরা মেরিট লিস্টে আসবে</p>
+              </button>
+              <button type="button" id="btn-merit-timing-window" onclick="setMeritTimingMode('window')"
+                class="p-3 rounded-xl text-left border transition">
+                <p class="text-xs font-extrabold">২. নির্দিষ্ট সময়সীমার মধ্যে</p>
+                <p class="text-[11px] opacity-80 mt-0.5">শুরু ও শেষ সময়ের ভেতরে যেকোনো সময় পরীক্ষা দিলে মেরিট লিস্টে আসবে</p>
+              </button>
+              <button type="button" id="btn-merit-timing-fullday" onclick="setMeritTimingMode('fullday')"
+                class="p-3 rounded-xl text-left border transition">
+                <p class="text-xs font-extrabold">৩. পুরো দিনে যেকোনো সময়</p>
+                <p class="text-[11px] opacity-80 mt-0.5">সারা দিনের মধ্যে যেকোনো সময় পরীক্ষা দিলেই মেরিট লিস্টে যুক্ত হবে</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- ২) শিক্ষার্থীর নিজের ফলাফল ডিলিট করার ক্ষমতা অন/অফ -->
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-amber-50/70 p-3.5 rounded-xl border border-amber-200">
+            <div>
+              <p class="text-xs font-extrabold text-amber-950">🗑️ শিক্ষার্থীর পোর্টাল থেকে ফলাফল ডিলিট করার ক্ষমতা (অন/অফ):</p>
+              <p class="text-[11px] text-amber-800">অফ (Off) রাখলে কোনো শিক্ষার্থী তার প্রাকটিস বা পরীক্ষার ফলাফল ডিলিট করতে পারবে না।</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="student-delete-perm-status" class="px-2.5 py-1 rounded-full text-xs font-bold"></span>
+              <button type="button" id="btn-toggle-student-delete-perm" onclick="toggleStudentResultDeletePermission()"
+                class="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                অন / অফ পরিবর্তন করুন
+              </button>
+            </div>
+          </div>
+
+          <!-- ৩) নম্বর প্রদর্শন মোড -->
           <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-xl">
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-xs font-bold text-slate-700">নম্বর প্রদর্শন মোড:</span>
@@ -935,9 +1052,17 @@
           <div id="admin-merit-list-preview" class="space-y-4"></div>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-          <h3 class="text-base font-bold text-slate-900 mb-4">সকল শিক্ষার্থীর পরীক্ষার ফলাফল লগ</h3>
-          <div id="admin-results-list" class="space-y-3 text-sm"></div>
+        <!-- সকল শিক্ষার্থীর পরীক্ষার ফলাফল লগ (তারিখ অনুযায়ী গ্রুপ করা) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">সকল শিক্ষার্থীর পরীক্ষার ফলাফল লগ (তারিখ অনুযায়ী)</h3>
+              <p class="text-xs text-slate-500">প্রতিটি তারিখের অধীনে সব পরীক্ষার্থীর ফলাফল, ধরন (মেরিট/প্রাকটিস) ও সময় সাজানো আছে</p>
+            </div>
+            <input type="date" id="results-log-date-filter" onchange="renderAdminResults()"
+              class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50" />
+          </div>
+          <div id="admin-results-list" class="space-y-4 text-sm"></div>
         </div>
       </div>
 
@@ -979,7 +1104,6 @@
           <div id="admin-menu-items-manager" class="space-y-3 text-sm"></div>
         </div>
 
-        <!-- CHAPTER DATA CONTROL PANEL -->
         <div id="chapter-control-card" class="bg-white rounded-2xl shadow-sm border-2 border-indigo-200 p-5 sm:p-6 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
             <div>
@@ -1040,7 +1164,6 @@
       <h3 class="text-lg font-bold text-slate-900">পরীক্ষা সাবমিট করতে চান?</h3>
       <p id="submit-modal-summary" class="text-sm text-slate-600"></p>
 
-      <!-- ফাঁকা প্রশ্নের সতর্কতা ও ক্লিকেবল প্রশ্ন জাম্প বক্স -->
       <div id="submit-unanswered-warning-box" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3.5 space-y-2.5">
         <p class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
           <span>⚠️ সতর্কতা: নিচের প্রশ্নগুলোর উত্তর এখনো দেওয়া হয়নি (ফাঁকা রয়েছে)!</span>
@@ -1153,6 +1276,42 @@
       const nb = normalizeBdMobile(b);
       if (na && nb && na === nb) return true;
       return String(a || "").trim() === String(b || "").trim();
+    }
+
+    // ==================== DATE KEY HELPERS (TODAY / YESTERDAY / CUSTOM) ====================
+    function getIsoDateKeyFromTimestamp(ts) {
+      const d = new Date(ts || Date.now());
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function getResultIsoDateKey(r) {
+      if (r && r.dateIso && /^\d{4}-\d{2}-\d{2}$/.test(r.dateIso)) {
+        return r.dateIso;
+      }
+      if (r && typeof r.submittedAtTs === "number" && Number.isFinite(r.submittedAtTs)) {
+        return getIsoDateKeyFromTimestamp(r.submittedAtTs);
+      }
+      if (r && typeof r.id === "string" && r.id.startsWith("RES-")) {
+        const parsedTs = Number(r.id.slice(4));
+        if (Number.isFinite(parsedTs) && parsedTs > 1500000000000) {
+          return getIsoDateKeyFromTimestamp(parsedTs);
+        }
+      }
+      return getIsoDateKeyFromTimestamp(Date.now());
+    }
+
+    function formatIsoDateBn(isoDateStr) {
+      if (!isoDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoDateStr)) return isoDateStr || "---";
+      const [y, m, d] = isoDateStr.split("-");
+      const todayKey = getIsoDateKeyFromTimestamp(Date.now());
+      const yesterdayKey = getIsoDateKeyFromTimestamp(Date.now() - 24 * 60 * 60 * 1000);
+      const base = `${toBn(d)}/${toBn(m)}/${toBn(y)}`;
+      if (isoDateStr === todayKey) return `${base} (আজকে)`;
+      if (isoDateStr === yesterdayKey) return `${base} (গতকাল)`;
+      return base;
     }
 
     function setAuthProgress(mode, pct, stepText) {
@@ -1271,6 +1430,8 @@
         activeSetId: state.activeSetId || "",
         meritListPublished: !!state.meritListPublished,
         meritScoreMode: state.meritScoreMode || "full",
+        meritTimingMode: state.meritTimingMode || "simultaneous",
+        allowStudentResultDelete: !!state.allowStudentResultDelete,
         examSettings: state.examSettings || {},
         students: state.students || [],
         results: state.results || [],
@@ -1312,6 +1473,8 @@
         studentArchivePermission: state.studentArchivePermission || "approved_only",
         meritListPublished: !!state.meritListPublished,
         meritScoreMode: state.meritScoreMode || "full",
+        meritTimingMode: state.meritTimingMode || "simultaneous",
+        allowStudentResultDelete: !!state.allowStudentResultDelete,
         deviceAlerts: state.deviceAlerts || [],
         examSettings: state.examSettings || {},
         students: state.students || [],
@@ -1347,6 +1510,8 @@
         studentArchivePermission: state.studentArchivePermission || "approved_only",
         meritListPublished: !!state.meritListPublished,
         meritScoreMode: state.meritScoreMode || "full",
+        meritTimingMode: state.meritTimingMode || "simultaneous",
+        allowStudentResultDelete: !!state.allowStudentResultDelete,
         deviceAlerts: state.deviceAlerts || [],
         examSettings: state.examSettings || {},
         students: state.students || [],
@@ -1427,6 +1592,8 @@
       studentArchivePermission: "approved_only",
       meritListPublished: false,
       meritScoreMode: "full",
+      meritTimingMode: "simultaneous",
+      allowStudentResultDelete: true,
       deviceAlerts: [],
       menuPages: structuredClone(defaultMenuPages),
       examSettings: {
@@ -1510,6 +1677,8 @@
           studentArchivePermission: state.studentArchivePermission,
           meritListPublished: state.meritListPublished,
           meritScoreMode: state.meritScoreMode,
+          meritTimingMode: state.meritTimingMode,
+          allowStudentResultDelete: state.allowStudentResultDelete,
           examSettings: state.examSettings,
           questionSets: state.questionSets,
           deviceAlerts: state.deviceAlerts,
@@ -1557,6 +1726,8 @@
         if (m.studentArchivePermission) state.studentArchivePermission = m.studentArchivePermission;
         if (typeof m.meritListPublished === "boolean") state.meritListPublished = m.meritListPublished;
         if (m.meritScoreMode) state.meritScoreMode = m.meritScoreMode;
+        if (m.meritTimingMode) state.meritTimingMode = m.meritTimingMode;
+        if (typeof m.allowStudentResultDelete === "boolean") state.allowStudentResultDelete = m.allowStudentResultDelete;
         if (m.examSettings && typeof m.examSettings === "object") state.examSettings = m.examSettings;
         if (Array.isArray(m.deviceAlerts)) state.deviceAlerts = m.deviceAlerts;
         if (Array.isArray(m.menuPages) && m.menuPages.length > 0) {
@@ -1573,6 +1744,8 @@
           studentArchivePermission: state.studentArchivePermission,
           meritListPublished: state.meritListPublished,
           meritScoreMode: state.meritScoreMode,
+          meritTimingMode: state.meritTimingMode,
+          allowStudentResultDelete: state.allowStudentResultDelete,
           examSettings: state.examSettings,
           questionSets: state.questionSets,
           deviceAlerts: state.deviceAlerts,
@@ -1653,6 +1826,12 @@
         if (!parsed.meritScoreMode) {
           parsed.meritScoreMode = "full";
         }
+        if (!parsed.meritTimingMode) {
+          parsed.meritTimingMode = "simultaneous";
+        }
+        if (typeof parsed.allowStudentResultDelete !== "boolean") {
+          parsed.allowStudentResultDelete = true;
+        }
         if (!Array.isArray(parsed.deviceAlerts)) {
           parsed.deviceAlerts = [];
         }
@@ -1730,6 +1909,11 @@
     let selectedAdminSetId = state.activeSetId || (state.questionSets[0] && state.questionSets[0].id) || null;
     let selectedChapterSlug = null;
     let activeMenuSlug = "home";
+    let recentExamineeFilter = "all";
+    let waitingRoomState = {
+      joined: false,
+      setId: null
+    };
 
     let examSession = null;
     let examTimerInterval = null;
@@ -1773,8 +1957,44 @@
       return state.students.length;
     }
 
+    function getUniqueExamineesFromResults(filteredResults) {
+      const uniqueMap = new Map();
+      for (const r of filteredResults) {
+        const key = r.studentId || normalizeBdMobile(r.studentMobile) || r.studentMobile;
+        if (!key) continue;
+        if (!uniqueMap.has(key)) {
+          uniqueMap.set(key, {
+            key,
+            studentId: r.studentId || "",
+            studentName: r.studentName || "শিক্ষার্থী",
+            studentMobile: r.studentMobile || "---",
+            attempts: 0,
+            latestExamTitle: r.examTitle || "---",
+            latestDate: r.date || "---",
+            latestDateIso: getResultIsoDateKey(r),
+            bestScore: r.disqualified ? null : r.score,
+            totalMarks: r.total || 0,
+            anyDisqualified: !!r.disqualified
+          });
+        }
+        const entry = uniqueMap.get(key);
+        entry.attempts += 1;
+        entry.latestExamTitle = r.examTitle || entry.latestExamTitle;
+        entry.latestDate = r.date || entry.latestDate;
+        entry.latestDateIso = getResultIsoDateKey(r);
+        if (!r.disqualified) {
+          if (entry.bestScore === null || r.score > entry.bestScore) {
+            entry.bestScore = r.score;
+            entry.totalMarks = r.total || entry.totalMarks;
+          }
+        }
+      }
+      return Array.from(uniqueMap.values());
+    }
+
     function getTotalExamineeCount() {
-      return state.students.filter(s => !s.blocked && getStudentAccessStatus(s).allowed).length;
+      const uniqueParticipants = getUniqueExamineesFromResults(state.results || []);
+      return uniqueParticipants.length;
     }
 
     function updateAdminAlertBadge() {
@@ -1988,7 +2208,103 @@
       }
     });
 
-    async function launchExamForSet(targetSet) {
+    function toggleWaitingRoomJoin() {
+      const set = getActiveSet();
+      if (!set) return;
+      waitingRoomState.joined = !waitingRoomState.joined;
+      waitingRoomState.setId = waitingRoomState.joined ? set.id : null;
+      updateWaitingRoomUi();
+      if (waitingRoomState.joined) {
+        showToast("আপনি পরীক্ষা ওয়েটিং রুমে যুক্ত হয়েছেন! কাউন্টডাউন শেষ হলেই পরীক্ষা অটো শুরু হবে।", "success");
+      } else {
+        showToast("ওয়েটিং রুম থেকে বের হয়েছেন।", "info");
+      }
+    }
+
+    function updateWaitingRoomUi() {
+      const joinBtn = document.getElementById("btn-join-waiting-room");
+      const joinedBadge = document.getElementById("waiting-room-joined-badge");
+      if (!joinBtn || !joinedBadge) return;
+      if (waitingRoomState.joined) {
+        joinBtn.textContent = "ওয়েটিং রুম ত্যাগ করুন";
+        joinBtn.className = "px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition";
+        joinedBadge.classList.remove("hidden");
+      } else {
+        joinBtn.textContent = "পরীক্ষা ওয়েটিং রুমে জয়েন করুন (অটো-স্টার্ট চালু)";
+        joinBtn.className = "px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-xs transition";
+        joinedBadge.classList.add("hidden");
+      }
+    }
+
+    // পরীক্ষাটি মেরিট লিস্টের যোগ্য নাকি ব্যক্তিগত প্রাকটিস তা নির্ণয় করা
+    function evaluateExamAttemptEligibility(startedAtTs, targetSet) {
+      const mode = state.meritTimingMode || "simultaneous";
+      const startTs = state.examSettings.startTime ? new Date(state.examSettings.startTime).getTime() : null;
+      const endTs = state.examSettings.endTime ? new Date(state.examSettings.endTime).getTime() : null;
+      const isConfiguredActiveSet = targetSet && targetSet.id === state.activeSetId;
+
+      if (!isConfiguredActiveSet) {
+        return {
+          isMeritEligible: false,
+          attemptMode: "practice",
+          cohortTag: "ব্যক্তিগত প্রাকটিস"
+        };
+      }
+
+      if (mode === "fullday") {
+        const dayKey = getIsoDateKeyFromTimestamp(startedAtTs);
+        return {
+          isMeritEligible: true,
+          attemptMode: "merit",
+          cohortTag: `সারাদিন ব্যাচ (${formatIsoDateBn(dayKey)})`
+        };
+      }
+
+      if (mode === "window") {
+        const afterStart = !startTs || startedAtTs >= (startTs - 30000);
+        const beforeEnd = !endTs || startedAtTs <= endTs;
+        if (afterStart && beforeEnd) {
+          return {
+            isMeritEligible: true,
+            attemptMode: "merit",
+            cohortTag: startTs
+              ? `নির্ধারিত সময়সীমা (${new Date(startTs).toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" })})`
+              : "নির্ধারিত সময়সীমা"
+          };
+        }
+        return {
+          isMeritEligible: false,
+          attemptMode: "practice",
+          cohortTag: "ব্যক্তিগত প্রাকটিস"
+        };
+      }
+
+      // mode === "simultaneous": নির্ধারিত শুরুর সময়ের সাথে একসাথে শুরু (৫ মিনিট গ্রেস উইন্ডো)
+      if (startTs) {
+        const diffFromStart = Math.abs(startedAtTs - startTs);
+        const SIMULTANEOUS_GRACE_MS = 5 * 60 * 1000;
+        if (diffFromStart <= SIMULTANEOUS_GRACE_MS) {
+          return {
+            isMeritEligible: true,
+            attemptMode: "merit",
+            cohortTag: `একসাথে শুরু (${new Date(startTs).toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" })})`
+          };
+        }
+        return {
+          isMeritEligible: false,
+          attemptMode: "practice",
+          cohortTag: "ব্যক্তিগত প্রাকটিস (আলাদা সময়ে অংশগ্রহণ)"
+        };
+      }
+
+      return {
+        isMeritEligible: true,
+        attemptMode: "merit",
+        cohortTag: "চলমান পরীক্ষা ব্যাচ"
+      };
+    }
+
+    async function launchExamForSet(targetSet, isAutoTriggeredFromCountdown = false) {
       if (!currentStudent) return;
       await pullFromGoogleSheetNow();
       currentStudent = state.students.find(s => isSameMobile(s.mobile, currentStudent.mobile) || s.id === currentStudent.id) || currentStudent;
@@ -2015,12 +2331,25 @@
         return;
       }
 
-      const win = isExamWindowOpen();
-      if (!win.open) {
-        renderDashboard();
-        showView("view-dashboard");
-        showToast(win.reason === "before_start" ? "পরীক্ষা নির্ধারিত সময়ের আগে শুরু হবে না।" : "পরীক্ষার সময় শেষ হয়েছে।", "warn");
-        return;
+      const isActiveExamCard = targetSet.id === state.activeSetId;
+      if (isActiveExamCard) {
+        const win = isExamWindowOpen();
+        if (!win.open) {
+          if (win.reason === "before_start") {
+            waitingRoomState.joined = true;
+            waitingRoomState.setId = targetSet.id;
+            renderDashboard();
+            showView("view-dashboard");
+            const waitBoxEl = document.getElementById("dash-wait-box");
+            if (waitBoxEl) waitBoxEl.scrollIntoView({ behavior: "smooth", block: "center" });
+            showToast("পরীক্ষার নির্ধারিত সময়ের আগে আপনি ওয়েটিং রুমে যুক্ত হয়েছেন! কাউন্টডাউন শেষ হলেই পরীক্ষা অটো শুরু হবে।", "info");
+            return;
+          }
+          renderDashboard();
+          showView("view-dashboard");
+          showToast("পরীক্ষার নির্ধারিত সময় শেষ হয়েছে।", "warn");
+          return;
+        }
       }
 
       if (!Array.isArray(targetSet.questions) || targetSet.questions.length === 0) {
@@ -2028,9 +2357,11 @@
         return;
       }
 
-      state.activeSetId = targetSet.id;
-      saveState();
-      updateHeader();
+      waitingRoomState.joined = false;
+      waitingRoomState.setId = null;
+
+      const nowStartedTs = Date.now();
+      const eligibility = evaluateExamAttemptEligibility(nowStartedTs, targetSet);
 
       const durationSec = (state.examSettings.durationMinutes || 20) * 60;
       examSession = {
@@ -2043,7 +2374,11 @@
         warnings: 0,
         totalSeconds: durationSec,
         remainingSeconds: durationSec,
-        startedAt: Date.now()
+        startedAt: nowStartedTs,
+        isMeritEligible: eligibility.isMeritEligible,
+        attemptMode: eligibility.attemptMode,
+        cohortTag: eligibility.cohortTag,
+        autoStarted: isAutoTriggeredFromCountdown
       };
 
       updateHeader();
@@ -2065,7 +2400,79 @@
         showToast("এই প্রশ্ন কার্ডটি শিক্ষক প্যানেল থেকে ডিজেবল করা আছে।", "warn");
         return;
       }
-      launchExamForSet(chosenSet);
+      launchExamForSet(chosenSet, false);
+    }
+
+    function renderRecentExamineesFiltered() {
+      const listEl = document.getElementById("admin-recent-examinees-filtered-list");
+      const datePicker = document.getElementById("recent-examinee-date-picker");
+      if (!listEl) return;
+
+      const todayKey = getIsoDateKeyFromTimestamp(Date.now());
+      const yesterdayKey = getIsoDateKeyFromTimestamp(Date.now() - 24 * 60 * 60 * 1000);
+
+      const btnAll = document.getElementById("btn-filter-rec-all");
+      const btnToday = document.getElementById("btn-filter-rec-today");
+      const btnYesterday = document.getElementById("btn-filter-rec-yesterday");
+      if (btnAll && btnToday && btnYesterday) {
+        btnAll.className = `px-3 py-1.5 rounded-lg text-xs font-bold border transition ${recentExamineeFilter === "all" ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-300"}`;
+        btnToday.className = `px-3 py-1.5 rounded-lg text-xs font-bold border transition ${recentExamineeFilter === "today" ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-300"}`;
+        btnYesterday.className = `px-3 py-1.5 rounded-lg text-xs font-bold border transition ${recentExamineeFilter === "yesterday" ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-300"}`;
+      }
+
+      let filteredResults = state.results || [];
+      let filterCaption = "সকল দিনের অংশগ্রহণকারী";
+
+      if (recentExamineeFilter === "today") {
+        filteredResults = filteredResults.filter(r => getResultIsoDateKey(r) === todayKey);
+        filterCaption = `আজকের (${formatIsoDateBn(todayKey)}) অংশগ্রহণকারী`;
+      } else if (recentExamineeFilter === "yesterday") {
+        filteredResults = filteredResults.filter(r => getResultIsoDateKey(r) === yesterdayKey);
+        filterCaption = `গতকালের (${formatIsoDateBn(yesterdayKey)}) অংশগ্রহণকারী`;
+      } else if (recentExamineeFilter === "custom" && datePicker && datePicker.value) {
+        const picked = datePicker.value;
+        filteredResults = filteredResults.filter(r => getResultIsoDateKey(r) === picked);
+        filterCaption = `${formatIsoDateBn(picked)} তারিখের অংশগ্রহণকারী`;
+      }
+
+      const uniqueList = getUniqueExamineesFromResults(filteredResults);
+      if (uniqueList.length === 0) {
+        listEl.innerHTML = `<p class="text-slate-500 text-xs py-3 text-center bg-slate-50 rounded-xl border border-slate-200">${filterCaption}: কোনো পরীক্ষার্থী পাওয়া যায়নি।</p>`;
+        return;
+      }
+
+      listEl.innerHTML = `
+        <div class="text-xs font-bold text-sky-900 bg-sky-50 border border-sky-200 px-3 py-2 rounded-xl flex items-center justify-between">
+          <span>${filterCaption}</span>
+          <span>মোট অংশগ্রহণকারী: ${toBn(uniqueList.length)} জন</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1">
+          ${uniqueList.slice().reverse().map((u, idx) => `
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/80 flex items-center justify-between gap-2">
+              <div>
+                <p class="font-bold text-slate-900 text-xs sm:text-sm">
+                  ${toBn(idx + 1)}. ${u.studentName} <span class="text-slate-500 font-normal">(${u.studentMobile})</span>
+                </p>
+                <p class="text-[11px] text-slate-500 mt-0.5">
+                  সর্বশেষ পরীক্ষা: ${u.latestExamTitle} • মোট অংশগ্রহণ: <strong>${toBn(u.attempts)} বার</strong>
+                </p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold shrink-0">
+                ${u.bestScore !== null ? `${toBn(u.bestScore)}/${toBn(u.totalMarks)}` : "বাতিল"}
+              </span>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function setRecentExamineeFilter(mode) {
+      recentExamineeFilter = mode;
+      if (mode !== "custom") {
+        const dp = document.getElementById("recent-examinee-date-picker");
+        if (dp) dp.value = "";
+      }
+      renderRecentExamineesFiltered();
     }
 
     function updateTeacherPanelStats() {
@@ -2073,11 +2480,20 @@
       const examineeCount = getTotalExamineeCount();
       const pendingCount = state.students.filter(s => !s.blocked && !s.approved).length;
 
+      const todayKey = getIsoDateKeyFromTimestamp(Date.now());
+      const yesterdayKey = getIsoDateKeyFromTimestamp(Date.now() - 24 * 60 * 60 * 1000);
+      const todayExaminees = getUniqueExamineesFromResults((state.results || []).filter(r => getResultIsoDateKey(r) === todayKey)).length;
+      const yesterdayExaminees = getUniqueExamineesFromResults((state.results || []).filter(r => getResultIsoDateKey(r) === yesterdayKey)).length;
+
       const admRegEl = document.getElementById("admin-stat-total-reg");
       const admExEl = document.getElementById("admin-stat-examinees");
+      const admTodayEl = document.getElementById("admin-stat-today-count");
+      const admYestEl = document.getElementById("admin-stat-yesterday-count");
       const admPenEl = document.getElementById("admin-stat-pending");
       if (admRegEl) admRegEl.textContent = `${toBn(regCount)} জন`;
       if (admExEl) admExEl.textContent = `${toBn(examineeCount)} জন`;
+      if (admTodayEl) admTodayEl.textContent = toBn(todayExaminees);
+      if (admYestEl) admYestEl.textContent = toBn(yesterdayExaminees);
       if (admPenEl) admPenEl.textContent = `${toBn(pendingCount)} জন`;
     }
 
@@ -2323,8 +2739,10 @@
     document.getElementById("btn-student-logout").addEventListener("click", () => {
       currentStudent = null;
       activeMenuSlug = "home";
+      waitingRoomState = { joined: false, setId: null };
       examSession = null;
       clearInterval(examTimerInterval);
+      clearInterval(dashCountdownInterval);
       exitExamFullscreenMode();
       updateHeader();
       renderTopMenuBar();
@@ -2345,17 +2763,27 @@
       return { open: true, startTs, endTs };
     }
 
+    function isResultIncludedInMeritList(r) {
+      if (!r || r.disqualified) return false;
+      if (r.attemptMode === "practice") return false;
+      if (r.isMeritEligible === false) return false;
+      return true;
+    }
+
     function buildExamMeritGroups() {
-      const validResults = state.results.filter(r => !r.disqualified);
+      const meritEligibleResults = state.results.filter(isResultIncludedInMeritList);
       const groupsMap = new Map();
 
-      for (const r of validResults) {
-        const examKey = r.setId || r.examTitle || "default-exam";
+      for (const r of meritEligibleResults) {
+        const cohortSuffix = r.cohortTag ? ` • ${r.cohortTag}` : "";
+        const examKey = `${r.setId || r.examTitle || "default-exam"}::${r.cohortTag || "default"}`;
         if (!groupsMap.has(examKey)) {
           groupsMap.set(examKey, {
             examKey,
             setId: r.setId || "",
             examTitle: r.examTitle || "পরীক্ষা",
+            cohortLabel: r.cohortTag || "নির্ধারিত ব্যাচ",
+            displayHeading: `${r.examTitle || "পরীক্ষা"}${cohortSuffix}`,
             bestByStudent: new Map()
           });
         }
@@ -2391,6 +2819,8 @@
           examKey: grp.examKey,
           setId: grp.setId,
           examTitle: grp.examTitle,
+          cohortLabel: grp.cohortLabel,
+          displayHeading: grp.displayHeading,
           totalParticipants: sortedList.length,
           ranked: rankedWithPos
         };
@@ -2438,6 +2868,36 @@
       showToast(labels[mode] || "আপডেট হয়েছে", "info");
     }
 
+    function setMeritTimingMode(mode) {
+      state.meritTimingMode = mode;
+      saveState();
+      renderAdminResults();
+      if (currentStudent && !document.getElementById("view-dashboard").classList.contains("hidden")) {
+        renderStudentMeritSheet();
+      }
+      const labels = {
+        simultaneous: "মেরিট লিস্ট মোড: শুধুমাত্র নির্ধারিত সময়ে একসাথে শুরু করা পরীক্ষার্থীরা মেরিট লিস্টে আসবে।",
+        window: "মেরিট লিস্ট মোড: নির্ধারিত সময়সীমার মধ্যে অংশগ্রহণকারীরা মেরিট লিস্টে আসবে।",
+        fullday: "মেরিট লিস্ট মোড: পুরো দিনে যেকোনো সময় পরীক্ষা দিলেই মেরিট লিস্টে যুক্ত হবে।"
+      };
+      showToast(labels[mode] || "আপডেট হয়েছে", "success");
+    }
+
+    function toggleStudentResultDeletePermission() {
+      state.allowStudentResultDelete = !state.allowStudentResultDelete;
+      saveState();
+      renderAdminResults();
+      if (currentStudent && !document.getElementById("view-dashboard").classList.contains("hidden")) {
+        renderDashboard();
+      }
+      showToast(
+        state.allowStudentResultDelete
+          ? "শিক্ষার্থীদের ফলাফল ডিলিট করার ক্ষমতা চালু (On) করা হয়েছে।"
+          : "শিক্ষার্থীদের ফলাফল ডিলিট করার ক্ষমতা বন্ধ (Off) করা হয়েছে।",
+        state.allowStudentResultDelete ? "success" : "warn"
+      );
+    }
+
     function deleteExamMeritCard(examKeyEncoded, examTitleEncoded) {
       const examKey = decodeURIComponent(examKeyEncoded);
       const examTitle = decodeURIComponent(examTitleEncoded);
@@ -2445,8 +2905,8 @@
       if (!ok) return;
 
       state.results = state.results.filter(r => {
-        if (r.disqualified) return true;
-        const rKey = r.setId || r.examTitle || "default-exam";
+        if (!isResultIncludedInMeritList(r)) return true;
+        const rKey = `${r.setId || r.examTitle || "default-exam"}::${r.cohortTag || "default"}`;
         return rKey !== examKey;
       });
       saveState();
@@ -2474,7 +2934,7 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8" />
-<title>মেরিট লিস্ট — ${grp.examTitle}</title>
+<title>মেরিট লিস্ট — ${grp.displayHeading}</title>
 <style>
   body { font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif; max-width: 820px; margin: 24px auto; padding: 16px; color: #0f172a; }
   .head { background: #1e1b4b; color: #fff; padding: 18px 22px; border-radius: 12px; margin-bottom: 16px; }
@@ -2490,7 +2950,7 @@
     <button onclick="window.print()" style="padding:10px 18px;background:#e11d48;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">PDF হিসেবে সেভ / প্রিন্ট করুন</button>
   </div>
   <div class="head">
-    <h2 style="margin:0;">মেরিট লিস্ট: ${grp.examTitle}</h2>
+    <h2 style="margin:0;">মেরিট লিস্ট: ${grp.displayHeading}</h2>
     <div class="meta">মোট পরীক্ষার্থী: ${toBn(grp.totalParticipants)} জন • অথর/শিক্ষক: ${state.authorName || "---"} • নম্বর মোড: ${modeName} • তারিখ: ${new Date().toLocaleString("bn-BD")}</div>
   </div>
   <table>
@@ -2536,7 +2996,7 @@
 
       return groups.map(grp => {
         const encKey = encodeURIComponent(grp.examKey);
-        const encTitle = encodeURIComponent(grp.examTitle);
+        const encTitle = encodeURIComponent(grp.displayHeading);
         const myEntry = currentStudent
           ? grp.ranked.find(item => item.studentId === currentStudent.id || isSameMobile(item.studentMobile, currentStudent.mobile))
           : null;
@@ -2545,7 +3005,10 @@
           <div class="rounded-2xl border border-slate-200 bg-slate-50/60 overflow-hidden shadow-2xs">
             <div class="px-4 py-3.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">পরীক্ষার মেরিট কার্ড</span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">পরীক্ষার মেরিট কার্ড</span>
+                  <span class="text-[11px] font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded">${grp.cohortLabel}</span>
+                </div>
                 <h4 class="text-base font-bold text-slate-900 mt-1">${grp.examTitle}</h4>
                 ${myEntry ? `<p class="text-xs font-bold text-indigo-700 mt-1">আপনার অবস্থান / মেধাক্রম: ${toBn(myEntry.meritRank)}ম (মোট ${toBn(grp.totalParticipants)} জন পরীক্ষার্থীর মধ্যে)</p>` : ""}
               </div>
@@ -2597,6 +3060,16 @@
     function renderStudentMeritSheet() {
       const statusPill = document.getElementById("merit-publish-status-pill");
       const bodyEl = document.getElementById("student-merit-sheet-body");
+      const noteEl = document.getElementById("merit-mode-student-note");
+
+      const tMode = state.meritTimingMode || "simultaneous";
+      if (noteEl) {
+        noteEl.textContent = tMode === "simultaneous"
+          ? "নিয়ম: নির্ধারিত সময়ে একসাথে শুরু করা পরীক্ষার্থীদের ফলাফল এই মেরিট কার্ডে প্রদর্শিত হয়।"
+          : (tMode === "window"
+              ? "নিয়ম: নির্ধারিত সময়সীমার মধ্যে অংশগ্রহণকারীদের ফলাফল এই মেরিট কার্ডে প্রদর্শিত হয়।"
+              : "নিয়ম: সারাদিনের মধ্যে অংশগ্রহণকারীদের ফলাফল এই মেরিট কার্ডে প্রদর্শিত হয়।");
+      }
 
       if (!state.meritListPublished) {
         statusPill.className = "px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800";
@@ -2617,9 +3090,13 @@
 
     function deleteStudentPastResult(resultId) {
       if (!currentStudent) return;
-      const target = state.results.find(r => r.id === resultId && r.studentId === currentStudent.id);
+      if (!state.allowStudentResultDelete) {
+        showToast("শিক্ষক প্যানেল থেকে ফলাফল ডিলিট করার অনুমতি বন্ধ (Off) রাখা হয়েছে।", "warn");
+        return;
+      }
+      const target = state.results.find(r => r.id === resultId && (r.studentId === currentStudent.id || isSameMobile(r.studentMobile, currentStudent.mobile)));
       if (!target) return;
-      const ok = confirm(`আপনি কি "${target.examTitle}"-এর এই ফলাফলটি রিমুভ করতে চান?`);
+      const ok = confirm(`আপনি কি "${target.examTitle}"-এর এই ফলাফলটি ডিলিট করতে চান?`);
       if (!ok) return;
 
       state.results = state.results.filter(r => r.id !== resultId);
@@ -2628,7 +3105,48 @@
       if (!document.getElementById("view-admin").classList.contains("hidden")) {
         renderAdminResults();
       }
-      showToast("পূর্ববর্তী ফলাফল রিমুভ করা হয়েছে।", "info");
+      showToast("ফলাফলটি ডিলিট করা হয়েছে।", "info");
+    }
+
+    function renderStudentResultsSection(containerEl, resultsArray, emptyMsg) {
+      const canDelete = !!state.allowStudentResultDelete;
+      if (!resultsArray || resultsArray.length === 0) {
+        containerEl.innerHTML = `<p class="text-slate-500 text-sm">${emptyMsg}</p>`;
+        return;
+      }
+
+      containerEl.innerHTML = resultsArray.slice().reverse().map(r => {
+        const isPractice = !isResultIncludedInMeritList(r) && !r.disqualified;
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl border ${isPractice ? "border-teal-200 bg-teal-50/40" : "border-slate-200 bg-slate-50"}">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <p class="font-bold text-slate-900">${r.examTitle}</p>
+                ${isPractice
+                  ? `<span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 text-[11px] font-bold">ব্যক্তিগত প্রাকটিস</span>`
+                  : (!r.disqualified ? `<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[11px] font-bold">মেরিট পরীক্ষা</span>` : "")
+                }
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">${r.date}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${r.disqualified
+                ? `<span class="px-3 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-xs">বাতিল (Disqualified)</span>`
+                : `<span class="font-bold text-indigo-700 mr-1">${toBn(r.score)} / ${toBn(r.total)}</span>
+                   <button type="button" onclick="viewSavedResult('${r.id}')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-800">
+                     ফলাফল ও PDF দেখুন
+                   </button>`
+              }
+              ${canDelete
+                ? `<button type="button" onclick="deleteStudentPastResult('${r.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-bold transition">
+                     ডিলিট
+                   </button>`
+                : ""
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     function renderDashboard() {
@@ -2689,9 +3207,10 @@
         statusBadge.textContent = "সেটটি সাময়িক বন্ধ";
         launchBtn.disabled = true;
       } else if (!win.open && win.reason === "before_start") {
-        statusBadge.textContent = "নির্ধারিত সময়ের অপেক্ষায়";
+        statusBadge.textContent = "নির্ধারিত সময়ের অপেক্ষায় (ওয়েটিং রুম)";
         waitBox.classList.remove("hidden");
-        launchBtn.disabled = true;
+        updateWaitingRoomUi();
+        launchBtn.disabled = false;
         document.getElementById("dash-start-text").textContent = new Date(win.startTs).toLocaleString("bn-BD");
         document.getElementById("dash-end-text").textContent = win.endTs ? new Date(win.endTs).toLocaleString("bn-BD") : "নির্ধারিত নয়";
 
@@ -2700,10 +3219,15 @@
           const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
           const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
           const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
-          document.getElementById("dash-countdown").textContent = `${h}:${m}:${s}`;
+          document.getElementById("dash-countdown").textContent = `${toBn(h)}:${toBn(m)}:${toBn(s)}`;
           if (diff <= 0) {
             clearInterval(dashCountdownInterval);
-            renderDashboard();
+            if (waitingRoomState.joined && currentStudent && (!examSession || !examSession.active)) {
+              const target = state.questionSets.find(st => st.id === (waitingRoomState.setId || set.id)) || set;
+              launchExamForSet(target, true);
+            } else {
+              renderDashboard();
+            }
           }
         };
         updateCount();
@@ -2720,32 +3244,31 @@
       renderStudentMeritSheet();
       renderStudentQuestionArchive(access);
 
-      const pastContainer = document.getElementById("student-past-results");
-      const myResults = state.results.filter(r => r.studentId === currentStudent.id || isSameMobile(r.studentMobile, currentStudent.mobile));
-      if (myResults.length === 0) {
-        pastContainer.innerHTML = `<p class="text-slate-500 text-sm">আপনি এখনো কোনো পরীক্ষায় অংশ নেননি।</p>`;
-      } else {
-        pastContainer.innerHTML = myResults.slice().reverse().map(r => `
-          <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl border border-slate-200 bg-slate-50">
-            <div>
-              <p class="font-bold text-slate-900">${r.examTitle}</p>
-              <p class="text-xs text-slate-500">${r.date}</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              ${r.disqualified
-                ? `<span class="px-3 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-xs">বাতিল (Disqualified)</span>`
-                : `<span class="font-bold text-indigo-700 mr-1">${toBn(r.score)} / ${toBn(r.total)}</span>
-                   <button type="button" onclick="viewSavedResult('${r.id}')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-800">
-                     ফলাফল ও PDF দেখুন
-                   </button>`
-              }
-              <button type="button" onclick="deleteStudentPastResult('${r.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-bold transition">
-                রিমুভ
-              </button>
-            </div>
-          </div>
-        `).join("");
+      const delBadge = document.getElementById("student-delete-perm-badge");
+      if (delBadge) {
+        if (state.allowStudentResultDelete) {
+          delBadge.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+          delBadge.textContent = "ফলাফল ডিলিট চালু";
+        } else {
+          delBadge.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700";
+          delBadge.textContent = "ডিলিট সংরক্ষিত (শিক্ষক কর্তৃক লকড)";
+        }
       }
+
+      const myResults = state.results.filter(r => r.studentId === currentStudent.id || isSameMobile(r.studentMobile, currentStudent.mobile));
+      const myPracticeResults = myResults.filter(r => !isResultIncludedInMeritList(r) && !r.disqualified);
+
+      renderStudentResultsSection(
+        document.getElementById("student-practice-results"),
+        myPracticeResults,
+        "এখনো কোনো ব্যক্তিগত প্রাকটিস পরীক্ষার ফলাফল নেই। প্রশ্ন আর্কাইভ থেকে সক্রিয় কার্ডে পরীক্ষা দিলে এখানে দেখতে পাবেন।"
+      );
+
+      renderStudentResultsSection(
+        document.getElementById("student-past-results"),
+        myResults,
+        "আপনি এখনো কোনো পরীক্ষায় অংশ নেননি।"
+      );
     }
 
     function renderStudentQuestionArchive(access) {
@@ -2772,13 +3295,15 @@
 
         const topStatusBadge = isSelectedForExam
           ? `<span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-amber-950 bg-amber-300/90 border border-amber-500/40 px-2.5 py-0.5 rounded-full">
-               ⭐ পরীক্ষার জন্য নির্বাচিত
+               ⭐ নির্ধারিত পরীক্ষার সেট
              </span>`
           : (isDisabled
               ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-rose-700 bg-rose-100 border border-rose-200 px-2.5 py-0.5 rounded-full">
                    🔒 ডিজেবল করা আছে
                  </span>`
-              : "");
+              : `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-teal-800 bg-teal-100 border border-teal-200 px-2.5 py-0.5 rounded-full">
+                   📝 প্রাকটিস সেট (Enabled)
+                 </span>`);
 
         const footerHtml = isDisabled
           ? `<div class="pt-3 border-t border-slate-200 flex items-center justify-between text-xs font-bold text-slate-500">
@@ -2786,7 +3311,7 @@
                <span>🔒</span>
              </div>`
           : `<div class="pt-3 border-t ${isSelectedForExam ? "border-amber-200 text-amber-900" : "border-slate-100 text-indigo-600"} flex items-center justify-between text-xs font-bold">
-               <span>${isSelectedForExam ? "চলমান পরীক্ষার সেট — শুরু করুন" : "সরাসরি পরীক্ষা শুরু করুন"}</span>
+               <span>${isSelectedForExam ? "পরীক্ষায় জয়েন / শুরু করুন" : "প্রাকটিস পরীক্ষা শুরু করুন"}</span>
                <span class="group-hover:translate-x-1 transition">→</span>
              </div>`;
 
@@ -2818,7 +3343,7 @@
 
     document.getElementById("btn-launch-exam").addEventListener("click", async () => {
       const set = getActiveSet();
-      await launchExamForSet(set);
+      await launchExamForSet(set, false);
     });
 
     function updateTimeProgressBar() {
@@ -3147,15 +3672,23 @@
       exitExamFullscreenMode();
       updateHeader();
 
+      const nowTs = Date.now();
+      const dateIso = getIsoDateKeyFromTimestamp(nowTs);
+
       if (disqualified) {
         const dqRecord = {
-          id: "RES-" + Date.now(),
+          id: "RES-" + nowTs,
+          submittedAtTs: nowTs,
+          dateIso,
           studentId: currentStudent.id,
           studentName: currentStudent.name,
           studentMobile: currentStudent.mobile,
           setId: examSession.setId || "",
           examTitle: examSession.examTitle,
-          date: new Date().toLocaleString("bn-BD"),
+          date: new Date(nowTs).toLocaleString("bn-BD"),
+          isMeritEligible: false,
+          attemptMode: "disqualified",
+          cohortTag: "বাতিল",
           disqualified: true,
           reason
         };
@@ -3197,14 +3730,20 @@
       const secs = elapsedSec % 60;
 
       const resultObj = {
-        id: "RES-" + Date.now(),
+        id: "RES-" + nowTs,
+        submittedAtTs: nowTs,
+        startedAtTs: examSession.startedAt || nowTs,
+        dateIso,
         studentId: currentStudent.id,
         studentName: currentStudent.name,
         studentMobile: currentStudent.mobile,
         setId: examSession.setId || "",
         examTitle: examSession.examTitle,
-        date: new Date().toLocaleString("bn-BD"),
+        date: new Date(nowTs).toLocaleString("bn-BD"),
         timeTaken: `${toBn(mins)} মি. ${toBn(secs)} সে.`,
+        isMeritEligible: !!examSession.isMeritEligible,
+        attemptMode: examSession.attemptMode || "merit",
+        cohortTag: examSession.cohortTag || "নির্ধারিত ব্যাচ",
         disqualified: false,
         score: correct,
         total,
@@ -3219,7 +3758,12 @@
       saveState();
       renderResultScreen(resultObj);
       showView("view-result");
-      showToast("পরীক্ষা সফলভাবে সাবমিট ও Google Sheet-এ জমা হয়েছে!", "success");
+      showToast(
+        resultObj.isMeritEligible
+          ? "পরীক্ষা সফলভাবে সাবমিট ও মেরিট লিস্টে যুক্ত হয়েছে!"
+          : "ব্যক্তিগত প্রাকটিস পরীক্ষা সফলভাবে সাবমিট হয়েছে!",
+        "success"
+      );
     }
 
     function viewSavedResult(resultId) {
@@ -3248,6 +3792,12 @@
       else if (pct >= 60) grade = "A-";
       else if (pct >= 50) grade = "B";
       else if (pct >= 40) grade = "C";
+
+      const catBadge = document.getElementById("res-exam-category-badge");
+      if (catBadge) {
+        const isMerit = isResultIncludedInMeritList(res);
+        catBadge.textContent = isMerit ? "মেরিট লিস্ট পরীক্ষা" : "ব্যক্তিগত প্রাকটিস পরীক্ষা";
+      }
 
       document.getElementById("res-exam-title").textContent = res.examTitle;
       document.getElementById("res-student-name").textContent = res.studentName;
@@ -3551,6 +4101,7 @@
       document.getElementById("admin-archive-permission").value = state.studentArchivePermission || "approved_only";
 
       updateHeader();
+      renderRecentExamineesFiltered();
       renderTopMenuBar();
       renderDeviceAlertsInAdmin();
       renderArchiveSets();
@@ -4370,9 +4921,27 @@
       showToast("প্রশ্নটি ডিলিট করা হয়েছে।", "info");
     }
 
+    // ==================== STUDENT LIST WITH TOTAL EXAMS & PARTICIPATION PERCENTAGE (%) ====================
+    function getTotalDistinctExamsConducted() {
+      const setIds = new Set();
+      for (const r of (state.results || [])) {
+        setIds.add(r.setId || r.examTitle || "exam");
+      }
+      for (const s of (state.questionSets || [])) {
+        if (!s.disabled && Array.isArray(s.questions) && s.questions.length > 0) {
+          setIds.add(s.id);
+        }
+      }
+      return Math.max(1, setIds.size);
+    }
+
     function renderStudentsApprovalManager() {
       const stuEl = document.getElementById("admin-registered-students-list");
       document.getElementById("registered-student-count").textContent = toBn(state.students.length);
+
+      const totalConductedExams = getTotalDistinctExamsConducted();
+      const conductedLabel = document.getElementById("total-conducted-exams-label");
+      if (conductedLabel) conductedLabel.textContent = toBn(totalConductedExams);
 
       if (state.students.length === 0) {
         stuEl.innerHTML = `<p class="text-slate-400 text-center py-6">এখনো কোনো শিক্ষার্থী রেজিস্ট্রেশন করেনি।</p>`;
@@ -4382,14 +4951,28 @@
       stuEl.innerHTML = state.students.slice().reverse().map((s, revIdx) => {
         const serialNum = s.serial || (state.students.length - revIdx);
         const access = getStudentAccessStatus(s);
+
+        const stuResults = (state.results || []).filter(r => r.studentId === s.id || isSameMobile(r.studentMobile, s.mobile));
+        const totalExamsTakenCount = stuResults.length;
+        const distinctSetsParticipated = new Set(stuResults.map(r => r.setId || r.examTitle || "exam")).size;
+        const participationPct = Math.min(100, Math.round((distinctSetsParticipated / totalConductedExams) * 100));
+
         return `
           <div class="p-4 rounded-xl border ${s.blocked ? "border-rose-300 bg-rose-50/50" : "border-slate-200 bg-slate-50/70"} space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p class="font-bold text-slate-900 text-base">
-                  <span class="inline-block px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-xs font-extrabold mr-1.5">সিরিয়াল #${toBn(serialNum)}</span>
-                  ${s.name} <span class="text-xs font-normal text-slate-600">(${s.mobile})</span>
-                </p>
+                <div class="flex flex-wrap items-center gap-2">
+                  <p class="font-bold text-slate-900 text-base">
+                    <span class="inline-block px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-xs font-extrabold mr-1.5">সিরিয়াল #${toBn(serialNum)}</span>
+                    ${s.name} <span class="text-xs font-normal text-slate-600">(${s.mobile})</span>
+                  </p>
+                  <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-bold">
+                    মোট পরীক্ষা দিয়েছে: ${toBn(totalExamsTakenCount)} টি
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-full ${participationPct >= 70 ? "bg-emerald-100 text-emerald-800 border-emerald-300" : "bg-amber-100 text-amber-900 border-amber-300"} border text-xs font-bold">
+                    অংশগ্রহণের হার: ${toBn(participationPct)}% (${toBn(distinctSetsParticipated)}/${toBn(totalConductedExams)})
+                  </span>
+                </div>
                 <p class="text-xs text-slate-700 mt-1">
                   পাসওয়ার্ড: <strong class="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200">${s.password}</strong> •
                   IP লগ: <strong class="font-mono text-indigo-700">${s.ipAddress || "N/A"}</strong> •
@@ -4545,6 +5128,33 @@
         statusLabel.textContent = "অপ্রকাশিত (Hidden)";
       }
 
+      // মেরিট সময় মোড বাটন হাইলাইট
+      const tMode = state.meritTimingMode || "simultaneous";
+      const btnSim = document.getElementById("btn-merit-timing-simultaneous");
+      const btnWin = document.getElementById("btn-merit-timing-window");
+      const btnDay = document.getElementById("btn-merit-timing-fullday");
+      const tBadge = document.getElementById("merit-timing-mode-badge");
+      if (btnSim && btnWin && btnDay && tBadge) {
+        btnSim.className = `p-3 rounded-xl text-left border transition ${tMode === "simultaneous" ? "bg-indigo-600 text-white border-indigo-600 shadow-xs" : "bg-white text-slate-800 border-slate-300 hover:bg-slate-50"}`;
+        btnWin.className = `p-3 rounded-xl text-left border transition ${tMode === "window" ? "bg-indigo-600 text-white border-indigo-600 shadow-xs" : "bg-white text-slate-800 border-slate-300 hover:bg-slate-50"}`;
+        btnDay.className = `p-3 rounded-xl text-left border transition ${tMode === "fullday" ? "bg-indigo-600 text-white border-indigo-600 shadow-xs" : "bg-white text-slate-800 border-slate-300 hover:bg-slate-50"}`;
+        tBadge.textContent = tMode === "simultaneous"
+          ? "সক্রিয় মোড: একই সাথে শুরু"
+          : (tMode === "window" ? "সক্রিয় মোড: নির্দিষ্ট সময়সীমা" : "সক্রিয় মোড: পুরো দিনে যেকোনো সময়");
+      }
+
+      // শিক্ষার্থী ডিলিট পারমিশন স্ট্যাটাস
+      const delPermStatus = document.getElementById("student-delete-perm-status");
+      if (delPermStatus) {
+        if (state.allowStudentResultDelete) {
+          delPermStatus.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+          delPermStatus.textContent = "✓ চালু (On — শিক্ষার্থী ডিলিট করতে পারবে)";
+        } else {
+          delPermStatus.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800";
+          delPermStatus.textContent = "🔒 বন্ধ (Off — শিক্ষার্থী ডিলিট করতে পারবে না)";
+        }
+      }
+
       const mode = state.meritScoreMode || "full";
       const btnFull = document.getElementById("btn-merit-score-full");
       const btnPartial = document.getElementById("btn-merit-score-partial");
@@ -4562,22 +5172,59 @@
       const groups = buildExamMeritGroups();
       document.getElementById("admin-merit-list-preview").innerHTML = renderMeritCardsHtml(groups, true);
 
+      // তারিখ অনুযায়ী সকল ফলাফল লগ রেন্ডার
       const resEl = document.getElementById("admin-results-list");
-      if (state.results.length === 0) {
-        resEl.innerHTML = `<p class="text-slate-400 text-center py-6">এখনো কোনো পরীক্ষার ফলাফল জমা হয়নি।</p>`;
+      const logDateInput = document.getElementById("results-log-date-filter");
+      const filterIso = logDateInput && logDateInput.value ? logDateInput.value : "";
+
+      let allLogs = (state.results || []).slice().reverse();
+      if (filterIso) {
+        allLogs = allLogs.filter(r => getResultIsoDateKey(r) === filterIso);
+      }
+
+      if (allLogs.length === 0) {
+        resEl.innerHTML = `<p class="text-slate-400 text-center py-6">কোনো পরীক্ষার ফলাফল জমা হয়নি।</p>`;
         return;
       }
 
-      resEl.innerHTML = state.results.slice().reverse().map(r => `
-        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p class="font-bold text-slate-900">${r.studentName} <span class="text-xs font-normal text-slate-500">(${r.studentMobile})</span></p>
-            <p class="text-xs text-slate-500">${r.examTitle} • ${r.date}</p>
+      const byDateMap = new Map();
+      for (const r of allLogs) {
+        const dKey = getResultIsoDateKey(r);
+        if (!byDateMap.has(dKey)) byDateMap.set(dKey, []);
+        byDateMap.get(dKey).push(r);
+      }
+
+      resEl.innerHTML = Array.from(byDateMap.entries()).map(([dKey, items]) => `
+        <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50/50">
+          <div class="px-4 py-2.5 bg-slate-100 border-b border-slate-200 flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-800">📅 তারিখ: ${formatIsoDateBn(dKey)}</span>
+            <span class="text-xs font-bold text-indigo-700">মোট অংশগ্রহণ: ${toBn(items.length)} টি</span>
           </div>
-          ${r.disqualified
-            ? `<span class="px-3 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-xs">বাতিল (Disqualified)</span>`
-            : `<span class="px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-sm">নম্বর: ${toBn(r.score)} / ${toBn(r.total)}</span>`
-          }
+          <div class="p-3 space-y-2.5 bg-white">
+            ${items.map(r => {
+              const isMerit = isResultIncludedInMeritList(r);
+              return `
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <p class="font-bold text-slate-900">${r.studentName} <span class="text-xs font-normal text-slate-500">(${r.studentMobile})</span></p>
+                      ${r.disqualified
+                        ? ""
+                        : (isMerit
+                            ? `<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[11px] font-bold">মেরিট লিস্ট</span>`
+                            : `<span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 text-[11px] font-bold">ব্যক্তিগত প্রাকটিস</span>`)
+                      }
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5">${r.examTitle} • সময়: ${r.date}</p>
+                  </div>
+                  ${r.disqualified
+                    ? `<span class="px-3 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-xs">বাতিল (Disqualified)</span>`
+                    : `<span class="px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-sm">নম্বর: ${toBn(r.score)} / ${toBn(r.total)}</span>`
+                  }
+                </div>
+              `;
+            }).join("")}
+          </div>
         </div>
       `).join("");
     }
