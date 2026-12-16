@@ -835,6 +835,9 @@
                 <button type="button" id="btn-fill-bulk-sample" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-300 text-indigo-700 text-[11px] font-bold hover:bg-indigo-100">
                   উদাহরণ লিস্ট দিন
                 </button>
+                <button type="button" id="btn-fill-json-file-info" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-700 text-[11px] font-bold hover:bg-emerald-100">
+                  JSON ফাইল তথ্য
+                </button>
               </div>
 
               <textarea id="bulk-questions-input" rows="6" placeholder='সরাসরি JSON অ্যারে [...] পেস্ট করতে পারেন অথবা নিচের টেক্সট ফরম্যাট দিন:
@@ -4659,6 +4662,20 @@
     document.getElementById("btn-fill-bulk-sample").addEventListener("click", () => {
       document.getElementById("bulk-questions-input").value = sampleBulkText;
       document.getElementById("bulk-parse-preview-msg").textContent = "২টি নমুনা প্রশ্ন বক্সে বসানো হয়েছে।";
+    });
+    const sampleJsonFileInfo = `[
+      {
+        "topic": "অধ্যায় • টপিকের নাম",
+        "text": "প্রশ্নের মূল লেখা",
+        "options": ["অপশন ক", "অপশন খ", "অপশন গ", "অপশন ঘ"],
+        "correct": 0,
+        "explanation": "সঠিক উত্তরের ব্যাখ্যা"
+      }
+    ]`;
+
+    document.getElementById("btn-fill-json-file-info").addEventListener("click", () => {
+      document.getElementById("bulk-questions-input").value = sampleJsonFileInfo;
+      document.getElementById("bulk-parse-preview-msg").textContent = "JSON ফরম্যাটের কাঠামো বক্সে বসানো হয়েছে। প্রশ্ন বসিয়ে সেভ করতে পারবেন।";
     });
 
     function parseJsonQuestionsArray(rawText, defaultChapter) {
