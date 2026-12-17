@@ -371,6 +371,7 @@
           </div>
           <span id="dash-archive-access-pill" class="px-3 py-1 rounded-full text-xs font-bold"></span>
         </div>
+        <div id="student-set-filter-bar"></div>
         <div id="student-question-archive-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
 
@@ -807,6 +808,8 @@
               </button>
             </div>
 
+            <div id="admin-set-filter-bar"></div>
+
             <input type="text" id="archive-search-input" placeholder="অধ্যায়, বছর বা শিরোনাম দিয়ে সার্চ করুন..."
               class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-indigo-500 outline-none" />
 
@@ -1032,21 +1035,21 @@
             </div>
           </div>
 
-          <!-- ৩) নম্বর প্রদর্শন মোড -->
+          <!-- মোবাইল নম্বর প্রদর্শন মোড -->
           <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-xl">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-bold text-slate-700">নম্বর প্রদর্শন মোড:</span>
-              <button type="button" id="btn-merit-score-full" onclick="setMeritScoreMode('full')" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition">
-                নম্বর অন (সম্পূর্ণ দৃশ্যমান)
+              <span class="text-xs font-bold text-slate-700">মোবাইল নম্বর প্রদর্শন মোড:</span>
+              <button type="button" id="btn-merit-mobile-full" onclick="setMeritMobileMode('full')" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition">
+                মোবাইল অন (সম্পূর্ণ দৃশ্যমান)
               </button>
-              <button type="button" id="btn-merit-score-partial" onclick="setMeritScoreMode('partial')" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition">
-                নম্বর আংশিক হিডেন / ইনভিজিবল
+              <button type="button" id="btn-merit-mobile-partial" onclick="setMeritMobileMode('partial')" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition">
+                মোবাইল আংশিক হিডেন
               </button>
-              <button type="button" id="btn-merit-score-off" onclick="setMeritScoreMode('off')" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition">
-                নম্বর অফ (সম্পূর্ণ গোপন)
+              <button type="button" id="btn-merit-mobile-off" onclick="setMeritMobileMode('off')" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition">
+                মোবাইল অফ (সম্পূর্ণ গোপন)
               </button>
             </div>
-            <span id="merit-score-mode-badge" class="text-xs font-bold text-indigo-700"></span>
+            <span id="merit-mobile-mode-badge" class="text-xs font-bold text-indigo-700"></span>
           </div>
         </div>
 
@@ -1197,6 +1200,11 @@
           <input type="text" id="new-set-title" required placeholder="যেমন: HSC ICT ৩য় অধ্যায় — সংখ্যা পদ্ধতি"
             class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
         </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">বিষয় (Subject) *</label>
+          <input type="text" id="new-set-subject" required value="ICT" placeholder="যেমন: ICT, পদার্থবিজ্ঞান"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">অধ্যায় / ক্যাটাগরি *</label>
@@ -1216,6 +1224,37 @@
           <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">
             সেট তৈরি করুন
           </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-edit-set" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <h3 class="text-lg font-bold text-slate-900">প্রশ্নপত্র কার্ড এডিট করুন</h3>
+      <form id="form-edit-set" class="space-y-3">
+        <input type="hidden" id="edit-set-id" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">কার্ডের শিরোনাম *</label>
+          <input type="text" id="edit-set-title" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">বিষয় (Subject) *</label>
+          <input type="text" id="edit-set-subject" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">অধ্যায় / ক্যাটাগরি *</label>
+            <input type="text" id="edit-set-chapter" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">সাল / ব্যাচ</label>
+            <input type="text" id="edit-set-year" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btn-close-edit-set" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">বাতিল</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">সংরক্ষণ করুন</button>
         </div>
       </form>
     </div>
@@ -1659,6 +1698,7 @@
       }
       return sets.map(s => ({
         ...s,
+        subject: s.subject || "ICT",
         disabled: !!s.disabled
       }));
     }
@@ -2787,10 +2827,12 @@
             examTitle: r.examTitle || "পরীক্ষা",
             cohortLabel: r.cohortTag || "নির্ধারিত ব্যাচ",
             displayHeading: `${r.examTitle || "পরীক্ষা"}${cohortSuffix}`,
-            bestByStudent: new Map()
+            bestByStudent: new Map(),
+            dates: new Set()
           });
         }
         const grp = groupsMap.get(examKey);
+        grp.dates.add(getResultIsoDateKey(r));
         const stuKey = r.studentId || normalizeBdMobile(r.studentMobile) || r.studentMobile;
         const prev = grp.bestByStudent.get(stuKey);
         if (!prev || r.score > prev.score || (r.score === prev.score && r.id > prev.id)) {
@@ -2825,13 +2867,59 @@
           cohortLabel: grp.cohortLabel,
           displayHeading: grp.displayHeading,
           totalParticipants: sortedList.length,
+          multiDate: grp.dates.size > 1,
+          dateLabel: (() => {
+            const ds = Array.from(grp.dates).sort();
+            if (ds.length === 0) return "---";
+            if (ds.length === 1) return formatIsoDateBn(ds[0]);
+            return `${formatIsoDateBn(ds[0])} — ${formatIsoDateBn(ds[ds.length - 1])}`;
+          })(),
           ranked: rankedWithPos
         };
       });
     }
 
+    function getMeritMobileMode() {
+      return (state.examSettings && state.examSettings.meritMobileMode) || "full";
+    }
+
+    function maskMobile(mobile, mode) {
+      const m = String(mobile || "");
+      if (mode === "off") return "গোপন";
+      if (mode === "partial") {
+        if (m.length <= 5) return m.slice(0, 1) + "****";
+        return m.slice(0, 3) + "*".repeat(m.length - 5) + m.slice(-2);
+      }
+      return m;
+    }
+
+    function formatMeritMobileCell(item, isAdminView, isMe) {
+      const mode = getMeritMobileMode();
+      if (isAdminView || isMe || mode === "full") return item.studentMobile;
+      if (mode === "off") {
+        return `<span class="px-2.5 py-1 rounded-md bg-slate-200 text-slate-600 text-xs font-bold">গোপন (Hidden)</span>`;
+      }
+      return maskMobile(item.studentMobile, "partial");
+    }
+
+    function setMeritMobileMode(mode) {
+      if (!state.examSettings) state.examSettings = {};
+      state.examSettings.meritMobileMode = mode;
+      saveState();
+      renderAdminResults();
+      if (currentStudent && !document.getElementById("view-dashboard").classList.contains("hidden")) {
+        renderStudentMeritSheet();
+      }
+      const labels = {
+        full: "মেরিট লিস্টে মোবাইল নম্বর সম্পূর্ণ দৃশ্যমান করা হয়েছে।",
+        partial: "মেরিট লিস্টে মোবাইল নম্বর আংশিক হিডেন করা হয়েছে।",
+        off: "মেরিট লিস্টে মোবাইল নম্বর সম্পূর্ণ গোপন করা হয়েছে।"
+      };
+      showToast(labels[mode] || "আপডেট হয়েছে", "info");
+    }
+
     function formatMeritScoreCell(item) {
-      const mode = state.meritScoreMode || "full";
+      const mode = "full";
       if (mode === "off") {
         return `<span class="px-2.5 py-1 rounded-md bg-slate-200 text-slate-600 text-xs font-bold">গোপন (Hidden)</span>`;
       }
@@ -2845,7 +2933,7 @@
     }
 
     function formatMeritScorePlainText(item) {
-      const mode = state.meritScoreMode || "full";
+      const mode = "full";
       if (mode === "off") return "গোপন (Hidden)";
       const pct = item.total > 0 ? Math.round((item.score / item.total) * 100) : 0;
       if (mode === "partial") {
@@ -2929,9 +3017,7 @@
         return;
       }
 
-      const modeName = state.meritScoreMode === "off"
-        ? "নম্বর গোপন (Off)"
-        : (state.meritScoreMode === "partial" ? "নম্বর আংশিক হিডেন" : "নম্বর সম্পূর্ণ প্রদর্শিত");
+      const modeName = "মোবাইল: " + ({ full: "সম্পূর্ণ দৃশ্যমান", partial: "আংশিক হিডেন", off: "গোপন" }[getMeritMobileMode()]);
 
       const html = `<!DOCTYPE html>
 <html lang="bn">
@@ -2954,7 +3040,8 @@
   </div>
   <div class="head">
     <h2 style="margin:0;">মেরিট লিস্ট: ${grp.displayHeading}</h2>
-    <div class="meta">মোট পরীক্ষার্থী: ${toBn(grp.totalParticipants)} জন • অথর/শিক্ষক: ${state.authorName || "---"} • নম্বর মোড: ${modeName} • তারিখ: ${new Date().toLocaleString("bn-BD")}</div>
+    <div style="font-size:16px;font-weight:700;margin-top:6px;color:#fde68a;">📅 পরীক্ষার তারিখ: ${grp.dateLabel}</div>
+    <div class="meta">মোট পরীক্ষার্থী: ${toBn(grp.totalParticipants)} জন • অথর/শিক্ষক: ${state.authorName || "---"} • ${modeName} • প্রিন্টের সময়: ${new Date().toLocaleString("bn-BD")}</div>
   </div>
   <table>
     <thead>
@@ -2963,17 +3050,19 @@
         <th>শিক্ষার্থীর নাম</th>
         <th>মোবাইল নম্বর</th>
         <th>প্রাপ্ত নম্বর / ফলাফল</th>
+        ${grp.multiDate ? "<th>পরীক্ষার তারিখ</th>" : ""}
       </tr>
     </thead>
     <tbody>
       ${grp.ranked.length === 0
-        ? `<tr><td colspan="4" style="text-align:center;">কোনো ফলাফল পাওয়া যায়নি</td></tr>`
+        ? `<tr><td colspan="${grp.multiDate ? 5 : 4}" style="text-align:center;">কোনো ফলাফল পাওয়া যায়নি</td></tr>`
         : grp.ranked.map((r) => `
             <tr>
               <td><strong>${toBn(r.meritRank)}ম / ${toBn(grp.totalParticipants)}</strong></td>
               <td>${r.studentName}</td>
-              <td>${r.studentMobile}</td>
+              <td>${maskMobile(r.studentMobile, getMeritMobileMode())}</td>
               <td><strong>${formatMeritScorePlainText(r)}</strong></td>
+              ${grp.multiDate ? `<td>${formatIsoDateBn(getResultIsoDateKey(r))}</td>` : ""}
             </tr>
           `).join("")
       }
@@ -3011,6 +3100,7 @@
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">পরীক্ষার মেরিট কার্ড</span>
                   <span class="text-[11px] font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded">${grp.cohortLabel}</span>
+                  <span class="text-[11px] font-bold text-sky-900 bg-sky-100 px-2 py-0.5 rounded">📅 পরীক্ষার তারিখ: ${grp.dateLabel}</span>
                 </div>
                 <h4 class="text-base font-bold text-slate-900 mt-1">${grp.examTitle}</h4>
                 ${myEntry ? `<p class="text-xs font-bold text-indigo-700 mt-1">আপনার অবস্থান / মেধাক্রম: ${toBn(myEntry.meritRank)}ম (মোট ${toBn(grp.totalParticipants)} জন পরীক্ষার্থীর মধ্যে)</p>` : ""}
@@ -3038,6 +3128,7 @@
                     <th class="py-2 px-3 font-bold">শিক্ষার্থীর নাম</th>
                     <th class="py-2 px-3 font-bold">মোবাইল</th>
                     <th class="py-2 px-3 font-bold">প্রাপ্ত ফলাফল / নম্বর</th>
+                    ${grp.multiDate ? `<th class="py-2 px-3 font-bold">পরীক্ষার তারিখ</th>` : ""}
                   </tr>
                 </thead>
                 <tbody>
@@ -3047,8 +3138,9 @@
                       <tr class="border-b border-slate-100 ${isMe ? "bg-indigo-50/70 font-bold" : "hover:bg-slate-50"}">
                         <td class="py-2 px-3 font-bold text-indigo-700">${toBn(item.meritRank)}ম <span class="text-xs font-normal text-slate-500">/ ${toBn(grp.totalParticipants)}</span></td>
                         <td class="py-2 px-3 text-slate-900">${item.studentName} ${isMe ? `<span class="ml-1 text-[11px] px-2 py-0.5 rounded bg-indigo-600 text-white">আপনি</span>` : ""}</td>
-                        <td class="py-2 px-3 text-slate-600">${item.studentMobile}</td>
+                        <td class="py-2 px-3 text-slate-600">${formatMeritMobileCell(item, isAdminView, isMe)}</td>
                         <td class="py-2 px-3">${formatMeritScoreCell(item)}</td>
+                        ${grp.multiDate ? `<td class="py-2 px-3 text-xs text-slate-600">${formatIsoDateBn(getResultIsoDateKey(item))}</td>` : ""}
                       </tr>
                     `;
                   }).join("")}
@@ -3282,7 +3374,13 @@
       pill.textContent = `মোট ${toBn(state.questionSets.length)} টি সেট`;
       container.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4";
 
-      container.innerHTML = state.questionSets.map(set => {
+      renderSetFilterBar("student", "student-set-filter-bar", "rerenderStudentArchive");
+      const visibleSets = state.questionSets.filter(s => setMatchesFilter(s, setFilters.student));
+      if (visibleSets.length === 0) {
+        container.innerHTML = `<p class="col-span-full text-sm text-slate-500 text-center py-6">এই ফিল্টারে কোনো প্রশ্ন সেট পাওয়া যায়নি।</p>`;
+        return;
+      }
+      container.innerHTML = visibleSets.map(set => {
         const qTotal = set.questions.length;
         const isSelectedForExam = set.id === state.activeSetId;
         const isDisabled = !!set.disabled;
@@ -3326,7 +3424,7 @@
             <div class="space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-xs font-bold ${isSelectedForExam ? "text-amber-900 bg-amber-200/80" : "text-indigo-700 bg-indigo-100"} px-2.5 py-0.5 rounded-md">
-                  ${set.chapter} • সাল: ${set.year}
+                  ${set.subject || "ICT"} • ${set.chapter} • সাল: ${set.year}
                 </span>
                 <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
                   ${toBn(qTotal)} টি প্রশ্ন
@@ -4493,12 +4591,14 @@
       const query = document.getElementById("archive-search-input").value.trim().toLowerCase();
       const listEl = document.getElementById("archive-sets-list");
 
-      const filtered = state.questionSets.filter(s =>
+      const filteredRaw = state.questionSets.filter(s =>
         s.title.toLowerCase().includes(query) ||
         (s.chapter && s.chapter.toLowerCase().includes(query)) ||
         (s.year && String(s.year).toLowerCase().includes(query))
       );
 
+      renderSetFilterBar("admin", "admin-set-filter-bar", "renderArchiveSets");
+      const filtered = filteredRaw.filter(s => setMatchesFilter(s, setFilters.admin));
       if (filtered.length === 0) {
         listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">কোনো প্রশ্ন সেট পাওয়া যায়নি।</p>`;
         return;
@@ -4523,7 +4623,7 @@
             <div class="flex items-start justify-between gap-2">
               <div class="cursor-pointer flex-1" onclick="selectAdminSet('${set.id}')">
                 <p class="font-bold text-slate-900 text-sm">${set.title}</p>
-                <p class="text-xs text-slate-500 mt-0.5">${set.chapter} • সাল: ${set.year} • ${toBn(set.questions.length)} টি প্রশ্ন</p>
+                <p class="text-xs text-slate-500 mt-0.5">${set.subject || "ICT"} • ${set.chapter} • সাল: ${set.year} • ${toBn(set.questions.length)} টি প্রশ্ন</p>
               </div>
               ${isActiveForExam
                 ? `<span class="px-2 py-0.5 rounded bg-amber-300 text-amber-950 text-[11px] font-extrabold shrink-0">⭐ পরীক্ষার জন্য সিলেক্টেড</span>`
@@ -4542,6 +4642,7 @@
               </button>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="selectAdminSet('${set.id}')" class="text-indigo-600 font-bold hover:underline">প্রশ্ন এডিট</button>
+                <button type="button" onclick="editSetMeta('${set.id}')" class="text-amber-600 font-bold hover:underline">কার্ড এডিট</button>
                 <button type="button" onclick="cloneArchiveSet('${set.id}')" class="text-emerald-600 font-bold hover:underline">নতুন বছরে কপি</button>
                 ${state.questionSets.length > 1
                   ? `<button type="button" onclick="deleteArchiveSet('${set.id}')" class="text-rose-600 font-bold hover:underline">ডিলিট</button>`
@@ -4579,6 +4680,7 @@
         id: "set-" + Date.now(),
         title: `${orig.title} (${nextYear} পুনঃব্যবহার)`,
         chapter: orig.chapter,
+        subject: orig.subject || "ICT",
         year: nextYear,
         disabled: false,
         questions: orig.questions.map((q, idx) => ({
@@ -4624,12 +4726,14 @@
       const title = document.getElementById("new-set-title").value.trim();
       const chapter = document.getElementById("new-set-chapter").value.trim();
       const year = document.getElementById("new-set-year").value.trim() || "2026";
+      const subject = document.getElementById("new-set-subject").value.trim() || "ICT";
 
       const newSet = {
         id: "set-" + Date.now(),
         title,
         chapter,
         year,
+        subject,
         disabled: false,
         questions: []
       };
@@ -4938,6 +5042,133 @@
       showToast("প্রশ্নটি ডিলিট করা হয়েছে।", "info");
     }
 
+    const setFilters = {
+      admin: { subject: "", year: "", chapter: "" },
+      student: { subject: "", year: "", chapter: "" }
+    };
+
+    function escAttr(v) {
+      return String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
+
+    function normChapterKey(ch) {
+      const t = normalizeBnToEnDigits(String(ch || "")).trim();
+      const words = [["প্রথম",1],["দ্বিতীয়",2],["তৃতীয়",3],["চতুর্থ",4],["পঞ্চম",5],["ষষ্ঠ",6],["সপ্তম",7],["অষ্টম",8],["নবম",9],["দশম",10]];
+      for (const [w, n] of words) if (t.includes(w)) return "ch:" + n;
+      const m = t.match(/(\d+)/);
+      if (m) return "ch:" + Number(m[1]);
+      return "txt:" + t.toLowerCase();
+    }
+
+    function chapterLabelFromKey(key, fallback) {
+      if (!key.startsWith("ch:")) return fallback;
+      const n = Number(key.slice(3));
+      const suf = { 1: "ম", 2: "য়", 3: "য়", 4: "র্থ", 6: "ষ্ঠ" }[n] || "ম";
+      return `${toBn(n)}${suf} অধ্যায়`;
+    }
+
+    function normSimpleKey(v) {
+      return normalizeBnToEnDigits(String(v || "")).trim().toLowerCase();
+    }
+
+    function setMatchesFilter(s, f) {
+      return (!f.subject || normSimpleKey(s.subject || "ICT") === f.subject)
+        && (!f.year || normSimpleKey(s.year) === f.year)
+        && (!f.chapter || normChapterKey(s.chapter) === f.chapter);
+    }
+
+    function onSetFilterChange(which, key, val, rerenderFn) {
+      setFilters[which][key] = val;
+      window[rerenderFn]();
+    }
+
+    function resetSetFilters(which, rerenderFn) {
+      setFilters[which] = { subject: "", year: "", chapter: "" };
+      window[rerenderFn]();
+    }
+
+    function rerenderStudentArchive() {
+      if (currentStudent) renderStudentQuestionArchive(getStudentAccessStatus(currentStudent));
+    }
+
+    function renderSetFilterBar(which, containerId, rerenderFn) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const f = setFilters[which];
+      const sets = state.questionSets || [];
+
+      const buildOptions = (items, keyFn, labelFn, sortFn) => {
+        const map = new Map();
+        items.forEach(v => {
+          if (v === undefined || v === null || String(v).trim() === "") return;
+          const k = keyFn(v);
+          if (!map.has(k)) map.set(k, labelFn(k, String(v).trim()));
+        });
+        return Array.from(map.entries()).sort(sortFn);
+      };
+      const byLabel = (a, b) => a[1].localeCompare(b[1], "bn");
+      const byChapter = (a, b) => {
+        const an = a[0].startsWith("ch:") ? Number(a[0].slice(3)) : Infinity;
+        const bn = b[0].startsWith("ch:") ? Number(b[0].slice(3)) : Infinity;
+        return an !== bn ? an - bn : byLabel(a, b);
+      };
+
+      const subjects = buildOptions(sets.map(s => s.subject || "ICT"), normSimpleKey, (k, v) => v, byLabel);
+      const years = buildOptions(sets.map(s => s.year), normSimpleKey, (k, v) => v, byLabel);
+      const chapters = buildOptions(sets.map(s => s.chapter), normChapterKey, chapterLabelFromKey, byChapter);
+
+      const makeSel = (key, label, options) => `
+        <select onchange="onSetFilterChange('${which}', '${key}', this.value, '${rerenderFn}')"
+          class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800">
+          <option value="">${label}: সব</option>
+          ${options.map(([k, lbl]) => `<option value="${escAttr(k)}" ${f[key] === k ? "selected" : ""}>${lbl}</option>`).join("")}
+        </select>`;
+      const hasFilter = f.subject || f.year || f.chapter;
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+          <span class="text-xs font-extrabold text-slate-700">🔎 ফিল্টার:</span>
+          ${makeSel("subject", "বিষয়", subjects)}
+          ${makeSel("year", "সাল", years)}
+          ${makeSel("chapter", "অধ্যায়", chapters)}
+          ${hasFilter ? `<button type="button" onclick="resetSetFilters('${which}', '${rerenderFn}')" class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold hover:bg-rose-600 hover:text-white transition">ফিল্টার মুছুন</button>` : ""}
+        </div>`;
+    }
+
+    function editSetMeta(setId) {
+      const s = state.questionSets.find(x => x.id === setId);
+      if (!s) return;
+      document.getElementById("edit-set-id").value = s.id;
+      document.getElementById("edit-set-title").value = s.title || "";
+      document.getElementById("edit-set-subject").value = s.subject || "ICT";
+      document.getElementById("edit-set-chapter").value = s.chapter || "";
+      document.getElementById("edit-set-year").value = s.year || "";
+      document.getElementById("modal-edit-set").classList.remove("hidden");
+    }
+
+    document.getElementById("btn-close-edit-set").addEventListener("click", () => {
+      document.getElementById("modal-edit-set").classList.add("hidden");
+    });
+
+    document.getElementById("form-edit-set").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const s = state.questionSets.find(x => x.id === document.getElementById("edit-set-id").value);
+      if (!s) return;
+      const newTitle = document.getElementById("edit-set-title").value.trim();
+      s.title = newTitle || s.title;
+      s.subject = document.getElementById("edit-set-subject").value.trim() || "ICT";
+      s.chapter = document.getElementById("edit-set-chapter").value.trim() || s.chapter;
+      s.year = document.getElementById("edit-set-year").value.trim() || s.year;
+      (state.results || []).forEach(r => {
+        if (r.setId === s.id) r.examTitle = s.title;
+      });
+      saveState();
+      document.getElementById("modal-edit-set").classList.add("hidden");
+      updateHeader();
+      renderArchiveSets();
+      renderSelectedSetEditor();
+      showToast("প্রশ্নপত্র কার্ডের তথ্য আপডেট হয়েছে।", "success");
+    });
+
     // ==================== STUDENT LIST WITH TOTAL EXAMS & PARTICIPATION PERCENTAGE (%) ====================
     function getTotalDistinctExamsConducted() {
       const setIds = new Set();
@@ -5172,19 +5403,18 @@
         }
       }
 
-      const mode = state.meritScoreMode || "full";
-      const btnFull = document.getElementById("btn-merit-score-full");
-      const btnPartial = document.getElementById("btn-merit-score-partial");
-      const btnOff = document.getElementById("btn-merit-score-off");
-      const badge = document.getElementById("merit-score-mode-badge");
 
-      btnFull.className = `px-3 py-1.5 rounded-lg text-xs font-bold border transition ${mode === "full" ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-700 border-slate-300"}`;
-      btnPartial.className = `px-3 py-1.5 rounded-lg text-xs font-bold border transition ${mode === "partial" ? "bg-amber-500 text-white border-amber-500" : "bg-white text-slate-700 border-slate-300"}`;
-      btnOff.className = `px-3 py-1.5 rounded-lg text-xs font-bold border transition ${mode === "off" ? "bg-rose-600 text-white border-rose-600" : "bg-white text-slate-700 border-slate-300"}`;
-
-      badge.textContent = mode === "off"
-        ? "বর্তমান মোড: নম্বর সম্পূর্ণ অফ (গোপন)"
-        : (mode === "partial" ? "বর্তমান মোড: নম্বর আংশিক হিডেন" : "বর্তমান মোড: নম্বর অন");
+      const mMode = getMeritMobileMode();
+      const mBtnFull = document.getElementById("btn-merit-mobile-full");
+      const mBtnPartial = document.getElementById("btn-merit-mobile-partial");
+      const mBtnOff = document.getElementById("btn-merit-mobile-off");
+      const mBadge = document.getElementById("merit-mobile-mode-badge");
+      if (mBtnFull && mBtnPartial && mBtnOff && mBadge) {
+        mBtnFull.className = `px-3 py-1.5 rounded-lg text-xs font-bold border transition ${mMode === "full" ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-700 border-slate-300"}`;
+        mBtnPartial.className = `px-3 py-1.5 rounded-lg text-xs font-bold border transition ${mMode === "partial" ? "bg-amber-500 text-white border-amber-500" : "bg-white text-slate-700 border-slate-300"}`;
+        mBtnOff.className = `px-3 py-1.5 rounded-lg text-xs font-bold border transition ${mMode === "off" ? "bg-rose-600 text-white border-rose-600" : "bg-white text-slate-700 border-slate-300"}`;
+        mBadge.textContent = mMode === "off" ? "বর্তমান মোড: মোবাইল সম্পূর্ণ অফ (গোপন)" : (mMode === "partial" ? "বর্তমান মোড: মোবাইল আংশিক হিডেন" : "বর্তমান মোড: মোবাইল অন");
+      }
 
       const groups = buildExamMeritGroups();
       document.getElementById("admin-merit-list-preview").innerHTML = renderMeritCardsHtml(groups, true);
