@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ICT অনলাইন পরীক্ষা ও প্রশ্ন আর্কাইভ পোর্টাল</title>
+  <title>HSC ICT অনলাইন পরীক্ষা ও প্রশ্ন আর্কাইভ পোর্টাল</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1289,6 +1289,53 @@
     let isSyncInProgress = false;
     let syncLockWatchdog = null;
 
+    // ==================== সেভ করা প্রশ্ন যেন Google Sheet-এর পুরনো কপি দিয়ে মুছে না যায় ====================
+    const DIRTY_KEY = "hsc_ict_portal_admin_dirty_v1";
+    const DIRTY_MAX_MS = 24 * 60 * 60 * 1000;
+    let lastRetryPushAt = 0;
+    let dirtyWarnShown = false;
+
+    function isAdminSession() {
+      try { return !!isAdminLoggedIn; } catch (_) { return false; }
+    }
+    function markAdminDirty() {
+      try {
+        if (!localStorage.getItem(DIRTY_KEY)) dirtyWarnShown = false;
+        localStorage.setItem(DIRTY_KEY, String(Date.now()));
+      } catch (_) {}
+    }
+    function clearAdminDirty() {
+      try { localStorage.removeItem(DIRTY_KEY); } catch (_) {}
+      dirtyWarnShown = false;
+    }
+    function adminDirtySince() {
+      try {
+        const t = Number(localStorage.getItem(DIRTY_KEY) || 0);
+        if (!t) return 0;
+        if (Date.now() - t > DIRTY_MAX_MS) { localStorage.removeItem(DIRTY_KEY); return 0; }
+        return t;
+      } catch (_) { return 0; }
+    }
+    function isAdminDirty() { return adminDirtySince() > 0; }
+
+    const META_COMPARE_KEYS = ["questionSets", "menuPages", "activeSetId", "authorName", "studentArchivePermission", "meritListPublished", "meritScoreMode", "meritTimingMode", "allowStudentResultDelete", "examSettings"];
+    function metaLooseSig(src, keys) {
+      const o = {};
+      keys.forEach(k => {
+        let v = src[k];
+        if (k === "questionSets") v = normalizeQuestionSetsArray(v);
+        if (k === "menuPages") v = normalizeMenuPagesArray(v);
+        o[k] = v;
+      });
+      return JSON.stringify(o, (k, v) => (typeof v === "number" || typeof v === "boolean") ? String(v) : v);
+    }
+    function sheetMetaMatchesLocal(m) {
+      try {
+        const keys = META_COMPARE_KEYS.filter(k => m[k] !== undefined && m[k] !== null);
+        return metaLooseSig(m, keys) === metaLooseSig(state, keys);
+      } catch (_) { return false; }
+    }
+
     const bnDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
     const optLabels = ["ক", "খ", "গ", "ঘ"];
     function toBn(num) {
@@ -1709,8 +1756,18 @@
       });
     }
 
-    function applyUniversalSheetPayload(sheetPayload) {
+    function applyUniversalSheetPayload(sheetPayload, fromSheet = true) {
       if (!sheetPayload || typeof sheetPayload !== "object") return false;
+      // শিক্ষকের নতুন সেভ করা তথ্য Google Sheet-এ পৌঁছানোর আগে sheet-এর পুরনো কপি যেন তা মুছে না দেয়
+      let skipMeta = false;
+      if (fromSheet && isAdminDirty()) {
+        const m0 = sheetPayload.meta && typeof sheetPayload.meta === "object" ? sheetPayload.meta : null;
+        if (m0 && sheetMetaMatchesLocal(m0)) {
+          clearAdminDirty();
+        } else {
+          skipMeta = true;
+        }
+      }
       const prevSignature = JSON.stringify({
         students: state.students,
         results: state.results,
@@ -1759,7 +1816,7 @@
         state.results = sheetPayload.results;
       }
 
-      if (sheetPayload.meta && typeof sheetPayload.meta === "object") {
+      if (sheetPayload.meta && typeof sheetPayload.meta === "object" && !skipMeta) {
         const m = sheetPayload.meta;
         if (Array.isArray(m.questionSets) && m.questionSets.length > 0) {
           state.questionSets = normalizeQuestionSetsArray(m.questionSets);
@@ -1833,7 +1890,20 @@
       try {
         const sheetData = await fetchUniversalDataFromGoogleSheet();
         if (sheetData && sheetData.ok) {
-          return applyUniversalSheetPayload(sheetData);
+          const changedNow = applyUniversalSheetPayload(sheetData);
+                    const dirtySince = adminDirtySince();
+                    if (dirtySince) {
+                      // sheet এখনো নতুন তথ্য পায়নি: প্রতি ১৫ সেকেন্ডে আবার পাঠাও
+                      if (Date.now() - lastRetryPushAt > 15000) {
+                        lastRetryPushAt = Date.now();
+                        autoSyncEverythingToGoogleSheet();
+                      }
+                      if (!dirtyWarnShown && Date.now() - dirtySince > 60000 && typeof showToast === "function") {
+                        dirtyWarnShown = true;
+                        showToast("নতুন প্রশ্ন এই ডিভাইসে সেভ আছে, কিন্তু Google Sheet-এ এখনো সেভ হয়নি। শিক্ষার্থীরা এখনো দেখবে না।", "warn");
+                      }
+                    }
+                    return changedNow;
         }
         return false;
       } finally {
@@ -1908,6 +1978,7 @@
       state.menuPages = normalizeMenuPagesArray(state.menuPages);
       normalizeStudentSerials();
       state.updatedAt = Date.now();
+      if (!skipSheetSync && isAdminSession()) markAdminDirty();
       const serialized = JSON.stringify(state);
       localStorage.setItem(STORAGE_KEY, serialized);
       localStorage.setItem(BACKUP_KEY, serialized);
@@ -1927,7 +1998,7 @@
     if (broadcastChannel) {
       broadcastChannel.onmessage = (event) => {
         if (event.data && event.data.type === "STATE_UPDATED" && event.data.payload) {
-          applyUniversalSheetPayload(event.data.payload);
+          applyUniversalSheetPayload(event.data.payload, false);
         }
       };
     }
@@ -1936,7 +2007,7 @@
       if ((e.key === STORAGE_KEY || e.key === BACKUP_KEY) && e.newValue) {
         try {
           const parsed = JSON.parse(e.newValue);
-          applyUniversalSheetPayload(parsed);
+          applyUniversalSheetPayload(parsed, false);
         } catch (_) {}
       }
     });
