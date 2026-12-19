@@ -1289,6 +1289,42 @@
     let isSyncInProgress = false;
     let syncLockWatchdog = null;
 
+    // ==================== শিক্ষক ডিলিট করা ফলাফল যেন Google Sheet-এর পুরনো কপি থেকে ফিরে না আসে ====================
+    const DELETED_RESULTS_KEY = "hsc_ict_portal_deleted_results_v1";
+    const DELETED_RESULTS_TTL_MS = 24 * 60 * 60 * 1000;
+    function loadDeletedResults() {
+      try {
+        const o = JSON.parse(localStorage.getItem(DELETED_RESULTS_KEY) || "{}") || {};
+        const now = Date.now();
+        Object.keys(o).forEach(k => { if (now - o[k] > DELETED_RESULTS_TTL_MS) delete o[k]; });
+        return o;
+      } catch (_) { return {}; }
+    }
+    function saveDeletedResults(o) {
+      try { localStorage.setItem(DELETED_RESULTS_KEY, JSON.stringify(o)); } catch (_) {}
+    }
+    function markResultDeleted(id) {
+      const o = loadDeletedResults();
+      o[id] = Date.now();
+      saveDeletedResults(o);
+    }
+    function filterOutDeletedResults(list) {
+      const o = loadDeletedResults();
+      if (!Object.keys(o).length || !Array.isArray(list)) return list;
+      return list.filter(r => !(r && o[r.id]));
+    }
+    // Sheet থেকে মুছে গেছে এমন আইডি তালিকা থেকে বাদ দেয়; Sheet-এ এখনো আছে এমন কিছু থাকলে true ফেরত দেয়
+    function pruneConfirmedDeletedResults(sheetResults) {
+      const o = loadDeletedResults();
+      const ids = Object.keys(o);
+      if (!ids.length) return false;
+      const present = new Set((sheetResults || []).map(r => r && r.id));
+      let stillThere = false;
+      ids.forEach(id => { if (present.has(id)) stillThere = true; else delete o[id]; });
+      saveDeletedResults(o);
+      return stillThere;
+    }
+
     // ==================== সেভ করা প্রশ্ন যেন Google Sheet-এর পুরনো কপি দিয়ে মুছে না যায় ====================
     const DIRTY_KEY = "hsc_ict_portal_admin_dirty_v1";
     const DIRTY_MAX_MS = 24 * 60 * 60 * 1000;
@@ -1813,7 +1849,7 @@
       }
 
       if (Array.isArray(sheetPayload.results)) {
-        state.results = sheetPayload.results;
+        state.results = filterOutDeletedResults(sheetPayload.results);
       }
 
       if (sheetPayload.meta && typeof sheetPayload.meta === "object" && !skipMeta) {
@@ -1890,7 +1926,13 @@
       try {
         const sheetData = await fetchUniversalDataFromGoogleSheet();
         if (sheetData && sheetData.ok) {
+          let delStillOnSheet = false;
+          if (Array.isArray(sheetData.results)) delStillOnSheet = pruneConfirmedDeletedResults(sheetData.results);
           const changedNow = applyUniversalSheetPayload(sheetData);
+          if (delStillOnSheet && Date.now() - lastRetryPushAt > 15000) {
+            lastRetryPushAt = Date.now();
+            autoSyncEverythingToGoogleSheet();
+          }
                     const dirtySince = adminDirtySince();
                     if (dirtySince) {
                       // sheet এখনো নতুন তথ্য পায়নি: প্রতি ১৫ সেকেন্ডে আবার পাঠাও
@@ -5437,6 +5479,21 @@
       );
     });
 
+    function deleteAdminResultLog(resultId) {
+      const target = (state.results || []).find(x => x.id === resultId);
+      if (!target) return;
+      const ok = confirm(`আপনি কি ${target.studentName} (${target.studentMobile})-এর "${target.examTitle}" পরীক্ষার এই ফলাফলটি ডিলিট করতে চান?\nএটি মেরিট লিস্ট ও শিক্ষার্থীর পোর্টাল থেকেও মুছে যাবে।`);
+      if (!ok) return;
+      markResultDeleted(resultId);
+      state.results = state.results.filter(x => x.id !== resultId);
+      saveState();
+      renderAdminResults();
+      if (currentStudent && !document.getElementById("view-dashboard").classList.contains("hidden")) {
+        renderDashboard();
+      }
+      showToast("ফলাফলটি ডিলিট করা হয়েছে।", "info");
+    }
+
     function renderAdminResults() {
       const statusLabel = document.getElementById("admin-merit-status-label");
       if (state.meritListPublished) {
@@ -5535,10 +5592,13 @@
                     </div>
                     <p class="text-xs text-slate-500 mt-0.5">${r.examTitle} • সময়: ${r.date}</p>
                   </div>
-                  ${r.disqualified
-                    ? `<span class="px-3 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-xs">বাতিল (Disqualified)</span>`
-                    : `<span class="px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-sm">নম্বর: ${toBn(r.score)} / ${toBn(r.total)}</span>`
-                  }
+                  <div class="flex items-center gap-2">
+                    ${r.disqualified
+                      ? `<span class="px-3 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-xs">বাতিল (Disqualified)</span>`
+                      : `<span class="px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-sm">নম্বর: ${toBn(r.score)} / ${toBn(r.total)}</span>`
+                    }
+                    <button type="button" onclick="deleteAdminResultLog('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 border border-rose-200 text-xs font-bold transition" title="এই ফলাফল ডিলিট করুন">🗑️ ডিলিট</button>
+                  </div>
                 </div>
               `;
             }).join("")}
