@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HSC ICT অনলাইন পরীক্ষা ও প্রশ্ন আর্কাইভ পোর্টাল</title>
+  <title>অনলাইন পরীক্ষা ও প্রশ্ন আর্কাইভ পোর্টাল</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1942,7 +1942,7 @@
                       }
                       if (!dirtyWarnShown && Date.now() - dirtySince > 60000 && typeof showToast === "function") {
                         dirtyWarnShown = true;
-                        showToast("নতুন প্রশ্ন এই ডিভাইসে সেভ আছে, কিন্তু Google Sheet-এ এখনো সেভ হয়নি। শিক্ষার্থীরা এখনো দেখবে না।", "warn");
+                        showToast("নতুন প্রশ্ন এই ডিভাইসে সেভ আছে, কিন্তু Google Sheet-এ সেভ হচ্ছে না, তাই শিক্ষার্থীরা দেখবে না। Google Apps Script আপডেট করে New version ডিপ্লয় করেছেন কিনা দেখুন।", "warn");
                       }
                     }
                     return changedNow;
