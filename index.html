@@ -841,6 +841,41 @@
                 <button type="button" id="btn-fill-json-file-info" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-700 text-[11px] font-bold hover:bg-emerald-100">
                   JSON ফাইল তথ্য
                 </button>
+                <button type="button" onclick="document.getElementById('standard-q-info').classList.toggle('hidden')" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-700 text-[11px] font-bold hover:bg-amber-100">
+                  স্ট্যান্ডার্ড প্রশ্ন তথ্য
+                </button>
+              </div>
+
+              <div id="standard-q-info" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-slate-800 space-y-2">
+                <p><strong>সাধারণ (simple):</strong> একটি প্রশ্ন বা অসম্পূর্ণ বাক্য, ৩–৪টি বিকল্প।</p>
+                <p><strong>বহুপদী সমাপ্তিসূচক (multi):</strong> i, ii, iii বিবৃতি (statements) থেকে সঠিকগুলো বাছাই।</p>
+                <p><strong>অভিন্ন তথ্যভিত্তিক (group):</strong> উদ্দীপক (stimulus), সারণী (table) বা চিত্রের লিংক (image) থেকে একাধিক প্রশ্ন।</p>
+                <p><strong>correct:</strong> 0=ক, 1=খ, 2=গ, 3=ঘ। image-এ https:// দিয়ে শুরু ছবির সরাসরি লিংক দিন।</p>
+                <pre id="standard-q-sample" class="bg-white border border-amber-200 rounded-lg p-2 overflow-x-auto">প্রশ্ন তৈরির নির্দেশনা (HSC ICT অনলাইন MCQ পোর্টাল)
+
+বিষয়/অধ্যায়: [এখানে লিখুন, অথবা বইয়ের লেখা/ছবি সাথে দিন]
+মোট প্রশ্ন: ২৫টি (সাধারণ ২০, বহুপদী ৩, উদ্দীপকভিত্তিক ২)
+
+নিয়ম:
+১. শুধু JSON অ্যারে দেবে, অন্য কোনো লেখা নয়।
+২. উদ্দীপকের ভেতরের প্রতিটি প্রশ্ন আলাদা প্রশ্ন হিসেবে গোনা হবে।
+৩. প্রশ্নের ধরনগুলো এলোমেলোভাবে মিশিয়ে সাজাবে। একই উদ্দীপকের প্রশ্ন একসাথে থাকবে।
+৪. প্রতিটি প্রশ্নে ৪টি অপশন। correct: 0=ক, 1=খ, 2=গ, 3=ঘ (ইংরেজি সংখ্যা)।
+৫. সঠিক উত্তরের অবস্থান বিভিন্ন প্রশ্নে বিভিন্ন হবে।
+৬. বহুপদী প্রশ্নে অবশ্যই statements থাকবে।
+৭. একই প্রশ্ন দুবার নয়, আর উদ্দীপকে উত্তর দেখা যায় এমন আলাদা সাধারণ প্রশ্ন নয়।
+
+ফরম্যাট:
+[
+  {"type": "simple", "text": "প্রশ্ন", "options": ["ক", "খ", "গ", "ঘ"], "correct": 1},
+  {"type": "multi", "text": "প্রশ্ন—", "statements": ["বিবৃতি ১", "বিবৃতি ২", "বিবৃতি ৩"], "options": ["i ও ii", "i ও iii", "ii ও iii", "i, ii ও iii"], "correct": 3},
+  {"type": "group", "stimulus": "উদ্দীপক", "table": [["শিরোনাম", "শিরোনাম"], ["তথ্য", "তথ্য"]], "questions": [
+    {"text": "প্রথম প্রশ্ন", "options": ["ক", "খ", "গ", "ঘ"], "correct": 0},
+    {"text": "দ্বিতীয় প্রশ্ন", "options": ["ক", "খ", "গ", "ঘ"], "correct": 2}
+  ]}
+]
+(table না লাগলে বাদ দেবে।)</pre>
+                <button type="button" onclick="document.getElementById('bulk-questions-input').value = document.getElementById('standard-q-sample').textContent" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-bold">নমুনাটি ঘরে বসান</button>
               </div>
 
               <textarea id="bulk-questions-input" rows="6" placeholder='সরাসরি JSON অ্যারে [...] পেস্ট করতে পারেন অথবা নিচের টেক্সট ফরম্যাট দিন:
@@ -863,6 +898,19 @@
             </div>
 
             <form id="form-question-item" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                <label class="block text-xs font-bold text-slate-700">প্রশ্নের ধরন
+                  <select id="q-input-type" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm">
+                    <option value="simple">সাধারণ বহুনির্বাচনি</option>
+                    <option value="multi">বহুপদী সমাপ্তিসূচক (i, ii, iii)</option>
+                    <option value="group">অভিন্ন তথ্যভিত্তিক (উদ্দীপক)</option>
+                  </select>
+                </label>
+                <div id="q-group-fields" class="hidden space-y-2">
+                  <textarea id="q-input-stimulus" rows="3" placeholder="উদ্দীপক লিখুন (পরের প্রশ্নের জন্যও থেকে যাবে)" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm"></textarea>
+                  <textarea id="q-input-table" rows="3" placeholder="সারণী (ঐচ্ছিক): প্রতি লাইনে এক সারি, ঘর আলাদা করুন | দিয়ে" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm"></textarea>
+                  <input type="url" id="q-input-image" placeholder="চিত্রের লিংক (ঐচ্ছিক)" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm" />
+                </div>
+                <div id="q-multi-fields" class="hidden space-y-2"><input type="text" id="q-st-0" placeholder="বিবৃতি i" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm" /><input type="text" id="q-st-1" placeholder="বিবৃতি ii" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm" /><input type="text" id="q-st-2" placeholder="বিবৃতি iii" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm" /></div>
               <div class="flex items-center justify-between">
                 <h4 id="q-form-heading" class="text-sm font-bold text-slate-800">একক MCQ প্রশ্ন যুক্ত করুন</h4>
                 <button type="button" id="btn-cancel-edit-q" class="hidden text-xs font-bold text-rose-600 hover:underline">
@@ -903,7 +951,7 @@
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-700 mb-1">অপশন (ঘ) *</label>
-                  <input type="text" id="q-opt-3" required placeholder="অপশন ঘ"
+                  <input type="text" id="q-opt-3" placeholder="অপশন ঘ (ঐচ্ছিক)"
                     class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm" />
                 </div>
               </div>
@@ -3680,7 +3728,7 @@
       document.getElementById("q-current-num").textContent = toBn(examSession.currentIndex + 1);
       document.getElementById("q-total-num").textContent = toBn(totalQ);
       document.getElementById("q-topic-badge").textContent = q.topic || "ICT";
-      document.getElementById("q-question-text").textContent = q.text;
+      document.getElementById("q-question-text").innerHTML = questionHtml(q);
 
       const lockBadge = document.getElementById("q-lock-status-badge");
       if (isLocked) {
@@ -3929,6 +3977,7 @@
         return {
           questionNumber: idx + 1,
           topic: q.topic || "",
+          ...pickExtra(q),
           text: q.text,
           options: q.options,
           explanation: q.explanation || "",
@@ -4058,9 +4107,7 @@
         return `
           <div class="p-4 rounded-xl border ${cardBorder} print-break-inside space-y-2">
             <div class="flex items-start justify-between gap-2">
-              <p class="font-bold text-slate-900 text-sm sm:text-base">
-                ${toBn(item.questionNumber)}. ${item.text}
-              </p>
+              <div class="font-bold text-slate-900 text-sm sm:text-base">${questionHtml(item, toBn(item.questionNumber) + ". ")}</div>
               ${badge}
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm pt-1">
@@ -4114,7 +4161,7 @@
   </div>
   ${res.reviewItems.map(item => `
     <div class="q-card">
-      <div><strong>${toBn(item.questionNumber)}. ${item.text}</strong></div>
+      <div style="font-weight:700">${questionHtml(item, toBn(item.questionNumber) + ". ")}</div>
       <div style="margin-top:6px;">
         ${item.options.map((opt, idx) => {
           const mark = idx === item.correctIndex ? ' class="right"' : (idx === item.chosenIndex ? ' class="wrong"' : '');
@@ -4895,118 +4942,123 @@
       document.getElementById("bulk-parse-preview-msg").textContent = "JSON ফরম্যাটের কাঠামো বক্সে বসানো হয়েছে। প্রশ্ন বসিয়ে সেভ করতে পারবেন।";
     });
 
-    function parseJsonQuestionsArray(rawText, defaultChapter) {
-      const trimmed = rawText.trim();
-      if (!trimmed.startsWith("[")) return null;
-      const parsed = JSON.parse(trimmed);
-      if (!Array.isArray(parsed)) return null;
+    const FIELDS_EXTRA = ["type", "stimulus", "table", "image", "statements", "prompt"];
+    const escQ = v => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    function pickExtra(q) {
+      const o = {};
+      FIELDS_EXTRA.forEach(k => { if (q[k]) o[k] = q[k]; });
+      return o;
+    }
+    // উদ্দীপক + প্রশ্ন + i, ii, iii (inline style: ডাউনলোড করা রেজাল্টেও কাজ করে)
+    function questionHtml(q, prefix = "") {
+      let h = "";
+      if (q.stimulus || q.table || q.image) {
+        h += `<div style="border:1px solid #c7d2fe;background:#eef2ff;border-radius:12px;padding:12px;margin-bottom:10px;font-weight:400">
+          <div style="font-weight:700;margin-bottom:4px">নিচের উদ্দীপকটি পড়ো এবং প্রশ্নের উত্তর দাও:</div>`;
+        if (q.stimulus) h += `<div style="white-space:pre-line">${escQ(q.stimulus)}</div>`;
+        if (q.table) h += `<div style="overflow-x:auto"><table style="border-collapse:collapse;margin-top:8px">${q.table.map(row =>
+          `<tr>${row.map(c => `<td style="border:1px solid #94a3b8;padding:4px 10px">${escQ(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+        if (q.image) h += `<img src="${escQ(q.image)}" alt="উদ্দীপকের চিত্র" style="max-width:100%;margin-top:8px">`;
+        h += `</div>`;
+      }
+      h += `<div style="white-space:pre-line">${prefix}${escQ(q.text)}</div>`;
+      if (q.statements) {
+        h += q.statements.map((t, i) => `<div style="margin-left:16px">${["i", "ii", "iii", "iv", "v"][i]}. ${escQ(t)}</div>`).join("");
+        h += `<div style="margin-top:6px">${escQ(q.prompt || "নিচের কোনটি সঠিক?")}</div>`;
+      }
+      return h;
+    }
 
-      return parsed
-        .filter(item => item && typeof item.text === "string" && item.text.trim() && Array.isArray(item.options) && item.options.length >= 2)
-        .map((item, idx) => {
-          const opts = item.options.slice(0, 4).map(o => String(o));
-          while (opts.length < 4) opts.push("অপশন");
-          const corrNum = Number(item.correct);
-          const safeCorrect = Number.isInteger(corrNum) && corrNum >= 0 && corrNum <= 3 ? corrNum : 0;
-          return {
-            id: `q-json-${Date.now()}-${idx}`,
-            topic: item.topic ? String(item.topic).trim() : (defaultChapter || "ICT"),
-            text: String(item.text).trim(),
-            options: opts,
-            correct: safeCorrect,
-            explanation: item.explanation ? String(item.explanation).trim() : ""
-          };
-        });
+    function parseJsonQuestionsArray(rawText, defaultChapter) {
+      const parsed = JSON.parse(rawText.trim());
+      if (!Array.isArray(parsed)) return null;
+      const out = [];
+      const fail = (where, msg) => { const e = new Error(`${where}: ${msg}`); e.isQuestionError = true; throw e; };
+      const add = (item, where, shared) => {
+        if (!item || typeof item.text !== "string" || !item.text.trim()) fail(where, "text নেই");
+        if (!Array.isArray(item.options) || item.options.length < 2 || item.options.length > 4) fail(where, "options ২–৪টি হতে হবে");
+        const correct = item.correct;
+        if (!Number.isInteger(correct) || correct < 0 || correct >= item.options.length) fail(where, "correct সংখ্যা ভুল (০ থেকে শুরু)");
+        const q = {
+          id: `q-json-${Date.now()}-${out.length}`,
+          topic: String(item.topic || defaultChapter || "ICT").trim(),
+          text: item.text.trim(),
+          options: item.options.map(String),
+          correct,
+          explanation: String(item.explanation || "").trim(),
+          ...shared
+        };
+        const st = item.statements || item.statement || item.points;
+        if (st !== undefined || item.type === "multi") {
+          if (!Array.isArray(st) || st.length < 2 || st.length > 3) fail(where, "statements ২–৩টির তালিকা হতে হবে");
+          q.type = "multi";
+          q.statements = st.map(String);
+          if (item.prompt) q.prompt = String(item.prompt);
+        } else if (q.options.every(o => /^[iv]+([\s,]*(ও|এবং|and|&)?[\s,]*[iv]+)*$/i.test(o.trim())) && !/(^|\s)ii[\.\)]/i.test(q.text + " " + (q.stimulus || ""))) {
+          fail(where, "অপশনে i, ii আছে কিন্তু statements নেই");
+        }
+        out.push(q);
+      };
+      const readShared = (item, where) => {
+        const o = {};
+        if (item.stimulus) o.stimulus = String(item.stimulus);
+        if (item.image) o.image = String(item.image);
+        if (item.table) {
+          if (!Array.isArray(item.table) || !item.table.every(Array.isArray)) fail(where, "table হবে সারির তালিকা");
+          o.table = item.table;
+        }
+        return o;
+      };
+      parsed.forEach((item, i) => {
+        const where = `${toBn(i + 1)} নং আইটেম`;
+        if (item && (item.type === "group" || item.questions)) {
+          if (!Array.isArray(item.questions) || !item.questions.length) fail(where, "questions তালিকা নেই");
+          const shared = { type: "group", ...readShared(item, where) };
+          if (!shared.stimulus && !shared.table && !shared.image) fail(where, "stimulus, table বা image দিন");
+          item.questions.forEach((sq, j) => add(sq, `${where}, প্রশ্ন ${toBn(j + 1)}`, shared));
+        } else {
+          add(item, where, item ? readShared(item, where) : {});
+        }
+      });
+      return out;
     }
 
     function parseBulkQuestionsText(rawText, defaultChapter) {
-      const trimmed = rawText.trim();
-      if (trimmed.startsWith("[")) {
-        return parseJsonQuestionsArray(trimmed, defaultChapter) || [];
-      }
+      const raw = rawText.trim().replace(/^```(?:json)?\s*|\s*```$/g, "");
+      if (raw.startsWith("[")) return parseJsonQuestionsArray(raw, defaultChapter) || [];
 
-      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const blocks = [];
-      let currentBlock = null;
-
-      const questionStartRegex = /^(?:প্রশ্ন\s*)?[\d০-৯]+[\.\)\:\-]\s*(.+)$/;
-      const optionRegex = /^([কখগঘabcdABCD])[\)\.\:\-\s]+(.+)$/;
-      const correctRegex = /^(?:সঠিক\s*উত্তর|উত্তর|correct\s*answer|ans)[:\-\s]+(.+)$/i;
-      const explanationRegex = /^(?:ব্যাখ্যা|explanation|note)[:\-\s]+(.+)$/i;
+      const fail = msg => { const e = new Error(msg); e.isQuestionError = true; throw e; };
+      const items = [];
+      let group = null, q = null, inStimulus = false;
+      const lines = raw.replace(/[ \t]+(?=[খগঘ]\))/g, "\n").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
 
       for (const line of lines) {
-        const qMatch = line.match(questionStartRegex);
-        const isOptionLine = optionRegex.test(line);
-        const isCorrectLine = correctRegex.test(line);
-        const isExpLine = explanationRegex.test(line);
-
-        if (qMatch && !isOptionLine && !isCorrectLine && !isExpLine) {
-          if (currentBlock && (currentBlock.text || currentBlock.options.length > 0)) {
-            blocks.push(currentBlock);
-          }
-          currentBlock = {
-            text: qMatch[1].trim(),
-            options: [],
-            correct: 0,
-            explanation: ""
-          };
-          continue;
+        let m;
+        if (/^উদ্দীপক\s*শেষ/.test(line)) { group = null; q = null; inStimulus = false; }
+        else if ((m = line.match(/^উদ্দীপক\s*[:\-]\s*(.*)$/))) {
+          group = { type: "group", stimulus: m[1], questions: [] };
+          items.push(group); q = null; inStimulus = true;
         }
-
-        const optMatch = line.match(optionRegex);
-        if (optMatch && currentBlock && currentBlock.options.length < 4) {
-          currentBlock.options.push(optMatch[2].trim());
-          continue;
+        else if (inStimulus && (m = line.match(/^চিত্র\s*:\s*(\S+)$/))) group.image = m[1];
+        else if ((m = line.match(/^(?:প্রশ্ন\s*)?[\d০-৯]+\s*[\.\)।:]\s*(.+)$/))) {
+          q = { text: m[1], options: [] };
+          (group ? group.questions : items).push(q); inStimulus = false;
         }
-
-        const corrMatch = line.match(correctRegex);
-        if (corrMatch && currentBlock) {
-          const val = normalizeBnToEnDigits(corrMatch[1].trim()).toLowerCase();
-          if (val.startsWith("ক") || val.startsWith("a") || val === "1") currentBlock.correct = 0;
-          else if (val.startsWith("খ") || val.startsWith("b") || val === "2") currentBlock.correct = 1;
-          else if (val.startsWith("গ") || val.startsWith("c") || val === "3") currentBlock.correct = 2;
-          else if (val.startsWith("ঘ") || val.startsWith("d") || val === "4") currentBlock.correct = 3;
-          else {
-            const matchedIdx = currentBlock.options.findIndex(o => o.toLowerCase() === val);
-            if (matchedIdx !== -1) currentBlock.correct = matchedIdx;
-          }
-          continue;
+        else if (inStimulus) group.stimulus += (group.stimulus ? "\n" : "") + line;
+        else if (!q) fail(`"${line.slice(0, 30)}" লাইনের আগে প্রশ্নের নম্বর দিন`);
+        else if ((m = line.match(/^(?:i{1,3}|iv|v)\s*[\.\)]\s*(.+)$/i)) && !q.options.length) (q.statements = q.statements || []).push(m[1]);
+        else if ((m = line.match(/^[কখগঘa-dA-D]\s*[\)\.:]\s*(.+)$/))) q.options.push(m[1]);
+        else if ((m = line.match(/^(?:সঠিক\s*উত্তর|উত্তর|answer|ans)\s*[:\-]\s*([কখগঘa-dA-D1-4১-৪])/i))) {
+          const c = m[1].toLowerCase();
+          q.correct = ["কa1১", "খb2২", "গc3৩", "ঘd4৪"].findIndex(g => g.includes(c));
         }
-
-        const expMatch = line.match(explanationRegex);
-        if (expMatch && currentBlock) {
-          currentBlock.explanation = expMatch[1].trim();
-          continue;
-        }
-
-        if (!currentBlock) {
-          currentBlock = { text: line, options: [], correct: 0, explanation: "" };
-        } else if (currentBlock.options.length === 0) {
-          currentBlock.text += " " + line;
-        } else if (currentBlock.explanation) {
-          currentBlock.explanation += " " + line;
-        } else {
-          currentBlock.explanation = (currentBlock.explanation ? currentBlock.explanation + " " : "") + line;
-        }
+        else if ((m = line.match(/^(?:ব্যাখ্যা|explanation)\s*[:\-]\s*(.*)$/i))) q.explanation = m[1];
+        else if (q.statements && /কোনটি/.test(line)) q.prompt = line;
+        else if (q.explanation !== undefined) q.explanation += " " + line;
+        else if (!q.options.length && !q.statements) q.text += "\n" + line;
+        else fail(`বোঝা যায়নি: "${line.slice(0, 30)}"`);
       }
-
-      if (currentBlock && (currentBlock.text || currentBlock.options.length > 0)) {
-        blocks.push(currentBlock);
-      }
-
-      return blocks
-        .filter(b => b.text && b.options.length >= 2)
-        .map((b, idx) => {
-          while (b.options.length < 4) b.options.push("অপশন");
-          return {
-            id: `q-bulk-${Date.now()}-${idx}`,
-            topic: defaultChapter || "ICT",
-            text: b.text,
-            options: b.options.slice(0, 4),
-            correct: Math.min(3, Math.max(0, b.correct)),
-            explanation: b.explanation
-          };
-        });
+      return parseJsonQuestionsArray(JSON.stringify(items), defaultChapter);
     }
 
     document.getElementById("btn-import-bulk-questions").addEventListener("click", () => {
@@ -5022,7 +5074,7 @@
       try {
         parsedQuestions = parseBulkQuestionsText(raw, set.chapter);
       } catch (err) {
-        document.getElementById("bulk-parse-preview-msg").textContent = "JSON ফরম্যাটে বানান/কমা/ব্র্যাকেটের ভুল রয়েছে। সঠিক JSON অ্যারে দিন।";
+        document.getElementById("bulk-parse-preview-msg").textContent = err.isQuestionError ? err.message : "JSON ফরম্যাটে বানান/কমা/ব্র্যাকেটের ভুল রয়েছে। সঠিক JSON অ্যারে দিন।";
         showToast("JSON ফরম্যাটে ত্রুটি আছে!", "error");
         return;
       }
@@ -5033,10 +5085,23 @@
         return;
       }
 
+      const keyOf = q => JSON.stringify([q.text, q.options, q.statements || null, q.stimulus || "", q.table || null, q.image || ""]);
+      const seen = new Set(set.questions.map(keyOf));
+      const found = parsedQuestions.length;
+      parsedQuestions = parsedQuestions.filter(q => !seen.has(keyOf(q)) && seen.add(keyOf(q)));
+      const skipped = found - parsedQuestions.length;
+      if (!parsedQuestions.length) {
+        showToast("সব প্রশ্ন আগে থেকেই সেটে আছে।", "warn");
+        return;
+      }
+      if (!confirm(`পাওয়া গেছে ${toBn(found)} টি প্রশ্ন। যুক্ত হবে ${toBn(parsedQuestions.length)} টি, একই প্রশ্ন বাদ ${toBn(skipped)} টি। যুক্ত করবেন?`)) return;
       set.questions.push(...parsedQuestions);
       saveState();
       document.getElementById("bulk-questions-input").value = "";
-      document.getElementById("bulk-parse-preview-msg").textContent = `✓ ${toBn(parsedQuestions.length)} টি প্রশ্ন অটো-বসানো হয়েছে।`;
+      const nMulti = parsedQuestions.filter(q => q.type === "multi").length;
+      const nGroup = parsedQuestions.filter(q => q.stimulus || q.table || q.image).length;
+      const nPlain = parsedQuestions.filter(q => !q.statements && !q.stimulus && !q.table && !q.image).length;
+      document.getElementById("bulk-parse-preview-msg").textContent = `✓ ${toBn(parsedQuestions.length)} টি প্রশ্ন যুক্ত হয়েছে (সাধারণ ${toBn(nPlain)}, বহুপদী ${toBn(nMulti)}, উদ্দীপকভিত্তিক ${toBn(nGroup)})। সেটে এখন মোট ${toBn(set.questions.length)} টি।`;
       renderArchiveSets();
       renderSelectedSetEditor();
       showToast(`${toBn(parsedQuestions.length)} টি প্রশ্ন সফলভাবে সেটে যুক্ত হয়েছে!`, "success");
@@ -5061,7 +5126,7 @@
           <div class="flex items-start justify-between gap-2">
             <div>
               <span class="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">${q.topic || set.chapter}</span>
-              <p class="font-bold text-slate-900 text-sm mt-1">${toBn(idx + 1)}. ${q.text}</p>
+              <div class="font-bold text-slate-900 text-sm mt-1">${questionHtml(q, toBn(idx + 1) + ". ")}</div>
             </div>
             <div class="flex items-center gap-2 shrink-0 text-xs">
               <button type="button" onclick="editQuestionInSet('${q.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-bold hover:bg-amber-100">এডিট</button>
@@ -5080,8 +5145,21 @@
       `).join("");
     }
 
+    const byId = id => document.getElementById(id);
+    function showTypeFields() {
+      const t = byId("q-input-type").value;
+      byId("q-group-fields").classList.toggle("hidden", t !== "group");
+      byId("q-multi-fields").classList.toggle("hidden", t !== "multi");
+      if (t === "multi" && [0, 1, 2, 3].every(i => !byId("q-opt-" + i).value)) {
+        ["i ও ii", "i ও iii", "ii ও iii", "i, ii ও iii"].forEach((v, i) => byId("q-opt-" + i).value = v);
+      }
+    }
+    byId("q-input-type").addEventListener("change", showTypeFields);
+    const groupKey = q => JSON.stringify([q.stimulus || "", q.table || null, q.image || ""]);
+
     function resetQuestionForm() {
       document.getElementById("form-question-item").reset();
+      showTypeFields();
       document.getElementById("q-edit-id").value = "";
       document.getElementById("q-input-explanation").value = "";
       document.getElementById("q-form-heading").textContent = "একক MCQ প্রশ্ন যুক্ত করুন";
@@ -5110,9 +5188,44 @@
         explanation: document.getElementById("q-input-explanation").value.trim()
       };
 
+      if (!qData.options[3]) qData.options.pop();
+      if (qData.correct >= qData.options.length) {
+        showToast("সঠিক উত্তরের অপশনটি ফাঁকা!", "warn");
+        return;
+      }
+
+      const type = byId("q-input-type").value;
+      const keep = ["q-input-stimulus", "q-input-table", "q-input-image"].map(id => byId(id).value);
+      if (type === "multi") {
+        qData.type = "multi";
+        qData.statements = [0, 1, 2].map(i => byId("q-st-" + i).value.trim()).filter(Boolean);
+        if (qData.statements.length < 2) return showToast("কমপক্ষে ২টি বিবৃতি দিন।", "warn");
+      }
+      if (type === "group") {
+        const [stim, table, img] = keep.map(v => v.trim());
+        if (!stim && !table && !img) return showToast("উদ্দীপক, সারণী বা চিত্র দিন।", "warn");
+        qData.type = "group";
+        if (stim) qData.stimulus = stim;
+        if (table) qData.table = table.split("\n").filter(l => l.trim()).map(l => l.split("|").map(c => c.trim()));
+        if (img) qData.image = img;
+      }
+
       if (editId) {
         const idx = set.questions.findIndex(item => item.id === editId);
-        if (idx !== -1) set.questions[idx] = qData;
+        if (idx !== -1) {
+          const old = { ...set.questions[idx] };
+          const merged = { ...old };
+          FIELDS_EXTRA.forEach(k => delete merged[k]);
+          if (old.statements && qData.statements && old.prompt) qData.prompt = old.prompt;
+          // একই উদ্দীপকের বাকি প্রশ্নেও পরিবর্তন যাবে
+          if (type === "group" && (old.stimulus || old.table || old.image)) {
+            set.questions.forEach(o => {
+              if (groupKey(o) !== groupKey(old)) return;
+              ["stimulus", "table", "image"].forEach(k => { delete o[k]; if (qData[k]) o[k] = qData[k]; });
+            });
+          }
+          set.questions[idx] = { ...merged, ...qData };
+        }
         showToast("প্রশ্নটি সফলভাবে আপডেট করা হয়েছে!", "success");
       } else {
         set.questions.push(qData);
@@ -5121,6 +5234,11 @@
 
       saveState();
       resetQuestionForm();
+      if (type === "group" && !editId) {
+        byId("q-input-type").value = "group";
+        ["q-input-stimulus", "q-input-table", "q-input-image"].forEach((id, i) => byId(id).value = keep[i]);
+        showTypeFields();
+      }
       renderArchiveSets();
       renderSelectedSetEditor();
     });
@@ -5131,6 +5249,12 @@
       const q = set.questions.find(item => item.id === qId);
       if (!q) return;
 
+      resetQuestionForm();
+      byId("q-input-type").value = q.statements ? "multi" : (q.stimulus || q.table || q.image ? "group" : "simple");
+      (q.statements || []).forEach((v, i) => { if (byId("q-st-" + i)) byId("q-st-" + i).value = v; });
+      byId("q-input-stimulus").value = q.stimulus || "";
+      byId("q-input-table").value = (q.table || []).map(r => r.join(" | ")).join("\n");
+      byId("q-input-image").value = q.image || "";
       document.getElementById("q-edit-id").value = q.id;
       document.getElementById("q-input-text").value = q.text;
       document.getElementById("q-input-topic").value = q.topic || "";
@@ -5140,6 +5264,7 @@
       document.getElementById("q-opt-3").value = q.options[3] || "";
       document.getElementById("q-input-correct").value = String(q.correct);
       document.getElementById("q-input-explanation").value = q.explanation || "";
+      showTypeFields();
 
       document.getElementById("q-form-heading").textContent = "প্রশ্ন এডিট করুন";
       document.getElementById("btn-cancel-edit-q").classList.remove("hidden");
