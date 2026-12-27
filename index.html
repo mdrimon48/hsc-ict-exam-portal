@@ -117,9 +117,9 @@
         </div>
         <div>
           <h1 id="header-exam-title" class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
-            HSC তথ্য ও যোগাযোগ প্রযুক্তি — অনলাইন MCQ পোর্টাল
+            অনলাইন MCQ পোর্টাল
           </h1>
-          <p class="text-xs text-slate-500 flex items-center gap-1.5">
+          <p class="hidden text-xs text-slate-500 items-center gap-1.5">
             <span id="db-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
             <span id="db-status-text">ইউনিভার্সাল সিঙ্ক সক্রিয়</span>
           </p>
@@ -2706,9 +2706,7 @@
 
     function updateHeader() {
       const activeSet = getActiveSet();
-      document.getElementById("header-exam-title").textContent = activeSet
-        ? `${activeSet.chapter} • সাল: ${activeSet.year} — অনলাইন MCQ পোর্টাল`
-        : "HSC তথ্য ও যোগাযোগ প্রযুক্তি — অনলাইন MCQ পোর্টাল";
+      document.getElementById("header-exam-title").textContent = "অনলাইন MCQ পোর্টাল";
 
       updateTeacherPanelStats();
 
@@ -3032,6 +3030,8 @@
           displayHeading: grp.displayHeading,
           totalParticipants: sortedList.length,
           multiDate: grp.dates.size > 1,
+          latestDate: Array.from(grp.dates).sort().pop() || "",
+          latestId: Array.from(grp.bestByStudent.values()).map(r => String(r.id || "")).sort().pop() || "",
           dateLabel: (() => {
             const ds = Array.from(grp.dates).sort();
             if (ds.length === 0) return "---";
@@ -3250,6 +3250,9 @@
         return `<p class="text-sm text-slate-500 py-4 text-center">মেরিট লিস্টে এখনো কোনো পরীক্ষার ফলাফল যুক্ত হয়নি।</p>`;
       }
 
+      if (isAdminView) {
+        groups = [...groups].sort((a, b) => b.latestDate.localeCompare(a.latestDate) || b.latestId.localeCompare(a.latestId));
+      }
       return groups.map(grp => {
         const encKey = encodeURIComponent(grp.examKey);
         const encTitle = encodeURIComponent(grp.displayHeading);
@@ -3544,7 +3547,7 @@
         container.innerHTML = `<p class="col-span-full text-sm text-slate-500 text-center py-6">এই ফিল্টারে কোনো প্রশ্ন সেট পাওয়া যায়নি।</p>`;
         return;
       }
-      container.innerHTML = visibleSets.map(set => {
+      container.innerHTML = visibleSets.map((set, setIdx) => {
         const qTotal = set.questions.length;
         const isSelectedForExam = set.id === state.activeSetId;
         const isDisabled = !!set.disabled;
@@ -3596,7 +3599,7 @@
               </div>
               ${topStatusBadge ? `<div>${topStatusBadge}</div>` : ""}
               <h4 class="text-sm sm:text-base font-bold ${isDisabled ? "text-slate-600" : (isSelectedForExam ? "text-amber-950" : "text-slate-900 group-hover:text-indigo-700")} transition leading-snug">
-                ${set.title}
+                <span class="mr-1.5 px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px]">${toBn(setIdx + 1)}</span>${set.title}
               </h4>
             </div>
 
@@ -4762,12 +4765,15 @@
 
       renderSetFilterBar("admin", "admin-set-filter-bar", "renderArchiveSets");
       const filtered = filteredRaw.filter(s => setMatchesFilter(s, setFilters.admin));
+      const totalQ = filtered.reduce((n, s) => n + s.questions.length, 0);
+      document.getElementById("admin-set-filter-bar").insertAdjacentHTML("beforeend",
+        `<p class="mt-1.5 text-xs font-bold text-indigo-700">মোট ${toBn(filtered.length)} টি সেট • ${toBn(totalQ)} টি প্রশ্ন</p>`);
       if (filtered.length === 0) {
         listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">কোনো প্রশ্ন সেট পাওয়া যায়নি।</p>`;
         return;
       }
 
-      listEl.innerHTML = filtered.map(set => {
+      listEl.innerHTML = filtered.map((set, setIdx) => {
         const isActiveForExam = set.id === state.activeSetId;
         const isEditing = set.id === selectedAdminSetId;
         const isDisabled = !!set.disabled;
@@ -4785,7 +4791,7 @@
           <div class="p-3.5 rounded-xl border ${cardBorder} space-y-2">
             <div class="flex items-start justify-between gap-2">
               <div class="cursor-pointer flex-1" onclick="selectAdminSet('${set.id}')">
-                <p class="font-bold text-slate-900 text-sm">${set.title}</p>
+                <p class="font-bold text-slate-900 text-sm"><span class="mr-1.5 px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px]">${toBn(setIdx + 1)}</span>${set.title}</p>
                 <p class="text-xs text-slate-500 mt-0.5">${set.subject || "ICT"} • ${set.chapter} • সাল: ${set.year} • ${toBn(set.questions.length)} টি প্রশ্ন</p>
               </div>
               ${isActiveForExam
@@ -5128,6 +5134,7 @@
         <div class="p-3.5 rounded-xl border border-slate-200 bg-white space-y-2">
           <div class="flex items-start justify-between gap-2">
             <div>
+              <span class="text-[10px] font-bold text-white bg-slate-600 px-1.5 py-0.5 rounded">ক্রম ${toBn(idx + 1)}/${toBn(set.questions.length)}</span>
               <span class="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">${q.topic || set.chapter}</span>
               <div class="font-bold text-slate-900 text-sm mt-1">${questionHtml(q, toBn(idx + 1) + ". ")}</div>
             </div>
