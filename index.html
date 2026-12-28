@@ -260,7 +260,8 @@
     </section>
 
     <!-- ==================== VIEW 2: STUDENT DASHBOARD & EXAM LOBBY ==================== -->
-    <section id="view-dashboard" class="hidden max-w-5xl mx-auto space-y-6">
+    
+<section id="view-dashboard" class="hidden max-w-5xl mx-auto space-y-6">
       <div id="dash-access-banner" class="rounded-2xl p-4 border flex flex-wrap items-center justify-between gap-3"></div>
 
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
@@ -1106,7 +1107,8 @@
 
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
           <h3 class="text-base font-bold text-slate-900">পরীক্ষা অনুযায়ী মেরিট লিস্ট কার্ডসমূহ (PDF ডাউনলোড ও ডিলিট)</h3>
-          <div id="admin-merit-list-preview" class="space-y-4"></div>
+          <div id="admin-merit-control" class="space-y-3 bg-indigo-50/60 border border-indigo-200 rounded-xl p-4"></div>
+<div id="admin-merit-list-preview" class="space-y-4"></div>
         </div>
 
         <!-- সকল শিক্ষার্থীর পরীক্ষার ফলাফল লগ (তারিখ অনুযায়ী গ্রুপ করা) -->
@@ -1263,9 +1265,8 @@
               class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">সাল / ব্যাচ</label>
-            <input type="text" id="new-set-year" value="2026"
-              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">শ্রেণি *</label>
+<input type="text" id="new-set-class" required placeholder="যেমন: SSC বা HSC" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
@@ -1299,8 +1300,8 @@
             <input type="text" id="edit-set-chapter" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">সাল / ব্যাচ</label>
-            <input type="text" id="edit-set-year" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">শ্রেণি *</label>
+<input type="text" id="edit-set-class" required placeholder="যেমন: SSC বা HSC" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
@@ -1843,6 +1844,17 @@
       });
     }
 
+    let lastViewSignature = "";
+    function getViewSignature() {
+      return JSON.stringify([state.questionSets, state.students, state.results, state.examSettings, state.menuPages,
+        state.activeSetId, state.meritListPublished, state.meritScoreMode, state.meritTimingMode,
+        state.studentArchivePermission, state.authorName, state.deviceAlerts]);
+    }
+    function isUserBusy() {
+      const a = document.activeElement;
+      return !!a && a.matches("select, textarea, input:not([type=checkbox]):not([type=radio]):not([type=button])");
+    }
+
     function applyUniversalSheetPayload(sheetPayload, fromSheet = true) {
       if (!sheetPayload || typeof sheetPayload !== "object") return false;
       // শিক্ষকের নতুন সেভ করা তথ্য Google Sheet-এ পৌঁছানোর আগে sheet-এর পুরনো কপি যেন তা মুছে না দেয়
@@ -1954,7 +1966,9 @@
 
       updateHeader();
       renderTopMenuBar();
-      if (changed) {
+      const sig = getViewSignature();
+      if (sig !== lastViewSignature && !isUserBusy()) {
+        lastViewSignature = sig;
         if (!document.getElementById("view-admin").classList.contains("hidden")) {
           renderAdminPanel();
         } else if (!document.getElementById("view-dashboard").classList.contains("hidden")) {
@@ -2354,7 +2368,7 @@
       if (!container) return;
 
       const visibleMenus = (state.menuPages || []).filter(m => m.visible !== false);
-      container.innerHTML = visibleMenus.map(m => {
+      const html = visibleMenus.map(m => {
         const isCurrent = activeMenuSlug === m.slug;
         return `
           <button type="button" onclick="handleTopMenuClick('${m.slug}')"
@@ -2367,6 +2381,10 @@
           </button>
         `;
       }).join("");
+      if (container.dataset.html !== html) {
+        container.dataset.html = html;
+        container.innerHTML = html;
+      }
     }
 
     function handleTopMenuClick(slug) {
@@ -2975,8 +2993,86 @@
       return true;
     }
 
-    function buildExamMeritGroups() {
-      const meritEligibleResults = state.results.filter(isResultIncludedInMeritList);
+    function getMeritControl() {
+      return Object.assign({ mode: "today", keys: [], from: "", to: "", topN: 0 }, (state.examSettings || {}).meritControl);
+    }
+
+    function getStudentMeritGroups() {
+      const c = getMeritControl();
+      const today = getIsoDateKeyFromTimestamp(Date.now());
+      let groups = buildExamMeritGroups(r => {
+        const d = getResultIsoDateKey(r);
+        if (c.mode === "today") return d === today;
+        if (c.mode === "range") return !!(c.from || c.to) && (!c.from || d >= c.from) && (!c.to || d <= c.to);
+        return true;
+      });
+      if (c.mode === "selected") groups = groups.filter(g => c.keys.includes(g.examKey));
+      groups.sort((a, b) => b.latestDate.localeCompare(a.latestDate) || b.latestId.localeCompare(a.latestId));
+      if (c.mode === "latest") groups = groups.slice(0, 1);
+      if (c.topN > 0) {
+        groups = groups.map(g => ({ ...g, ranked: g.ranked.filter((it, i) => i < c.topN || (currentStudent && (it.studentId === currentStudent.id || isSameMobile(it.studentMobile, currentStudent.mobile)))) }));
+      }
+      return groups;
+    }
+
+    function setMeritControl(key, val) {
+      const c = getMeritControl();
+      c[key] = val;
+      state.examSettings = Object.assign({}, state.examSettings, { meritControl: c });
+      saveState();
+      renderAdminResults();
+    }
+
+    function toggleMeritExam(encKey, on) {
+      const key = decodeURIComponent(encKey);
+      const keys = getMeritControl().keys.filter(k => k !== key);
+      if (on) keys.push(key);
+      setMeritControl("keys", keys);
+    }
+
+    function renderMeritControlPanel(groups) {
+      const el = document.getElementById("admin-merit-control");
+      const c = getMeritControl();
+      const modes = [
+        ["today", "📅 আজকের পরীক্ষা", "আজ যত পরীক্ষা হয়েছে"],
+        ["latest", "🆕 শেষ পরীক্ষা", "শুধু সবচেয়ে নতুনটি"],
+        ["selected", "✅ আমি বেছে দেব", "তালিকা থেকে টিক দিন"],
+        ["range", "🗓️ তারিখ অনুযায়ী", "শুরু ও শেষ তারিখ দিন"],
+        ["all", "📚 সব পরীক্ষা", "আগের সবগুলোসহ"]
+      ];
+      const btn = on => `rounded-xl border-2 text-left transition ${on ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-200 bg-white text-slate-800 hover:border-indigo-400"}`;
+      const field = "block w-full mt-1 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm";
+      let extra = "";
+      if (c.mode === "range") {
+        extra = `<div class="grid grid-cols-2 gap-2">
+          <label class="text-xs font-bold">কোন তারিখ থেকে<input type="date" class="${field}" value="${c.from}" onchange="setMeritControl('from', this.value)"></label>
+          <label class="text-xs font-bold">কোন তারিখ পর্যন্ত<input type="date" class="${field}" value="${c.to}" onchange="setMeritControl('to', this.value)"></label></div>`;
+      } else if (c.mode === "selected") {
+        extra = `<div class="space-y-2 max-h-64 overflow-y-auto">${groups.map(g => {
+          const on = c.keys.includes(g.examKey);
+          return `<label class="flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer ${on ? "border-emerald-500 bg-emerald-50" : "border-slate-200 bg-white"}">
+            <input type="checkbox" class="w-5 h-5" ${on ? "checked" : ""} onchange="toggleMeritExam('${encodeURIComponent(g.examKey).replace(/'/g, "%27")}', this.checked)">
+            <span class="flex-1 text-sm font-bold">${escAttr(g.displayHeading)}<span class="block text-xs font-normal text-slate-500">${g.dateLabel}, ${toBn(g.totalParticipants)} জন</span></span>
+            <span class="text-xs font-bold ${on ? "text-emerald-700" : "text-slate-400"}">${on ? "দেখাবে" : "লুকানো"}</span></label>`;
+        }).join("") || '<p class="text-sm text-slate-500">এখনো কোনো পরীক্ষার ফলাফল নেই।</p>'}</div>`;
+      }
+      const shown = state.meritListPublished ? getStudentMeritGroups().length : 0;
+      const summary = !state.meritListPublished ? "⛔ মেরিট লিস্ট বন্ধ আছে, শিক্ষার্থীরা কিছু দেখছে না। উপরের প্রকাশ বোতাম চাপুন।"
+        : shown ? `👀 শিক্ষার্থীরা এখন ${toBn(shown)}টি পরীক্ষার মেরিট লিস্ট দেখছে (${c.topN > 0 ? "প্রথম " + toBn(c.topN) + " জন" : "সবার নাম"})।`
+        : "⚠️ এই বাছাইয়ে কোনো তালিকা নেই, তাই শিক্ষার্থীরা কিছু দেখছে না।";
+      el.innerHTML = `
+        <p class="text-sm font-extrabold">১. কোন পরীক্ষার মেরিট দেখাবেন?</p>
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-2">${modes.map(([v, t, d]) => `<button type="button" onclick="setMeritControl('mode','${v}')" class="p-3 ${btn(c.mode === v)}"><span class="block text-sm font-bold">${t}</span><span class="block text-xs opacity-80">${d}</span></button>`).join("")}</div>
+        ${extra}
+        <p class="text-sm font-extrabold pt-1">২. তালিকায় কতজনের নাম দেখাবেন?</p>
+        <div class="flex flex-wrap items-center gap-2">${[0, 3, 10, 20, 50].map(n => `<button type="button" onclick="setMeritControl('topN',${n})" class="px-4 py-2 text-sm font-bold ${btn(c.topN === n)}">${n ? "প্রথম " + toBn(n) : "সবার"}</button>`).join("")}
+          <input type="number" min="1" placeholder="অন্য সংখ্যা" value="${[0, 3, 10, 20, 50].includes(c.topN) ? "" : c.topN}" onchange="setMeritControl('topN', Math.max(0, parseInt(this.value, 10) || 0))" class="w-32 px-3 py-2 rounded-xl border-2 border-slate-200 text-sm"></div>
+        <p class="text-xs text-slate-500">প্রত্যেক শিক্ষার্থী নিজের অবস্থান সবসময় দেখতে পাবে।</p>
+        <p class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm font-bold text-amber-900">${summary}</p>`;
+    }
+
+    function buildExamMeritGroups(extraFilter) {
+      const meritEligibleResults = state.results.filter(r => isResultIncludedInMeritList(r) && (!extraFilter || extraFilter(r)));
       const groupsMap = new Map();
 
       for (const r of meritEligibleResults) {
@@ -3174,7 +3270,8 @@
 
     function downloadSingleExamMeritPdf(examKeyEncoded) {
       const examKey = decodeURIComponent(examKeyEncoded);
-      const groups = buildExamMeritGroups();
+      const isStudentView = !document.getElementById("view-dashboard").classList.contains("hidden");
+      const groups = isStudentView ? getStudentMeritGroups() : buildExamMeritGroups();
       const grp = groups.find(g => g.examKey === examKey);
       if (!grp) {
         showToast("এই পরীক্ষার মেরিট তালিকা পাওয়া যায়নি।", "warn");
@@ -3346,7 +3443,7 @@
 
       statusPill.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
       statusPill.textContent = "প্রকাশিত";
-      const groups = buildExamMeritGroups();
+      const groups = getStudentMeritGroups();
       bodyEl.innerHTML = renderMeritCardsHtml(groups, false);
     }
 
@@ -3444,7 +3541,7 @@
       document.getElementById("dash-approval-warning").classList.add("hidden");
 
       document.getElementById("dash-archive-badge").textContent = set
-        ? `${set.chapter} • সাল: ${set.year}`
+        ? `${getSetClass(set)} • ${set.chapter}`
         : "কোনো সেট নেই";
       document.getElementById("dash-exam-title").textContent = set ? set.title : "পরীক্ষা প্রস্তুত নয়";
       document.getElementById("dash-total-q").textContent = toBn(qCount);
@@ -3542,7 +3639,12 @@
       container.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4";
 
       renderSetFilterBar("student", "student-set-filter-bar", "rerenderStudentArchive");
-      const visibleSets = state.questionSets.filter(s => setMatchesFilter(s, setFilters.student));
+      const sf = setFilters.student;
+      if (!sf.cls || !sf.subject || !sf.chapter) {
+        container.innerHTML = `<p class="col-span-full text-sm text-slate-500 text-center py-6">প্রশ্ন সেট দেখতে প্রথমে শ্রেণি, তারপর বিষয়, তারপর অধ্যায় বাছাই করুন।</p>`;
+        return;
+      }
+      const visibleSets = state.questionSets.filter(s => setMatchesFilter(s, sf));
       if (visibleSets.length === 0) {
         container.innerHTML = `<p class="col-span-full text-sm text-slate-500 text-center py-6">এই ফিল্টারে কোনো প্রশ্ন সেট পাওয়া যায়নি।</p>`;
         return;
@@ -3591,7 +3693,7 @@
             <div class="space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-xs font-bold ${isSelectedForExam ? "text-amber-900 bg-amber-200/80" : "text-indigo-700 bg-indigo-100"} px-2.5 py-0.5 rounded-md">
-                  ${set.subject || "ICT"} • ${set.chapter} • সাল: ${set.year}
+                  ${getSetClass(set)} • ${set.subject || "ICT"} • ${set.chapter}
                 </span>
                 <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
                   ${toBn(qTotal)} টি প্রশ্ন
@@ -3880,7 +3982,6 @@
       const adminView = document.getElementById("view-admin");
       if (isAdminLoggedIn && adminView && !adminView.classList.contains("hidden")) {
         await pullFromGoogleSheetNow();
-        renderAdminPanel();
       }
     }, ADMIN_AUTO_REFRESH_MS);
 
@@ -4760,7 +4861,7 @@
       const filteredRaw = state.questionSets.filter(s =>
         s.title.toLowerCase().includes(query) ||
         (s.chapter && s.chapter.toLowerCase().includes(query)) ||
-        (s.year && String(s.year).toLowerCase().includes(query))
+        getSetClass(s).toLowerCase().includes(query)
       );
 
       renderSetFilterBar("admin", "admin-set-filter-bar", "renderArchiveSets");
@@ -4792,7 +4893,7 @@
             <div class="flex items-start justify-between gap-2">
               <div class="cursor-pointer flex-1" onclick="selectAdminSet('${set.id}')">
                 <p class="font-bold text-slate-900 text-sm"><span class="mr-1.5 px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px]">${toBn(setIdx + 1)}</span>${set.title}</p>
-                <p class="text-xs text-slate-500 mt-0.5">${set.subject || "ICT"} • ${set.chapter} • সাল: ${set.year} • ${toBn(set.questions.length)} টি প্রশ্ন</p>
+                <p class="text-xs text-slate-500 mt-0.5">${getSetClass(set)} • ${set.subject || "ICT"} • ${set.chapter} • ${toBn(set.questions.length)} টি প্রশ্ন</p>
               </div>
               ${isActiveForExam
                 ? `<span class="px-2 py-0.5 rounded bg-amber-300 text-amber-950 text-[11px] font-extrabold shrink-0">⭐ পরীক্ষার জন্য সিলেক্টেড</span>`
@@ -4844,13 +4945,12 @@
     function cloneArchiveSet(setId) {
       const orig = state.questionSets.find(s => s.id === setId);
       if (!orig) return;
-      const nextYear = String((parseInt(orig.year, 10) || 2026) + 1);
+      
       const copy = {
         id: "set-" + Date.now(),
-        title: `${orig.title} (${nextYear} পুনঃব্যবহার)`,
+        title: `${orig.title} (কপি)`,
         chapter: orig.chapter,
         subject: orig.subject || "ICT",
-        year: nextYear,
         disabled: false,
         questions: orig.questions.map((q, idx) => ({
           ...q,
@@ -4894,16 +4994,16 @@
       e.preventDefault();
       const title = document.getElementById("new-set-title").value.trim();
       const chapter = document.getElementById("new-set-chapter").value.trim();
-      const year = document.getElementById("new-set-year").value.trim() || "2026";
+      const classLevel = document.getElementById("new-set-class").value.trim() || "HSC";
       const subject = document.getElementById("new-set-subject").value.trim() || "ICT";
 
       const newSet = {
         id: "set-" + Date.now(),
         title,
         chapter,
-        year,
-        subject,
-        disabled: false,
+      classLevel,
+      subject,
+      disabled: false,
         questions: []
       };
 
@@ -5291,8 +5391,8 @@
     }
 
     const setFilters = {
-      admin: { subject: "", year: "", chapter: "" },
-      student: { subject: "", year: "", chapter: "" }
+      admin: { cls: "", subject: "", chapter: "" },
+      student: { cls: "", subject: "", chapter: "" }
     };
 
     function escAttr(v) {
@@ -5319,19 +5419,27 @@
       return normalizeBnToEnDigits(String(v || "")).trim().toLowerCase();
     }
 
+    function getSetClass(s) {
+      if (s && s.classLevel) return String(s.classLevel).trim();
+      return /SSC|এসএসসি/i.test(`${s && s.title} ${s && s.subject}`) ? "SSC" : "HSC";
+    }
+
     function setMatchesFilter(s, f) {
       return (!f.subject || normSimpleKey(s.subject || "ICT") === f.subject)
-        && (!f.year || normSimpleKey(s.year) === f.year)
+        && (!f.cls || normSimpleKey(getSetClass(s)) === f.cls)
         && (!f.chapter || normChapterKey(s.chapter) === f.chapter);
     }
 
     function onSetFilterChange(which, key, val, rerenderFn) {
       setFilters[which][key] = val;
+      // উপরের ধাপ বদলালে নিচের বাছাই মুছে যাবে
+      if (key === "cls") { setFilters[which].subject = ""; setFilters[which].chapter = ""; }
+      if (key === "subject") setFilters[which].chapter = "";
       window[rerenderFn]();
     }
 
     function resetSetFilters(which, rerenderFn) {
-      setFilters[which] = { subject: "", year: "", chapter: "" };
+      setFilters[which] = { cls: "", subject: "", chapter: "" };
       window[rerenderFn]();
     }
 
@@ -5361,23 +5469,26 @@
         return an !== bn ? an - bn : byLabel(a, b);
       };
 
-      const subjects = buildOptions(sets.map(s => s.subject || "ICT"), normSimpleKey, (k, v) => v, byLabel);
-      const years = buildOptions(sets.map(s => s.year), normSimpleKey, (k, v) => v, byLabel);
-      const chapters = buildOptions(sets.map(s => s.chapter), normChapterKey, chapterLabelFromKey, byChapter);
+      const classes = buildOptions(sets.map(getSetClass), normSimpleKey, (k, v) => v, byLabel);
+      const inClass = sets.filter(s => !f.cls || normSimpleKey(getSetClass(s)) === f.cls);
+      const subjects = buildOptions(inClass.map(s => s.subject || "ICT"), normSimpleKey, (k, v) => v, byLabel);
+      const inSubject = inClass.filter(s => !f.subject || normSimpleKey(s.subject || "ICT") === f.subject);
+      const chapters = buildOptions(inSubject.map(s => s.chapter), normChapterKey, chapterLabelFromKey, byChapter);
+      const locked = { subject: which === "student" && !f.cls, chapter: which === "student" && !f.subject };
 
       const makeSel = (key, label, options) => `
-        <select onchange="onSetFilterChange('${which}', '${key}', this.value, '${rerenderFn}')"
+        <select ${locked[key] ? "disabled" : ""} onchange="onSetFilterChange('${which}', '${key}', this.value, '${rerenderFn}')"
           class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800">
-          <option value="">${label}: সব</option>
+          <option value="">${which === "student" ? label + " বাছাই করুন" : label + ": সব"}</option>
           ${options.map(([k, lbl]) => `<option value="${escAttr(k)}" ${f[key] === k ? "selected" : ""}>${lbl}</option>`).join("")}
         </select>`;
-      const hasFilter = f.subject || f.year || f.chapter;
+      const hasFilter = f.cls || f.subject || f.chapter;
       el.innerHTML = `
         <div class="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
           <span class="text-xs font-extrabold text-slate-700">🔎 ফিল্টার:</span>
+          ${makeSel("cls", "শ্রেণি", classes)}
           ${makeSel("subject", "বিষয়", subjects)}
-          ${makeSel("year", "সাল", years)}
-          ${makeSel("chapter", "অধ্যায়", chapters)}
+                    ${makeSel("chapter", "অধ্যায়", chapters)}
           ${hasFilter ? `<button type="button" onclick="resetSetFilters('${which}', '${rerenderFn}')" class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold hover:bg-rose-600 hover:text-white transition">ফিল্টার মুছুন</button>` : ""}
         </div>`;
     }
@@ -5389,7 +5500,7 @@
       document.getElementById("edit-set-title").value = s.title || "";
       document.getElementById("edit-set-subject").value = s.subject || "ICT";
       document.getElementById("edit-set-chapter").value = s.chapter || "";
-      document.getElementById("edit-set-year").value = s.year || "";
+      document.getElementById("edit-set-class").value = getSetClass(s);
       document.getElementById("modal-edit-set").classList.remove("hidden");
     }
 
@@ -5405,7 +5516,7 @@
       s.title = newTitle || s.title;
       s.subject = document.getElementById("edit-set-subject").value.trim() || "ICT";
       s.chapter = document.getElementById("edit-set-chapter").value.trim() || s.chapter;
-      s.year = document.getElementById("edit-set-year").value.trim() || s.year;
+      s.classLevel = document.getElementById("edit-set-class").value.trim() || getSetClass(s);
       (state.results || []).forEach(r => {
         if (r.setId === s.id) r.examTitle = s.title;
       });
@@ -5680,6 +5791,7 @@
       }
 
       const groups = buildExamMeritGroups();
+      renderMeritControlPanel(groups);
       document.getElementById("admin-merit-list-preview").innerHTML = renderMeritCardsHtml(groups, true);
 
       // তারিখ অনুযায়ী সকল ফলাফল লগ রেন্ডার
