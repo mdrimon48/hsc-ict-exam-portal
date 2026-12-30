@@ -104,6 +104,21 @@
       }
     }
   </style>
+<style>
+    .lp-card{display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px;border-radius:18px;border:1px solid #c7d2fe;background:linear-gradient(135deg,#eef2ff,#f5f3ff,#ecfeff);animation:lp-in .3s ease-out}
+    .lp-card.hidden{display:none}
+    .lp-ring{--p:0;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#4f46e5,#a855f7 calc(var(--p)*.5%),#06b6d4 calc(var(--p)*1%),#e0e7ff 0);position:relative;box-shadow:0 8px 24px rgba(79,70,229,.25)}
+    .lp-ring::before{content:"";position:absolute;inset:9px;border-radius:50%;background:#fff}
+    .lp-ring span{position:relative;font-weight:800;font-size:22px;color:#4338ca}
+    .lp-track{width:100%;height:10px;border-radius:99px;background:#e0e7ff;overflow:hidden}
+    .lp-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#4f46e5,#a855f7,#06b6d4,#4f46e5);background-size:200% 100%;animation:lp-flow 1.2s linear infinite}
+    .lp-done .lp-ring{background:#10b981;animation:lp-pop .45s ease}
+    .lp-done .lp-ring span{color:#047857}
+    @keyframes lp-flow{to{background-position:-200% 0}}
+    @keyframes lp-in{from{opacity:0;transform:translateY(8px)}}
+    @keyframes lp-pop{50%{transform:scale(1.14)}}
+    @media (prefers-reduced-motion:reduce){.lp-card,.lp-fill,.lp-done .lp-ring{animation:none}}
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
@@ -185,17 +200,10 @@
               class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
           </div>
 
-          <div id="login-progress-box" class="hidden bg-indigo-50/90 border border-indigo-200 rounded-xl p-3.5 space-y-2">
-            <div class="flex items-center justify-between text-xs font-bold text-indigo-900">
-              <span id="login-progress-step" class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 animate-ping"></span>
-                <span>লগইন প্রক্রিয়া শুরু হচ্ছে...</span>
-              </span>
-              <span id="login-progress-pct" class="font-mono text-indigo-700">০%</span>
-            </div>
-            <div class="w-full h-2.5 bg-indigo-100 rounded-full overflow-hidden">
-              <div id="login-progress-bar" class="h-full bg-indigo-600 progress-bar-animated transition-all duration-300 rounded-full" style="width: 0%"></div>
-            </div>
+          <div id="login-progress-box" class="hidden lp-card" role="status">
+            <div id="lp-ring" class="lp-ring"><span id="login-progress-pct">০%</span></div>
+            <p id="login-progress-step" class="flex items-center justify-center gap-2 text-sm font-bold text-indigo-900"></p>
+            <div class="lp-track"><div id="login-progress-bar" class="lp-fill" style="width:0%"></div></div>
           </div>
 
           <p id="login-error-msg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 p-2.5 rounded-lg"></p>
@@ -1333,7 +1341,6 @@
   </div>
 
   <script>
-    const TEACHER_ADMIN_PASSWORD = "admin123";
     const GOOGLE_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyFC8QcEyj-fS8WwSgUy14R2hf0GrEiLxRUAZ8ii0tzd4FSshuKqiul9IMvUPv8jztLQg/exec";
 
     const AUTO_SYNC_INTERVAL_MS = 5000;
@@ -1491,7 +1498,32 @@
       return base;
     }
 
+    // লগইনের শতাংশ ধীরে ধীরে গুনে ওঠে; উত্তর না আসা পর্যন্ত ৯৫%-এ থাকে
+    let loginTimer = null, loginShown = 0;
+    function animateLoginProgress(done, stepText) {
+      const box = document.getElementById("login-progress-box");
+      if (box.classList.contains("hidden")) loginShown = 0;
+      box.classList.remove("hidden");
+      box.classList.toggle("lp-done", done);
+      document.getElementById("login-progress-step").textContent = (done ? "✓ " : "") + stepText;
+      const paint = () => {
+        const n = Math.round(loginShown);
+        document.getElementById("login-progress-pct").textContent = `${toBn(n)}%`;
+        document.getElementById("login-progress-bar").style.width = `${n}%`;
+        document.getElementById("lp-ring").style.setProperty("--p", n);
+      };
+      clearInterval(loginTimer);
+      if (done) { loginShown = 100; paint(); return; }
+      paint();
+      loginTimer = setInterval(() => {
+        loginShown += Math.max(0.15, (95 - loginShown) * 0.035);
+        loginShown = Math.min(95, loginShown);
+        paint();
+      }, 50);
+    }
+
     function setAuthProgress(mode, pct, stepText) {
+      if (mode === "login") return animateLoginProgress(pct >= 100, stepText);
       const box = document.getElementById(mode === "login" ? "login-progress-box" : "reg-progress-box");
       const bar = document.getElementById(mode === "login" ? "login-progress-bar" : "reg-progress-bar");
       const pctEl = document.getElementById(mode === "login" ? "login-progress-pct" : "reg-progress-pct");
@@ -1583,135 +1615,87 @@
       return devSig.ipTrace;
     }
 
-    async function postToGoogleSheet(payloadObj) {
-      if (!GOOGLE_SHEET_WEBAPP_URL) return false;
+    // ---------- নিরাপদ সার্ভার যোগাযোগ (পাসওয়ার্ড বা টোকেন ব্রাউজারে জমা রাখা হয় না) ----------
+    let studentToken = null, adminToken = null, lastPulledAt = 0, serverRegCount = 0;
+    async function api(action, data = {}) {
+      const res = await fetch(GOOGLE_SHEET_WEBAPP_URL, {
+        method: "POST",
+        body: JSON.stringify({ token: adminToken || studentToken || "", ...data, action })
+      });
+      const out = await res.json();
+      if (!out.ok) {
+        if (out.auth) { studentToken = null; adminToken = null; }
+        throw new Error(out.error || "সার্ভার ত্রুটি");
+      }
+      // পুরোনো Apps Script চালু থাকলে লগইন গ্রহণ করা হবে না
+      if (["pull", "login", "adminLogin"].includes(action) && out.registrationCount === undefined) {
+        const msg = "Google Apps Script এখনো পুরোনো। নতুন Code.gs ডিপ্লয় করুন।";
+        showToast(msg, "error");
+        throw new Error(msg);
+      }
+      return out;
+    }
+    function acceptServerData(data) {
+      lastPulledAt = data.syncedAt;
+      serverRegCount = data.registrationCount || 0;
+    }
+    let syncQueue = Promise.resolve();
+    async function autoSyncEverythingToGoogleSheet() {
+      if (!adminToken) return false;
+      syncQueue = syncQueue.then(async () => {
+        const { students, results, ...rest } = state;
+        try {
+          await api("adminSync", { ...rest, students, results, pulledAt: lastPulledAt });
+          return true;
+        } catch (err) {
+          showToast("সেভ হয়নি: " + err.message, "error");
+          return false;
+        }
+      });
+      return syncQueue;
+    }
+    async function fetchUniversalDataFromGoogleSheet() {
+      const tokenAtStart = adminToken || studentToken;
       try {
-        await fetch(GOOGLE_SHEET_WEBAPP_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payloadObj)
-        });
-        return true;
-      } catch (err) {
-        console.error("Google Sheet POST error:", err);
-        return false;
+        const data = await api("pull");
+        if (tokenAtStart !== (adminToken || studentToken)) return null;
+        acceptServerData(data);
+        return data;
+      } catch (_) {
+        return null;
       }
     }
-
-    async function sendRegistrationToSheetGuaranteed(studentRecord) {
-      await postToGoogleSheet({
-        action: "register_student",
-        student: studentRecord,
-        updatedAt: state.updatedAt || Date.now(),
-        activeSetId: state.activeSetId || "",
-        meritListPublished: !!state.meritListPublished,
-        meritScoreMode: state.meritScoreMode || "full",
-        meritTimingMode: state.meritTimingMode || "simultaneous",
-        allowStudentResultDelete: !!state.allowStudentResultDelete,
-        examSettings: state.examSettings || {},
-        students: state.students || [],
-        results: state.results || [],
-        questionSets: state.questionSets || [],
-        menuPages: state.menuPages || []
-      });
-
-      const params = new URLSearchParams({
-        action: "register",
-        id: studentRecord.id || "",
-        name: studentRecord.name || "",
-        mobile: studentRecord.mobile || "",
-        password: studentRecord.password || "",
-        ipAddress: studentRecord.ipAddress || "N/A",
-        boundDeviceId: studentRecord.boundDeviceId || "",
-        boundDeviceSummary: studentRecord.boundDeviceSummary || "",
-        registeredAt: studentRecord.registeredAt || ""
-      });
-      try {
-        await fetch(`${GOOGLE_SHEET_WEBAPP_URL}?${params.toString()}`, {
-          method: "GET",
-          mode: "no-cors",
-          cache: "no-store"
-        });
-      } catch (_) {}
+    async function deleteStudentFromGoogleSheetGuaranteed() {
+      return autoSyncEverythingToGoogleSheet();
     }
-
-    async function deleteStudentFromGoogleSheetGuaranteed(studentRecord) {
-      if (!studentRecord) return false;
-      const payload = {
-        action: "delete_student",
-        deleteStudentId: studentRecord.id || "",
-        deleteStudentMobile: studentRecord.mobile || "",
-        studentId: studentRecord.id || "",
-        mobile: studentRecord.mobile || "",
-        updatedAt: state.updatedAt || Date.now(),
-        activeSetId: state.activeSetId || "",
-        authorName: state.authorName || "",
-        studentArchivePermission: state.studentArchivePermission || "approved_only",
-        meritListPublished: !!state.meritListPublished,
-        meritScoreMode: state.meritScoreMode || "full",
-        meritTimingMode: state.meritTimingMode || "simultaneous",
-        allowStudentResultDelete: !!state.allowStudentResultDelete,
-        deviceAlerts: state.deviceAlerts || [],
-        examSettings: state.examSettings || {},
-        students: state.students || [],
-        results: state.results || [],
-        questionSets: state.questionSets || [],
-        menuPages: state.menuPages || []
-      };
-
-      await postToGoogleSheet(payload);
-
-      const params = new URLSearchParams({
-        action: "delete_student",
-        id: studentRecord.id || "",
-        mobile: studentRecord.mobile || "",
-        updatedAt: String(state.updatedAt || Date.now())
+    // এই ডিভাইসে জমা থাকা ব্যক্তিগত তথ্য ও উত্তর মুছে ফেলা
+    function purgePrivateData(data) {
+      data.students = [];
+      data.results = [];
+      data.deviceAlerts = [];
+      (data.questionSets || []).forEach(set => {
+        set.questions = (set.questions || []).map(q => ({ id: q.id, text: "", options: [] }));
       });
-      try {
-        await fetch(`${GOOGLE_SHEET_WEBAPP_URL}?${params.toString()}`, {
-          method: "GET",
-          mode: "no-cors",
-          cache: "no-store"
-        });
-      } catch (_) {}
-      return true;
+      return data;
     }
-
-    async function autoSyncEverythingToGoogleSheet() {
-      return postToGoogleSheet({
-        action: "auto_sync_all",
-        updatedAt: state.updatedAt || Date.now(),
-        activeSetId: state.activeSetId || "",
-        authorName: state.authorName || "",
-        studentArchivePermission: state.studentArchivePermission || "approved_only",
-        meritListPublished: !!state.meritListPublished,
-        meritScoreMode: state.meritScoreMode || "full",
-        meritTimingMode: state.meritTimingMode || "simultaneous",
-        allowStudentResultDelete: !!state.allowStudentResultDelete,
-        deviceAlerts: state.deviceAlerts || [],
-        examSettings: state.examSettings || {},
-        students: state.students || [],
-        results: state.results || [],
-        questionSets: state.questionSets || [],
-        menuPages: state.menuPages || []
-      });
+    function endSession() {
+      studentToken = null;
+      adminToken = null;
+      isAdminLoggedIn = false;
+      clearAdminDirty();
+      purgePrivateData(state);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(BACKUP_KEY, JSON.stringify(state));
     }
-
-    async function fetchUniversalDataFromGoogleSheet() {
-      if (!GOOGLE_SHEET_WEBAPP_URL) return null;
+    async function resetStudentPassword(studentId) {
+      const password = prompt("নতুন পাসওয়ার্ড দিন (কমপক্ষে ৪ অক্ষর):");
+      if (!password) return;
       try {
-        const res = await fetch(`${GOOGLE_SHEET_WEBAPP_URL}?t=${Date.now()}`, {
-          method: "GET",
-          cache: "no-store"
-        });
-        if (!res.ok) return null;
-        const data = await res.json();
-        if (data && data.ok) {
-          return data;
-        }
-      } catch (_) {}
-      return null;
+        await api("resetPassword", { id: studentId, password });
+        showToast("পাসওয়ার্ড বদলানো হয়েছে।", "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
     }
 
     const STORAGE_KEY = "hsc_ict_portal_permanent_v3";
@@ -1897,7 +1881,6 @@
               serial: Number(shStu.serial) || (idx + 1),
               name: shStu.name || (localMatch && localMatch.name) || "শিক্ষার্থী",
               mobile: normalizedMob,
-              password: String(shStu.password || (localMatch && localMatch.password) || ""),
               ipAddress: shStu.ipAddress || (localMatch && localMatch.ipAddress) || "N/A",
               approved: typeof shStu.approved === "boolean" ? shStu.approved : !!(localMatch && localMatch.approved),
               blocked: typeof shStu.blocked === "boolean" ? shStu.blocked : !!(localMatch && localMatch.blocked),
@@ -2100,7 +2083,9 @@
       }
     }
 
-    let state = loadState();
+    let state = purgePrivateData(loadState());
+    localStorage.setItem("hsc_ict_portal_permanent_v3", JSON.stringify(state));
+    localStorage.setItem("hsc_ict_portal_permanent_backup_v3", JSON.stringify(state));
 
     if (broadcastChannel) {
       broadcastChannel.onmessage = (event) => {
@@ -2175,7 +2160,7 @@
     }
 
     function getTotalRegistrationCount() {
-      return state.students.length;
+      return Math.max(serverRegCount, state.students.length);
     }
 
     function getUniqueExamineesFromResults(filteredResults) {
@@ -2585,6 +2570,13 @@
       waitingRoomState.joined = false;
       waitingRoomState.setId = null;
 
+      let started;
+      try {
+        started = await api("startExam", { setId: targetSet.id });
+      } catch (err) {
+        showToast(err.message, "error");
+        return;
+      }
       const nowStartedTs = Date.now();
       const eligibility = evaluateExamAttemptEligibility(nowStartedTs, targetSet);
 
@@ -2593,7 +2585,7 @@
         active: true,
         setId: targetSet.id,
         examTitle: targetSet.title,
-        questions: structuredClone(targetSet.questions),
+        questions: started.questions,
         currentIndex: 0,
         answers: {},
         warnings: 0,
@@ -2833,78 +2825,37 @@
       const btnReg = document.getElementById("btn-submit-register");
       errEl.classList.add("hidden");
       okEl.classList.add("hidden");
-
       const name = document.getElementById("reg-name").value.trim();
       const rawMobile = document.getElementById("reg-mobile").value.trim();
       const mobile = normalizeBdMobile(rawMobile) || rawMobile;
       const password = document.getElementById("reg-password").value;
-      const confirmPassword = document.getElementById("reg-confirm-password").value;
-
-      if (password !== confirmPassword) {
+      if (password !== document.getElementById("reg-confirm-password").value) {
         errEl.textContent = "উভয় পাসওয়ার্ড এক হতে হবে। অনুগ্রহ করে একই পাসওয়ার্ড দিন।";
         errEl.classList.remove("hidden");
         return;
       }
-
       btnReg.disabled = true;
-      btnReg.textContent = "রেজিস্ট্রেশন প্রক্রিয়া চলছে...";
-      setAuthProgress("reg", 20, "Google Sheet থেকে পূর্বের তথ্য যাচাই হচ্ছে...");
-      await pullFromGoogleSheetNow();
-
-      setAuthProgress("reg", 45, "ডুপ্লিকেট নম্বর যাচাই ও ডিভাইস/IP শনাক্ত করা হচ্ছে...");
-      const duplicateMobile = state.students.some(s => isSameMobile(s.mobile, mobile));
-      if (duplicateMobile) {
-        hideAuthProgress("reg");
-        btnReg.disabled = false;
-        btnReg.textContent = "রেজিস্ট্রেশন সম্পন্ন করুন";
-        errEl.textContent = "এই মোবাইল নম্বর দিয়ে ইতিমধ্যে অ্যাকাউন্ট খোলা হয়েছে। অনুগ্রহ করে লগইন করুন।";
+      setAuthProgress("reg", 50, "রেজিস্ট্রেশন হচ্ছে...");
+      try {
+        const devSig = getCurrentDeviceSignature();
+        await api("register", { student: {
+          name, mobile, password, ipAddress: await fetchClientIpAddress(),
+          boundDeviceId: devSig.deviceId, boundDeviceSummary: devSig.summary,
+          registeredAt: new Date().toLocaleString("bn-BD")
+        } });
+        okEl.textContent = `রেজিস্ট্রেশন সম্পন্ন হয়েছে! প্রিয় ${name}, আপনার তথ্য (${mobile}) জমা হয়েছে।`;
+        okEl.classList.remove("hidden");
+        formRegister.reset();
+        setTimeout(() => {
+          document.getElementById("login-identifier").value = mobile;
+          tabLogin.click();
+        }, 900);
+      } catch (err) {
+        errEl.textContent = err.message;
         errEl.classList.remove("hidden");
-        return;
       }
-
-      const devSig = getCurrentDeviceSignature();
-      const ipAddress = await fetchClientIpAddress();
-      const serialNo = state.students.length + 1;
-
-      setAuthProgress("reg", 75, "ডাটাবেজ-এ আপনার তথ্য সংরক্ষণ করা হচ্ছে...");
-
-      const studentRecord = {
-        serial: serialNo,
-        id: "STU-" + Date.now().toString().slice(-6),
-        name,
-        mobile,
-        password,
-        ipAddress,
-        approved: false,
-        blocked: false,
-        boundDeviceId: devSig.deviceId,
-        boundDeviceSummary: devSig.summary,
-        expiresAt: null,
-        planLabel: "অপেক্ষমান",
-        registeredAt: new Date().toLocaleString("bn-BD")
-      };
-
-      state.students.push(studentRecord);
-      normalizeStudentSerials();
-      saveState(true);
-      updateHeader();
-      await sendRegistrationToSheetGuaranteed(studentRecord);
-
-      setAuthProgress("reg", 100, "রেজিস্ট্রেশন সফলভাবে সম্পন্ন হয়েছে!");
-      await waitMs(450);
-
-      okEl.textContent = `রেজিস্ট্রেশন সম্পন্ন হয়েছে! প্রিয় ${name}, আপনার তথ্য (${mobile}) জমা হয়েছে।`;
-      okEl.classList.remove("hidden");
-      formRegister.reset();
+      hideAuthProgress("reg");
       btnReg.disabled = false;
-      btnReg.textContent = "রেজিস্ট্রেশন সম্পন্ন করুন";
-      showToast("রেজিস্ট্রেশন সম্পন্ন ও Google Sheet-এ জমা হয়েছে!", "success");
-
-      setTimeout(() => {
-        hideAuthProgress("reg");
-        document.getElementById("login-identifier").value = mobile;
-        tabLogin.click();
-      }, 900);
     });
 
     formLogin.addEventListener("submit", async (e) => {
@@ -2912,54 +2863,38 @@
       const errEl = document.getElementById("login-error-msg");
       const btnLogin = document.getElementById("btn-submit-login");
       errEl.classList.add("hidden");
-
-      const identifier = document.getElementById("login-identifier").value.trim();
-      const password = document.getElementById("login-password").value;
-
       btnLogin.disabled = true;
-      btnLogin.textContent = "লগইন যাচাই হচ্ছে...";
-      setAuthProgress("login", 30, "লগিন হচ্ছে...");
-      await pullFromGoogleSheetNow();
-
-      setAuthProgress("login", 70, "মোবাইল নম্বর ও পাসওয়ার্ড মিলিয়ে দেখা হচ্ছে...");
-      await waitMs(220);
-
-      const found = state.students.find(s => isSameMobile(s.mobile, identifier) && s.password === password);
-
-      if (!found) {
-        hideAuthProgress("login");
-        btnLogin.disabled = false;
-        btnLogin.textContent = "লগইন করুন";
-        errEl.textContent = "এই মোবাইল নম্বর বা পাসওয়ার্ড পাওয়া যায়নি। আগে রেজিস্ট্রেশন করুন।";
+      setAuthProgress("login", 50, "লগিন হচ্ছে...");
+      try {
+        adminToken = null;
+        studentToken = null;
+        const data = await api("login", {
+          mobile: document.getElementById("login-identifier").value.trim(),
+          password: document.getElementById("login-password").value
+        });
+        studentToken = data.token;
+        acceptServerData(data);
+        applyUniversalSheetPayload(data);
+        currentStudent = state.students[0];
+        setAuthProgress("login", 100, `স্বাগতম, ${currentStudent.name}!`);
+        await new Promise(r => setTimeout(r, 500));
+        document.getElementById("login-password").value = "";
+        activeMenuSlug = "home";
+        updateHeader();
+        renderTopMenuBar();
+        renderDashboard();
+        showView("view-dashboard");
+        showToast(`স্বাগতম, ${currentStudent.name}!`, "success");
+      } catch (err) {
+        errEl.textContent = err.message;
         errEl.classList.remove("hidden");
-        return;
       }
-
-      if (found.blocked) {
-        hideAuthProgress("login");
-        btnLogin.disabled = false;
-        btnLogin.textContent = "লগইন করুন";
-        errEl.textContent = "আপনার অ্যাকাউন্টটি ব্লক করা হয়েছে। অনুগ্রহ করে অ্যাডমিন/শিক্ষকের সাথে যোগাযোগ করুন।";
-        errEl.classList.remove("hidden");
-        return;
-      }
-
-      setAuthProgress("login", 100, `স্বাগতম, ${found.name}! ড্যাশবোর্ড খুলছে...`);
-      await waitMs(380);
-
-      currentStudent = found;
-      activeMenuSlug = "home";
-      updateHeader();
-      renderTopMenuBar();
-      renderDashboard();
       hideAuthProgress("login");
       btnLogin.disabled = false;
-      btnLogin.textContent = "লগইন করুন";
-      showView("view-dashboard");
-      showToast(`স্বাগতম, ${found.name}!`, "success");
     });
 
     document.getElementById("btn-student-logout").addEventListener("click", () => {
+      endSession();
       currentStudent = null;
       activeMenuSlug = "home";
       waitingRoomState = { joined: false, setId: null };
@@ -3459,7 +3394,8 @@
       if (!ok) return;
 
       state.results = state.results.filter(r => r.id !== resultId);
-      saveState();
+      saveState(true);
+      api("deleteResult", { resultId }).catch(err => showToast(err.message, "error"));
       renderDashboard();
       if (!document.getElementById("view-admin").classList.contains("hidden")) {
         renderAdminResults();
@@ -4034,106 +3970,40 @@
       finalizeExamSubmission(false, "");
     });
 
-    function finalizeExamSubmission(disqualified, reason) {
+    async function finalizeExamSubmission(disqualified, reason) {
       if (!examSession || !examSession.active) return;
-      examSession.active = false;
+      const session = examSession;
+      session.active = false;
       clearInterval(examTimerInterval);
       exitExamFullscreenMode();
       updateHeader();
-
-      const nowTs = Date.now();
-      const dateIso = getIsoDateKeyFromTimestamp(nowTs);
-
-      if (disqualified) {
-        const dqRecord = {
-          id: "RES-" + nowTs,
-          submittedAtTs: nowTs,
-          dateIso,
-          studentId: currentStudent.id,
-          studentName: currentStudent.name,
-          studentMobile: currentStudent.mobile,
-          setId: examSession.setId || "",
-          examTitle: examSession.examTitle,
-          date: new Date(nowTs).toLocaleString("bn-BD"),
-          isMeritEligible: false,
-          attemptMode: "disqualified",
-          cohortTag: "বাতিল",
-          disqualified: true,
-          reason
-        };
-        state.results.push(dqRecord);
-        saveState();
-
+      let resultObj = null;
+      while (!resultObj) {
+        try {
+          showToast("উত্তর জমা হচ্ছে...", "info");
+          resultObj = (await api("submit", {
+            setId: session.setId, answers: session.answers, disqualified: !!disqualified, reason,
+            isMeritEligible: !!session.isMeritEligible, attemptMode: session.attemptMode, cohortTag: session.cohortTag
+          })).result;
+        } catch (err) {
+          if (!confirm("জমা হয়নি: " + err.message + "\nআবার চেষ্টা করবেন?")) {
+            showView("view-dashboard");
+            return;
+          }
+        }
+      }
+      state.results.push(resultObj);
+      saveState(true);
+      if (resultObj.disqualified) {
         document.getElementById("dq-name").textContent = currentStudent.name;
         document.getElementById("dq-id").textContent = currentStudent.mobile;
         document.getElementById("dq-reason-detail").textContent = reason;
         showView("view-disqualified");
         return;
       }
-
-      const total = examSession.questions.length;
-      let correct = 0;
-      let wrong = 0;
-      const reviewItems = examSession.questions.map((q, idx) => {
-        const chosen = examSession.answers[idx];
-        const isAnswered = chosen !== undefined;
-        const isCorrect = isAnswered && chosen === q.correct;
-        if (isCorrect) correct += 1;
-        else if (isAnswered) wrong += 1;
-
-        return {
-          questionNumber: idx + 1,
-          topic: q.topic || "",
-          ...pickExtra(q),
-          text: q.text,
-          options: q.options,
-          explanation: q.explanation || "",
-          correctIndex: q.correct,
-          chosenIndex: isAnswered ? chosen : null,
-          status: isCorrect ? "correct" : (isAnswered ? "wrong" : "unanswered")
-        };
-      });
-
-      const unanswered = total - (correct + wrong);
-      const elapsedSec = Math.max(1, examSession.totalSeconds - examSession.remainingSeconds);
-      const mins = Math.floor(elapsedSec / 60);
-      const secs = elapsedSec % 60;
-
-      const resultObj = {
-        id: "RES-" + nowTs,
-        submittedAtTs: nowTs,
-        startedAtTs: examSession.startedAt || nowTs,
-        dateIso,
-        studentId: currentStudent.id,
-        studentName: currentStudent.name,
-        studentMobile: currentStudent.mobile,
-        setId: examSession.setId || "",
-        examTitle: examSession.examTitle,
-        date: new Date(nowTs).toLocaleString("bn-BD"),
-        timeTaken: `${toBn(mins)} মি. ${toBn(secs)} সে.`,
-        isMeritEligible: !!examSession.isMeritEligible,
-        attemptMode: examSession.attemptMode || "merit",
-        cohortTag: examSession.cohortTag || "নির্ধারিত ব্যাচ",
-        disqualified: false,
-        score: correct,
-        total,
-        answered: correct + wrong,
-        unanswered,
-        correct,
-        wrong,
-        reviewItems
-      };
-
-      state.results.push(resultObj);
-      saveState();
       renderResultScreen(resultObj);
       showView("view-result");
-      showToast(
-        resultObj.isMeritEligible
-          ? "পরীক্ষা সফলভাবে সাবমিট ও মেরিট লিস্টে যুক্ত হয়েছে!"
-          : "ব্যক্তিগত প্রাকটিস পরীক্ষা সফলভাবে সাবমিট হয়েছে!",
-        "success"
-      );
+      showToast(resultObj.isMeritEligible ? "পরীক্ষা সফলভাবে সাবমিট ও মেরিট লিস্টে যুক্ত হয়েছে!" : "ব্যক্তিগত প্রাকটিস পরীক্ষা সফলভাবে সাবমিট হয়েছে!", "success");
     }
 
     function viewSavedResult(resultId) {
@@ -4356,18 +4226,23 @@
 
     document.getElementById("form-admin-pass").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const pass = document.getElementById("admin-pass-input").value;
-      if (pass === TEACHER_ADMIN_PASSWORD) {
+      const err = document.getElementById("admin-pass-error");
+      err.classList.add("hidden");
+      try {
+        const data = await api("adminLogin", { token: "", password: document.getElementById("admin-pass-input").value });
+        adminToken = data.token;
         isAdminLoggedIn = true;
+        clearAdminDirty();
+        acceptServerData(data);
+        applyUniversalSheetPayload(data);
+        document.getElementById("form-admin-pass").reset();
         document.getElementById("modal-admin-auth").classList.add("hidden");
-        await pullFromGoogleSheetNow();
         renderAdminPanel();
         switchAdminTab("archive");
         showView("view-admin");
         showToast("শিক্ষক প্যানেলে স্বাগতম!", "success");
-      } else {
-        const err = document.getElementById("admin-pass-error");
-        err.textContent = "পাসওয়ার্ড ভুল হয়েছে!";
+      } catch (ex) {
+        err.textContent = ex.message;
         err.classList.remove("hidden");
       }
     });
@@ -4379,6 +4254,8 @@
     });
 
     document.getElementById("btn-admin-exit").addEventListener("click", () => {
+      syncQueue.then(endSession);
+      currentStudent = null;
       activeMenuSlug = "home";
       updateHeader();
       renderTopMenuBar();
@@ -5581,7 +5458,7 @@
                   </span>
                 </div>
                 <p class="text-xs text-slate-700 mt-1">
-                  পাসওয়ার্ড: <strong class="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200">${s.password}</strong> •
+                  <button type="button" onclick="resetStudentPassword('${s.id}')" class="font-bold text-indigo-600 underline">নতুন পাসওয়ার্ড দিন</button> •
                   IP লগ: <strong class="font-mono text-indigo-700">${s.ipAddress || "N/A"}</strong> •
                   অনুমোদন/মেয়াদ: <strong class="${access.allowed ? "text-emerald-700" : "text-rose-700"}">${s.approved ? "অনুমোদিত" : "অপেক্ষমান"} (${access.validityLabel})</strong>
                 </p>
