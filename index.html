@@ -1622,6 +1622,7 @@
 
     // ---------- নিরাপদ সার্ভার যোগাযোগ (পাসওয়ার্ড বা টোকেন ব্রাউজারে জমা রাখা হয় না) ----------
     let studentToken = null, adminToken = null, lastPulledAt = 0, serverRegCount = 0;
+    let adminSessionExpired = false;
     async function api(action, data = {}) {
       const res = await fetch(GOOGLE_SHEET_WEBAPP_URL, {
         method: "POST",
@@ -1629,7 +1630,14 @@
       });
       const out = await res.json();
       if (!out.ok) {
-        if (out.auth) { studentToken = null; adminToken = null; }
+        if (out.auth) {
+          if (adminToken) {
+            adminSessionExpired = true;
+            document.getElementById("modal-admin-auth").classList.remove("hidden");
+            showToast("শিক্ষকের লগইনের মেয়াদ শেষ। পেজ রিলোড না করে আবার লগইন করুন।", "warn");
+          }
+          studentToken = null; adminToken = null;
+        }
         throw new Error(out.error || "সার্ভার ত্রুটি");
       }
       // পুরোনো Apps Script চালু থাকলে লগইন গ্রহণ করা হবে না
@@ -1646,7 +1654,10 @@
     }
     let syncQueue = Promise.resolve();
     async function autoSyncEverythingToGoogleSheet() {
-      if (!adminToken) return false;
+      if (!adminToken) {
+        if (adminSessionExpired) showToast("সেভ হয়নি: আবার লগইন করুন (রিলোড করবেন না)।", "error");
+        return false;
+      }
       syncQueue = syncQueue.then(async () => {
         const { students, results, ...rest } = state;
         try {
@@ -1687,6 +1698,7 @@
       studentToken = null;
       adminToken = null;
       isAdminLoggedIn = false;
+      adminSessionExpired = false;
       clearAdminDirty();
       purgePrivateData(state);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1970,7 +1982,7 @@
     }
 
     async function pullFromGoogleSheetNow() {
-      if (isSyncInProgress) return false;
+      if (isSyncInProgress || adminSessionExpired) return false;
       isSyncInProgress = true;
       clearTimeout(syncLockWatchdog);
       syncLockWatchdog = setTimeout(() => {
@@ -2094,14 +2106,14 @@
 
     if (broadcastChannel) {
       broadcastChannel.onmessage = (event) => {
-        if (event.data && event.data.type === "STATE_UPDATED" && event.data.payload) {
+        if (!isAdminSession() && event.data && event.data.type === "STATE_UPDATED" && event.data.payload) {
           applyUniversalSheetPayload(event.data.payload, false);
         }
       };
     }
 
     window.addEventListener("storage", (e) => {
-      if ((e.key === STORAGE_KEY || e.key === BACKUP_KEY) && e.newValue) {
+      if (!isAdminSession() && (e.key === STORAGE_KEY || e.key === BACKUP_KEY) && e.newValue) {
         try {
           const parsed = JSON.parse(e.newValue);
           applyUniversalSheetPayload(parsed, false);
@@ -4242,11 +4254,18 @@
         const data = await api("adminLogin", { token: "", password: document.getElementById("admin-pass-input").value });
         adminToken = data.token;
         isAdminLoggedIn = true;
-        clearAdminDirty();
+        const keepUnsaved = adminSessionExpired && isAdminDirty();
+        adminSessionExpired = false;
+        if (!keepUnsaved) clearAdminDirty();
         acceptServerData(data);
         animateLoginProgress(true, "স্বাগতম! প্যানেল খুলছে...", "admin");
         await new Promise(r => setTimeout(r, 500));
         applyUniversalSheetPayload(data);
+        // Sheet-এ এখনো কোনো প্রশ্ন সেট না থাকলে ফাঁকা নমুনা প্রশ্ন বাদ দাও (নইলে সার্ভার সেভ নেয় না)
+        if (!(data.meta && data.meta.questionSets && data.meta.questionSets.length)) {
+          state.questionSets.forEach(s => { s.questions = (s.questions || []).filter(q => q.text); });
+        }
+        if (keepUnsaved) autoSyncEverythingToGoogleSheet();
         document.getElementById("form-admin-pass").reset();
         document.getElementById("modal-admin-auth").classList.add("hidden");
         renderAdminPanel();
