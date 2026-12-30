@@ -1327,6 +1327,11 @@
       <form id="form-admin-pass" class="space-y-3">
         <input type="password" id="admin-pass-input" required placeholder="শিক্ষক পাসওয়ার্ড দিন"
           class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        <div id="admin-progress-box" class="hidden lp-card" role="status">
+          <div id="admin-ring" class="lp-ring"><span id="admin-progress-pct">০%</span></div>
+          <p id="admin-progress-step" class="text-sm font-bold text-indigo-900 text-center"></p>
+          <div class="lp-track"><div id="admin-progress-bar" class="lp-fill" style="width:0%"></div></div>
+        </div>
         <p id="admin-pass-error" class="hidden text-xs font-semibold text-rose-600"></p>
         <div class="flex justify-end gap-2">
           <button type="button" id="btn-cancel-admin-auth" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">
@@ -1500,17 +1505,17 @@
 
     // লগইনের শতাংশ ধীরে ধীরে গুনে ওঠে; উত্তর না আসা পর্যন্ত ৯৫%-এ থাকে
     let loginTimer = null, loginShown = 0;
-    function animateLoginProgress(done, stepText) {
-      const box = document.getElementById("login-progress-box");
+    function animateLoginProgress(done, stepText, who = "login") {
+      const box = document.getElementById(`${who}-progress-box`);
       if (box.classList.contains("hidden")) loginShown = 0;
       box.classList.remove("hidden");
       box.classList.toggle("lp-done", done);
-      document.getElementById("login-progress-step").textContent = (done ? "✓ " : "") + stepText;
+      document.getElementById(`${who}-progress-step`).textContent = (done ? "✓ " : "") + stepText;
       const paint = () => {
         const n = Math.round(loginShown);
-        document.getElementById("login-progress-pct").textContent = `${toBn(n)}%`;
-        document.getElementById("login-progress-bar").style.width = `${n}%`;
-        document.getElementById("lp-ring").style.setProperty("--p", n);
+        document.getElementById(`${who}-progress-pct`).textContent = `${toBn(n)}%`;
+        document.getElementById(`${who}-progress-bar`).style.width = `${n}%`;
+        document.getElementById(who === "login" ? "lp-ring" : "admin-ring").style.setProperty("--p", n);
       };
       clearInterval(loginTimer);
       if (done) { loginShown = 100; paint(); return; }
@@ -4228,12 +4233,19 @@
       e.preventDefault();
       const err = document.getElementById("admin-pass-error");
       err.classList.add("hidden");
+      const form = e.target;
+      if (form.dataset.busy) return;
+      form.dataset.busy = "1";
+      const box = document.getElementById("admin-progress-box");
+      animateLoginProgress(false, "শিক্ষক যাচাই হচ্ছে...", "admin");
       try {
         const data = await api("adminLogin", { token: "", password: document.getElementById("admin-pass-input").value });
         adminToken = data.token;
         isAdminLoggedIn = true;
         clearAdminDirty();
         acceptServerData(data);
+        animateLoginProgress(true, "স্বাগতম! প্যানেল খুলছে...", "admin");
+        await new Promise(r => setTimeout(r, 500));
         applyUniversalSheetPayload(data);
         document.getElementById("form-admin-pass").reset();
         document.getElementById("modal-admin-auth").classList.add("hidden");
@@ -4244,7 +4256,10 @@
       } catch (ex) {
         err.textContent = ex.message;
         err.classList.remove("hidden");
+        clearInterval(loginTimer);
       }
+      box.classList.add("hidden");
+      delete form.dataset.busy;
     });
 
     document.getElementById("btn-manual-sheet-refresh").addEventListener("click", async () => {
